@@ -1,0 +1,1198 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable}
+\usepackage{tikz}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={Kuznetsov and Smirnov's (2021) Conjecture Proved for the E6 Adjoint Variety},
+  pdfauthor={Dave Goel}
+}
+
+\raggedbottom
+\frenchspacing
+\setlength{\emergencystretch}{3em}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+\begingroup\lccode`\~=`\,\lowercase{\endgroup\gdef~}{\mathcomma\penalty700\relax}
+\AtBeginDocument{\mathchardef\mathcomma=\mathcode`\,\relax \mathcode`\,="8000\relax}
+
+\theoremstyle{definition}
+\newcommand{\stmtname}{}
+\newtheorem*{stmtplain}{\stmtname}
+\newenvironment{stmt}[1]{\renewcommand{\stmtname}{#1}\begin{stmtplain}}{\end{stmtplain}}
+
+\title[The Kuznetsov--Smirnov conjecture for \(E_6/P_2\)]{Kuznetsov and Smirnov's (2021) Conjecture Proved for the $E_6$ Adjoint Variety}
+\author{Dave Goel}
+\subjclass[2020]{Primary 14F08; Secondary 14M17, 18G80, 16G20}
+\keywords{derived categories, full exceptional collections, Lefschetz decompositions, residual categories, adjoint varieties, exceptional Lie groups, Borel--Bott--Weil theorem, Dynkin quivers}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Let \(X = E_6/P_2\) be the adjoint homogeneous variety of type \(E_6\), a Fano variety of dimension \(21\) and index \(11\) whose Grothendieck group has rank \(72\). We construct a full exceptional collection of \(72\) equivariant vector bundles on \(X\). This is the first full exceptional collection on \(E_6/P_2\), and the first on any simply-laced exceptional adjoint variety. Sixty-six of these bundles form an \(\operatorname{Aut}(X)\)-invariant rectangular Lefschetz collection: one block of six bundles (the structure sheaf, the rank-\(22\) extension \(\tilde{\mathcal{T}}_X\) of the tangent bundle by \(\mathcal{O}_X\), the two rank-\(6\) bundles \(\mathcal{S}^{\omega_1}, \mathcal{S}^{\omega_6}\), and their symmetric squares), twisted by \(\mathcal{O}_X(t)\) for \(0 \le t \le 10\). The other six objects are rank-\(56\) bundles. We then prove that the residual category \(\mathcal{R}\) of this Lefschetz collection is equivalent to \(D^b(E_6)\), the derived category of representations of a Dynkin quiver of type \(E_6\). Its induced polarization satisfies \(\tau_{\mathcal{R}}^6 \cong \sigma^*[11]\), where \(\sigma\) is the outer involution, and its Serre functor satisfies \(\mathbb{S}_{\mathcal{R}}^{12} \cong [10]\). This proves Conjecture 1.8 of Kuznetsov and Smirnov for type \(E_6\), the first open exceptional simply-laced case. Fullness is proved by covering \(X\) with zero loci of non-degenerate sections of \(\mathcal{S}^{\omega_1}\), each isomorphic to \(F_4/P_1\), on which Smirnov's full exceptional collection is available. Elementary steps of the proofs are verified in Lean.\footnotemark
+\end{abstract}
+\footnotetext{The geometric statements of Theorems 1.1 and 1.2 remain outside the formalization; the root-system data, selected Borel--Bott--Weil weight computations and the combinatorial steps of their proofs are verified in Lean 4. We checked the proofs with lake comparator using nanoda 0.4.32. The formalization covers the root data, ranks and dimensions of Section 2; the Borel--Bott--Weil computations of Lemma 3.1 and of the inputs to Lemmas 3.2, 3.3, 5.1 and Propositions 3.4, 4.1, 5.3, 5.4; the zero outcome of that computation for every backward Ext group between irreducible bundles in the collections of Theorem 1.1; the target bundles of Proposition 4.1 and local checks for 305 of the 352 rows of Appendix A; and the remaining identities of Theorem 1.2(2), derived from Lemma 5.2 and the relation between the sixth power of the polarization and the outer involution. Lean source: \url{https://github.com/david44hello/paper_exceptional-collections-e6-adjoint-grassmannian/tree/v1/lean}}
+
+\section{\texorpdfstring{Introduction}{Introduction}}
+
+Let \(\Bbbk\) be an algebraically closed field of characteristic zero, and let \(G\) be a simple simply connected algebraic group over \(\Bbbk\) of Dynkin type \(E_6\) with Lie algebra \(\mathfrak{g} = \mathfrak{e}_6\). Let \(P_2 \subset G\) be the maximal parabolic subgroup associated with the branch vertex \(\alpha_2\) of the Dynkin diagram of \(E_6\) (Bourbaki numbering; see Section 2.1). The quotient
+\[X := G / P_2 = E_6 / P_2 \subset \mathbb{P}(\mathfrak{e}_6)\]
+is the \textbf{adjoint} (and, since \(E_6\) is simply laced, also \textbf{coadjoint}) homogeneous variety of type \(E_6\): the closed \(G\)-orbit of the highest root line in \(\mathbb{P}(\mathfrak{e}_6)\). It is a smooth projective Fano contact manifold of dimension \(\dim X = 21\), Picard group \(\operatorname{Pic}(X) = \mathbb{Z} \cdot \mathcal{O}_X(1)\) generated by the hyperplane class of \(X \subset \mathbb{P}(\mathfrak{e}_6)\), canonical bundle \(\omega_X \cong \mathcal{O}_X(-11)\) (so Fano index \(m = 11\)), full automorphism group \(\operatorname{Aut}(X) \cong E_6^{\mathrm{ad}} \rtimes \mathbb{Z}/2\) (where the outer involution \(\sigma\) acts by the Dynkin diagram symmetry), and Grothendieck group \(K_0(X) \cong \mathbb{Z}^{72}\) (since \(|W(E_6)| / |W(A_5)| = 51840 / 720 = 72\)).
+
+Two major conjectures govern the bounded derived category \(D^b(X)\) of coherent sheaves on a rational homogeneous variety \(X = G/P\). First, extending Beilinson's and Kapranov's foundational theorems, it is conjectured that \(D^b(G/P)\) always admits a full exceptional collection \cite[{\S{}1}]{BKS21}; \cite[{\S{}1}]{Smi26}, and one expects moreover an explicit \(G\)-equivariant collection of vector bundles (which remains open in the literature for most exceptional types). Second, refining Dubrovin's conjecture \cite[{Conjecture 4.2.2}]{Dub98} to Fano varieties whose small quantum cohomology is not generically semisimple, Kuznetsov and Smirnov \cite{KS20,KS21} conjectured a precise correspondence between the canonical quantum spectrum \(QS_X = \operatorname{Spec}(QH^{\mathrm{can}}(X))\) and the residual category \(\mathcal{R}\) of a rectangular Lefschetz exceptional collection in \(D^b(X)\). For adjoint and coadjoint varieties, Perrin and Smirnov (building on the quantum cohomology presentations of Chaput--Perrin \cite{CP11}) proved \cite[{Theorem 1.6}]{KS21} that the zero-fiber \(QS^\circ_{X^{\mathrm{coad}}}\) of the anticanonical eigenvalue map \(\kappa : QS_{X^{\mathrm{coad}}} \to \mathbb{A}^1\) is a single non-reduced point whose local ring is isomorphic to the Milnor algebra of a simple hypersurface singularity of Dynkin type \(T_{\mathrm{short}}(G)\) (except for \(A_{2n}\), where \(QS^\circ = \emptyset\)). This led to the following conjecture:
+
+\begin{quote}
+\textbf{Conjecture (\cite[{Conjecture 1.8}]{KS21}).} \emph{Let \(X\) be the coadjoint variety of a simple algebraic group \(G\) over \(\Bbbk\). Then \(D^b(X)\) admits an \(\operatorname{Aut}(X)\)-invariant rectangular Lefschetz exceptional collection with residual category \(\mathcal{R}\) such that: (1) if \(T(G) = A_{2n}\), then \(\mathcal{R} = 0\); (2) otherwise, \(\mathcal{R} \simeq D^b(T_{\mathrm{short}}(G))\), the bounded derived category of representations of a quiver of Dynkin type \(T_{\mathrm{short}}(G)\).}
+\end{quote}
+
+In non-simply-laced types, Conjecture 1.8 was verified for \(B_n, C_n, G_2\) (see \cite[{Section 1}]{KS21}) and for \(F_4/P_4\) by Belmans, Kuznetsov, and Smirnov \cite{BKS21}, while the companion non-simply-laced adjoint conjecture \cite[{Conjecture 1.7}]{KS21} was completed by Smirnov's construction of a full \(24\)-object rectangular Lefschetz collection on \(F_4/P_1\) \cite[{Theorem 1.1}]{Smi26}. In simply-laced classical types, Kuznetsov and Smirnov proved Conjecture 1.8 for \(A_n\) (\(\mathrm{Fl}(1, n; n+1)\)) and \(D_n\) (\(\mathrm{OG}(2, 2n)\)) in \cite[{Theorem 1.9}]{KS21}, explicitly leaving the exceptional types \(E_6, E_7, E_8\) open. In the literature reviewed above, neither an explicit \(G\)-equivariant pure-bundle full exceptional collection nor a proof of Conjecture 1.8 for \(E_6/P_2\) had been established.
+
+\subsection{\texorpdfstring{Main Results}{Main Results}}
+
+For each \(L_{P_2}\)-dominant weight \(\lambda\), let \(\mathcal{S}^\lambda\) denote the irreducible \(G\)-equivariant vector bundle on \(X = E_6/P_2\) with highest weight \(\lambda\) (Section 2.1). In particular, \(\mathcal{S}^{\omega_1}\) and \(\mathcal{S}^{\omega_6}\) are rank-\(6\) equivariant vector bundles exchanged by the outer involution \(\sigma\), with \(\mathcal{S}^{\omega_1\vee} \cong \mathcal{S}^{\omega_6}(-1)\) and \(\det(\mathcal{S}^{\omega_1}) \cong \det(\mathcal{S}^{\omega_6}) \cong \mathcal{O}_X(3)\); their symmetric powers \(\mathcal{S}^{k\omega_1} = \operatorname{Sym}^k(\mathcal{S}^{\omega_1})\) and \(\mathcal{S}^{k\omega_6} = \operatorname{Sym}^k(\mathcal{S}^{\omega_6})\) have ranks \(\binom{5+k}{k}\) (\(6, 21, 56\) for \(k = 1, 2, 3\)). Let \(\tilde{\mathcal{T}}_X\) denote the rank-\(22\) \(G\)-equivariant vector bundle defined as the unique non-trivial extension
+\[0 \longrightarrow \mathcal{O}_X \longrightarrow \tilde{\mathcal{T}}_X \longrightarrow \mathcal{T}_X \longrightarrow 0\]
+corresponding to the generator of \(\operatorname{Ext}^1_X(\mathcal{T}_X, \mathcal{O}_X) \cong H^1(X, \Omega^1_X) \cong \Bbbk\). Define the six-object starting block
+\[\mathcal{B}_0 := \big(\,\mathcal{O}_X,\;\; \tilde{\mathcal{T}}_X,\;\; \mathcal{S}^{\omega_1},\;\; \mathcal{S}^{\omega_6},\;\; \mathcal{S}^{2\omega_1},\;\; \mathcal{S}^{2\omega_6}\,\big)\]
+of ranks \((1, 22, 6, 6, 21, 21)\), and its rectangular Lefschetz span of length \(6 \times 11 = 66\):
+\[\mathcal{N} := \big\langle \mathcal{B}_0(0),\; \mathcal{B}_0(1),\; \dots,\; \mathcal{B}_0(10) \big\rangle \;\subset\; D^b(X).\]
+
+\begin{stmt}{Theorem 1.1}[{Full pure-bundle exceptional collection on \(E_6/P_2\)}]
+\emph{Let \(X = E_6/P_2\) over \(\Bbbk\).}
+
+\begin{enumerate}
+\tightlist
+\item
+  \emph{The starting block \(\mathcal{B}_0\) is \(\operatorname{Aut}(X)\)-invariant and extends to an \(\operatorname{Aut}(X)\)-invariant rectangular Lefschetz exceptional collection \(\mathcal{N} = \langle \mathcal{B}_0(0), \dots, \mathcal{B}_0(10) \rangle\) of length \(66\) in \(D^b(X)\).}
+\item
+  \emph{Adjoining the six rank-\(56\) irreducible homogeneous vector bundles \(\mathcal{S}^{3\omega_1}(0), \mathcal{S}^{3\omega_1}(1), \mathcal{S}^{3\omega_1}(2)\) and \(\mathcal{S}^{3\omega_6}(1), \mathcal{S}^{3\omega_6}(2), \mathcal{S}^{3\omega_6}(3)\) in the explicit acyclic ordering}
+  \[\begin{aligned}
+  \mathcal{C}_1 := \Big(\;& \mathcal{O}_X, \tilde{\mathcal{T}}_X, \mathcal{S}^{\omega_1}, \mathcal{S}^{\omega_6}, \mathcal{S}^{2\omega_6}, \mathcal{S}^{2\omega_1}; \\
+  & \mathcal{O}_X(1), \tilde{\mathcal{T}}_X(1), \mathcal{S}^{\omega_6}(1), \mathcal{S}^{2\omega_6}(1), \mathcal{S}^{3\omega_6}(1), \mathcal{S}^{\omega_1}(1); \\
+  & \mathcal{O}_X(2), \tilde{\mathcal{T}}_X(2), \mathcal{S}^{\omega_6}(2), \mathcal{S}^{2\omega_6}(2), \mathcal{S}^{3\omega_6}(2), \mathcal{S}^{3\omega_1}(0), \mathcal{S}^{2\omega_1}(1), \mathcal{S}^{\omega_1}(2); \\
+  & \mathcal{O}_X(3), \tilde{\mathcal{T}}_X(3), \mathcal{S}^{\omega_6}(3), \mathcal{S}^{2\omega_6}(3), \mathcal{S}^{3\omega_6}(3), \mathcal{S}^{3\omega_1}(1), \mathcal{S}^{2\omega_1}(2), \mathcal{S}^{3\omega_1}(2), \mathcal{S}^{\omega_1}(3), \mathcal{S}^{2\omega_1}(3); \\
+  & \mathcal{B}_0(4), \mathcal{B}_0(5), \dots, \mathcal{B}_0(10) \;\Big)
+  \end{aligned}\]
+  \emph{produces a \textbf{full exceptional collection} of \(72\) pure \(G\)-equivariant vector bundles in \(D^b(X)\) of ranks \(\le 56\).}
+\item
+  \emph{Rearranging the twist ranges to \(\mathcal{S}^{2\omega_1}(-1, \dots, 9)\), \(\mathcal{S}^{3\omega_1}(-2, -1, 0)\), and \(\mathcal{S}^{3\omega_6}(0, 1, 2)\) (while keeping \(\mathcal{O}_X, \tilde{\mathcal{T}}_X, \mathcal{S}^{\omega_6}, \mathcal{S}^{2\omega_6}, \mathcal{S}^{\omega_1}\) in twists \(0, \dots, 10\)) also yields a full \textbf{Lefschetz decomposition} \(\mathcal{L}_{\min}\) in the sense of \cite[{Definition 2.3}]{KS20} with pure-bundle exceptional blocks of sizes \((8, 8, 8, 6, 6, 6, 6, 6, 6, 6, 6) = (8, 8, 8, 6^8)\), generated by the starting block}
+  \[\mathcal{A}'_0 = \big(\mathcal{O}_X,\; \tilde{\mathcal{T}}_X,\; \mathcal{S}^{\omega_6},\; \mathcal{S}^{2\omega_6},\; \mathcal{S}^{3\omega_6},\; \mathcal{S}^{3\omega_1}(-2),\; \mathcal{S}^{2\omega_1}(-1),\; \mathcal{S}^{\omega_1}\big)\]
+  \emph{in twists \(t = 0, 1, 2\) and its \(6\)-object subblock \(\mathcal{B}'_0 = (\mathcal{O}_X, \tilde{\mathcal{T}}_X, \mathcal{S}^{\omega_6}, \mathcal{S}^{2\omega_6}, \mathcal{S}^{2\omega_1}(-1), \mathcal{S}^{\omega_1})\) in twists \(3 \le t \le 10\) (note that \(\langle \mathcal{B}'_0(0), \dots, \mathcal{B}'_0(10) \rangle \neq \mathcal{N}\)). Right-mutating \((\mathcal{S}^{3\omega_6}, \mathcal{S}^{3\omega_1}(-2))\) past \((\mathcal{S}^{2\omega_1}(-1), \mathcal{S}^{\omega_1})\) in twists \(t = 0, 1, 2\) leaves \(M_7 := \mathcal{S}^{3\omega_6}\) unchanged and replaces \(\mathcal{S}^{3\omega_1}(-2)\) by the mutated complex \(M_8 := R_{\langle \mathcal{S}^{2\omega_1}(-1), \mathcal{S}^{\omega_1} \rangle}(\mathcal{S}^{3\omega_1}(-2))\), converting \(\mathcal{L}_{\min}\) into a literal prefix-truncated \textbf{minimal} full Lefschetz exceptional collection (and minimal full Lefschetz decomposition) in the sense of \cite[{Definitions 1.3 and 1.4}]{KS20} with support partition \((8, 8, 8, 6^8)\).}
+\end{enumerate}
+\end{stmt}
+
+\begin{stmt}{Theorem 1.2}[{Residual category equivalence and Conjecture 1.8 for \(E_6\)}]
+\emph{Let \(\mathcal{R} := \mathcal{N}^\perp \subset D^b(X)\) be the residual category of the \(\operatorname{Aut}(X)\)-invariant rectangular Lefschetz collection \(\mathcal{N}\) of Theorem 1.1, and let \(\tau_{\mathcal{R}} : \mathcal{R} \xrightarrow{\sim} \mathcal{R}\) denote its induced polarization \cite[{Theorem 2.8}]{KS20}.}
+
+\begin{enumerate}
+\item
+  \emph{The irreducible homogeneous bundles \(E := \mathcal{S}^{3\omega_1}(-1)\) and \(F := \mathcal{S}^{3\omega_6}(-1)\) lie directly in \(\mathcal{R}\) and are mutually orthogonal. For every \(0 \le m \le 11\), \(\tau_{\mathcal{R}}^m(E) \cong L_{\mathcal{N}}(\mathcal{S}^{3\omega_1}(m-1))\) and \(\tau_{\mathcal{R}}^m(F) \cong L_{\mathcal{N}}(\mathcal{S}^{3\omega_6}(m-1))\).}
+\item
+  \emph{The induced polarization and Serre functor satisfy the exact functor isomorphisms on \(\mathcal{R}\):}
+  \[\tau_{\mathcal{R}} \;\cong\; \mathbb{S}_{\mathcal{R}}[1], \qquad \tau_{\mathcal{R}}^6 \;\cong\; \sigma^*[11], \qquad \tau_{\mathcal{R}}^{12} \;\cong\; [22], \qquad \mathbb{S}_{\mathcal{R}}^6 \;\cong\; \sigma^*[5], \qquad \mathbb{S}_{\mathcal{R}}^{12} \;\cong\; [10]\]
+  \emph{(fractional Calabi--Yau dimension \(5/6\)), and in particular \(\tau_{\mathcal{R}}^6(F) \cong E[11]\) and \(\tau_{\mathcal{R}}^6(E) \cong F[11]\).}
+\item
+  \emph{Four explicit mutations transform the full \(6\)-object exceptional collection \(\mathcal{C}_6 = (\tau_{\mathcal{R}}^2 F, \tau_{\mathcal{R}}^3 F, \tau_{\mathcal{R}} E,\) \(\tau_{\mathcal{R}}^4 F, \tau_{\mathcal{R}}^2 E, \tau_{\mathcal{R}}^3 E)\) of \(\mathcal{R}\) into a strong bipartite tilting exceptional collection \((T_1, \dots, T_6)\) whose endomorphism algebra is the path algebra \(\Bbbk Q_{E_6}\) of a bipartite Dynkin quiver of type \(E_6\). Consequently,}
+
+  \[\mathcal{R} \;\simeq\; D^b(E_6),\]
+  \emph{resolving \cite[{Conjecture 1.8}]{KS21} for Dynkin type \(E_6\).}
+\end{enumerate}
+\end{stmt}
+
+\subsection{\texorpdfstring{Overview of the Proof}{Overview of the Proof}}
+
+The proof has three self-contained parts.
+
+\begin{itemize}
+\item
+  \textbf{Exceptionality (Section 3).} All irreducible-to-irreducible \(\operatorname{Ext}\) groups follow directly from the Borel--Bott--Weil theorem (Lemma 3.1). For \(\tilde{\mathcal{T}}_X\), the \(E_6\)-equivariant monad \(M_2\) proves \(\operatorname{Ext}^\bullet(\tilde{\mathcal{T}}_X, \tilde{\mathcal{T}}_X) = \Bbbk[0]\) and \(\operatorname{Ext}^\bullet(\tilde{\mathcal{T}}_X(1), \tilde{\mathcal{T}}_X) = 0\) by the method of Smirnov \cite[{Lemmas 3.4--3.5}]{Smi26} (Lemma 3.2), while \(\operatorname{Ext}^\bullet(\mathcal{S}^{k\omega_1}(1-k), \tilde{\mathcal{T}}_X) = 0\) (\(k = 1, 2, 3\)) is proved in five lines by observing that \(e_{-\alpha_2}\) annihilates the highest-weight vector of \(V(k\omega_6)\) (since \(\langle k\omega_6, \alpha_2^\vee \rangle = 0\)) and acts trivially on the irreducible \(P_2\)-module \((\mathcal{S}^{k\omega_1}(1-k))_{x_0}\), whereas \([e_{-\alpha_2}, e_\theta] \ne 0\) in \((\mathcal{T}_X)_{x_0}\) (Lemma 3.3).
+\item
+  \textbf{Fullness (Section 4 and Appendix A).} For any non-degenerate section \(s \in H^0(X, \mathcal{S}^{\omega_1}) = V(\omega_1)\) (complement of the Cartan cubic hypersurface, vector stabilizer \(F_4 \subset E_6\)), we prove scheme-theoretically that \(Y_s = Z(s) \cong F_4 / P_1\) (connectedness follows in one line from the Koszul acyclicity \(H^\bullet(X, \Lambda^j \mathcal{S}^{\omega_1\vee}) = 0\) for \(1 \le j \le 6\)). Since \(X\) is covered by the \(E_6\)-orbit of \(Y_s\) and Smirnov \cite[{Theorem 1.1}]{Smi26} proves fullness of \(\langle \mathcal{O}, \mathcal{U}_{\omega_4}, \tilde{\mathcal{T}}_{Y_s} \rangle(3, \dots, 10)\) on \(Y_s\), fullness of \(\mathcal{T} = \langle \mathcal{C}_1 \rangle\) reduces via the Koszul resolution of \(i_* \mathcal{O}_{Y_s}\) to showing that \(153\) explicit irreducible homogeneous bundles lie in \(\mathcal{T}\) (Proposition 4.1). We prove this in seven clean rounds using only three elementary tools: (i) the fundamental monads \(M_1, M_6, M_2\) and their Koszul exterior powers \(\Lambda^2, \Lambda^3, \Lambda^4\) (Proposition 2.2); (ii) exact filtrations from \(V(\omega_1), V(\omega_6), V(\omega_2)\); and (iii) unmutated Cayley-plane Fourier--Mukai transfers \(\Phi_a^{(1)}, \Phi_a^{(6)}\) along \(E_6/P_1 \leftarrow E_6/P_{1,2} \to E_6/P_2\) (and its \(\sigma\)-mirror) activated directly by \cite[{Theorem 3.1}]{BKS21} at twists \(a \in \{4, 5, 6, 7, 8\}\) (Proposition 4.2, Theorem 4.3, and the complete \(352\)-node topological DAG certificate in Appendix A).
+\item
+  \textbf{Residual Category Equivalence (Section 5).} Since \(E = \mathcal{S}^{3\omega_1}(-1)\) and \(F = \mathcal{S}^{3\omega_6}(-1)\) lie directly in \(\mathcal{R} = \mathcal{N}^\perp\), adjunction \(L_{\mathcal{N}} \dashv \iota_{\mathcal{R}}\) computes the complete \(12\)-column table of \(\operatorname{Ext}^\bullet_{\mathcal{R}}(\tau_{\mathcal{R}}^k E, E)\) and \(\operatorname{Ext}^\bullet_{\mathcal{R}}(\tau_{\mathcal{R}}^k F, E)\) for \(0 \le k \le 11\) purely by Borel--Bott--Weil (Proposition 5.3). Reading off rows \(k \in \{4, 5, 6, 7\}\) shows that \(\tau_{\mathcal{R}}^5(F)\) is left-orthogonal to the first four objects of the shifted full collection \((\tau_{\mathcal{R}}^{-1} F, F, \tau_{\mathcal{R}}^{-2} E, \tau_{\mathcal{R}} F, \tau_{\mathcal{R}}^{-1} E, E)\) of \(\mathcal{R}\), forcing \(\tau_{\mathcal{R}}^5(F) \in \langle \tau_{\mathcal{R}}^{-1} E, E \rangle\). An elementary Euler-operator argument proves \(\operatorname{Ext}^\bullet_{\mathcal{R}}(E, \tau_{\mathcal{R}}(E)) = \Bbbk[+1]\) (Proposition 5.4), identifying \(\langle \tau_{\mathcal{R}}^{-1} E, E \rangle \simeq D^b(A_2)\), whose unique indecomposable matching the \(\operatorname{Ext}\)-profile of \(\tau_{\mathcal{R}}^5(F)\) is \((\tau_{\mathcal{R}}^{-1} E)[11]\). This yields \(\tau_{\mathcal{R}}^6(F) \cong E[11]\) and \(\mathbb{S}_{\mathcal{R}} \cong \tau_{\mathcal{R}}[-1]\) on the generating orbits (Theorem 5.5). Serre duality then \emph{immediately} implies that both length-\(2\) Yoneda compositions \((F_3, E_1, F_4)\) and \((E_1, F_4, E_2)\) are non-degenerate pairings, and four explicit derived-level mutations produce a strong bipartite tilting \(E_6\) quiver, proving \(\mathcal{R} \simeq D^b(E_6)\) by Bondal's theorem (Theorem 5.6).
+\end{itemize}
+
+\section{\texorpdfstring{Homogeneous Vector Bundles and Fundamental Monads on \(E_6 / P_2\)}{Homogeneous Vector Bundles and Fundamental Monads on E6/P2}}
+
+\subsection{\texorpdfstring{Root System, Parabolic Subgroup, and Weight Conventions}{Root System, Parabolic Subgroup, and Weight Conventions}}
+
+We use Bourbaki numbering for the Dynkin diagram of \(E_6\):
+
+\begin{center}
+\begin{tikzpicture}[scale=0.9, every node/.style={circle, draw, inner sep=1.7pt}]
+\node[label=below:{$1$}] (n1) at (0,0) {};
+\node[label=below:{$3$}] (n3) at (1,0) {};
+\node[label=below:{$4$}] (n4) at (2,0) {};
+\node[label=below:{$5$}] (n5) at (3,0) {};
+\node[label=below:{$6$}] (n6) at (4,0) {};
+\node[label=right:{$2$}] (n2) at (2,1) {};
+\draw (n1) -- (n3) -- (n4) -- (n5) -- (n6);
+\draw (n4) -- (n2);
+\end{tikzpicture}
+\end{center}
+
+Let \(\alpha_1, \dots, \alpha_6\) be the simple roots, \(\omega_1, \dots, \omega_6\) the fundamental weights, and \(\rho = \sum_{i=1}^6 \omega_i\) the Weyl vector. The highest root is \(\theta = \omega_2 = \alpha_1 + 2\alpha_2 + 2\alpha_3 + 3\alpha_4 + 2\alpha_5 + \alpha_6\). The Cartan matrix \(A_{E_6}\) has entries \(A_{ii} = 2\), \(A_{ij} = -1\) for edges \(\{1,3\}, \{3,4\}, \{4,5\}, \{5,6\}, \{2,4\}\), and \(0\) otherwise. The unique non-trivial diagram automorphism \(\sigma\) swaps \(1 \leftrightarrow 6\) and \(3 \leftrightarrow 5\), fixing \(2\) and \(4\).
+
+Let \(B^- \subset P_2 = P_2^- \subset G\) be the negative Borel subgroup and negative maximal parabolic subgroup corresponding to the simple root \(\alpha_2\): its Lie algebra is \(\mathfrak{p}_2 = \mathfrak{g}_{-2} \oplus \mathfrak{g}_{-1} \oplus \mathfrak{g}_0\), with unipotent radical \(\mathfrak{u}_- = \mathfrak{g}_{-2} \oplus \mathfrak{g}_{-1}\) spanned by negative root spaces of negative \(\alpha_2\)-coordinate, and Levi factor \(L_{P_2}\) having semisimple part \(\mathrm{SL}_6\) on nodes \(\{1, 3, 4, 5, 6\}\). Since the primitive central cocharacter of \(L_{P_2}\) in simply connected \(G = E_6\) is \(\omega_2^\vee = \alpha_1^\vee + 2\alpha_2^\vee + 2\alpha_3^\vee + 3\alpha_4^\vee + 2\alpha_5^\vee + \alpha_6^\vee\) satisfying \(\langle \omega_2, \omega_2^\vee \rangle = 2\), we have \(\mathrm{SL}_6 \cap Z(L_{P_2})^\circ = \mu_2\), hence \(L_{P_2} \cong (\mathrm{SL}_6 \times \mathbb{G}_m)/\mu_2\). Under this negative parabolic convention, the basepoint \(x_0 \in X = G/P_2\) stabilized by \(P_2 = P_2^-\) is the lowest root line \(x_0 = [e_{-\theta}] \in \mathbb{P}(\mathfrak{e}_6)\). A weight \(\lambda = \sum_{i=1}^6 a_i \omega_i = (a_1, a_2, a_3, a_4, a_5, a_6)\) is \(L_{P_2}\)-dominant if and only if \(a_1, a_3, a_4, a_5, a_6 \ge 0\) (with \(a_2 \in \mathbb{Z}\) arbitrary). We associate to each \(L_{P_2}\)-dominant weight \(\lambda\) the irreducible \(G\)-equivariant vector bundle \(\mathcal{S}^\lambda := G \times^{P_2} V_{L_{P_2}}(\lambda)\) (where \(\mathfrak{u}_-\) acts trivially on \(V_{L_{P_2}}(\lambda)\)), normalized so that for \(G\)-dominant \(\lambda\) (all \(a_i \ge 0\)),
+\[H^0(X, \mathcal{S}^\lambda) \;\cong\; V(\lambda), \qquad H^{>0}(X, \mathcal{S}^\lambda) \;=\; 0,\]
+where \(V(\lambda)\) is the irreducible \(G\)-representation of highest weight \(\lambda\). Under this convention:
+
+\begin{itemize}
+\tightlist
+\item
+  \(\mathcal{O}_X(t) = \mathcal{S}^{(0,t,0,0,0,0)} = \mathcal{S}^{t\omega_2}\), and \(\mathcal{S}^\lambda(t) = \mathcal{S}^{\lambda + t\omega_2}\).
+\item
+  \(\mathcal{S}^{\omega_1} = \mathcal{S}^{(1,0,0,0,0,0)}\) and \(\mathcal{S}^{\omega_6} = \mathcal{S}^{(0,0,0,0,0,1)}\) have rank \(6\), with \(\sigma^*(\mathcal{S}^{\omega_1}) \cong \mathcal{S}^{\omega_6}\).
+\item
+  Duality on \(L_{P_2}\)-irreducible bundles is given by the longest element \(w_0^{A_5}\) of \(W(A_5)\):
+  \[\big(\mathcal{S}^{(a_1, a_2, a_3, a_4, a_5, a_6)}\big)^\vee \;=\; \mathcal{S}^{(a_6,\; a'_2,\; a_5,\; a_4,\; a_3,\; a_1)}, \qquad a'_2 := -a_2 - a_1 - 2a_3 - 3a_4 - 2a_5 - a_6.\]
+  In particular, \((\mathcal{S}^{\omega_1})^\vee = \mathcal{S}^{\omega_6}(-1)\), \((\mathcal{S}^{\omega_6})^\vee = \mathcal{S}^{\omega_1}(-1)\), \((\mathcal{S}^{\omega_4}(-1))^\vee = \mathcal{S}^{\omega_4}(-2)\), and
+  \[\Lambda^j(\mathcal{S}^{\omega_1\vee}) \;=\; \begin{cases} \mathcal{O}_X & j = 0, \\ \mathcal{S}^{\omega_6}(-1) & j = 1, \\ \mathcal{S}^{\omega_5}(-2) & j = 2, \\ \mathcal{S}^{\omega_4}(-3) & j = 3, \\ \mathcal{S}^{\omega_3}(-3) & j = 4, \\ \mathcal{S}^{\omega_1}(-3) & j = 5, \\ \mathcal{O}_X(-3) & j = 6, \end{cases}\]
+  so \(\det(\mathcal{S}^{\omega_1}) \cong \det(\mathcal{S}^{\omega_6}) \cong \mathcal{O}_X(3)\) and \(\mathcal{S}^{\omega_1} \otimes \mathcal{S}^{\omega_6} \cong \mathcal{S}^{\omega_1+\omega_6} \oplus \mathcal{O}_X(1)\).
+\item
+  The \(21\)-dimensional tangent bundle \(\mathcal{T}_X\) corresponds to the \(P_2\)-module \(\mathfrak{e}_6 / \mathfrak{p}_2\), which is a non-split \(P_2\)-extension in the contact grading \(\mathfrak{e}_6 = \mathfrak{g}_{-2} \oplus \mathfrak{g}_{-1} \oplus \mathfrak{g}_0 \oplus \mathfrak{g}_1 \oplus \mathfrak{g}_2\) (where \(\dim \mathfrak{g}_{\pm 2} = 1\), \(\dim \mathfrak{g}_{\pm 1} = 20\), \(\dim \mathfrak{g}_0 = 36\)):
+  \[0 \longrightarrow \mathcal{S}^{\omega_4}(-1) \longrightarrow \mathcal{T}_X \longrightarrow \mathcal{O}_X(1) \longrightarrow 0.\]
+  Hence \(\det(\mathcal{T}_X) = \det(\mathcal{S}^{\omega_4}(-1)) \otimes \mathcal{O}_X(1) = \mathcal{O}_X(10) \otimes \mathcal{O}_X(1) = \mathcal{O}_X(11)\), so \(\omega_X \cong \mathcal{O}_X(-11)\).
+\item
+  Since \(H^1(X, \Omega^1_X) \cong \Bbbk\) is \(1\)-dimensional (generated by \(c_1(\mathcal{O}_X(1))\)), there is a unique non-trivial \(G\)-equivariant extension
+  \[0 \longrightarrow \mathcal{O}_X \longrightarrow \tilde{\mathcal{T}}_X \longrightarrow \mathcal{T}_X \longrightarrow 0\]
+  of rank \(22\), with \(L_{P_2}\)-semisimplification \(\operatorname{gr}(\tilde{\mathcal{T}}_X) = \mathcal{O}_X \oplus \mathcal{S}^{\omega_4}(-1) \oplus \mathcal{O}_X(1)\). Following the convolution argument of \cite[{Lemma 3.2(4)}]{Smi26}, since \((\mathcal{S}^{\omega_4}(-1))^\vee(1) \cong \mathcal{S}^{\omega_4}(-1)\) and \(\operatorname{Ext}^\bullet_X(\mathcal{O}_X(1), \mathcal{O}_X) = 0\), the non-split three-step filtration \([\mathcal{O}_X, \mathcal{S}^{\omega_4}(-1), \mathcal{O}_X(1)]\) of \(\tilde{\mathcal{T}}_X\) is uniquely determined up to isomorphism by the non-vanishing of both adjacent extension classes in \(\operatorname{Ext}^1_X(\mathcal{S}^{\omega_4}(-1), \mathcal{O}_X) \cong \Bbbk\) and \(\operatorname{Ext}^1_X(\mathcal{O}_X(1), \mathcal{S}^{\omega_4}(-1)) \cong \Bbbk\). Dualizing and twisting by \(\mathcal{O}_X(1)\) preserves both adjacent non-trivial extensions and yields
+  \[\tilde{\mathcal{T}}_X^\vee(1) \;\cong\; \tilde{\mathcal{T}}_X.\]
+\end{itemize}
+
+By the Borel--Bott--Weil theorem, for any \(L_{P_2}\)-dominant weight \(\lambda\), the cohomology \(H^\bullet(X, \mathcal{S}^\lambda)\) vanishes identically if \(\lambda + \rho\) lies on a wall of the \(E_6\) Weyl chambers (i.e., \(\langle \lambda + \rho, \beta^\vee \rangle = 0\) for some positive root \(\beta\)), and otherwise is concentrated in the single degree \(\ell(w)\) as the irreducible \(G\)-representation \(V(w(\lambda + \rho) - \rho)\), where \(w \in W(E_6)\) is the unique element such that \(w(\lambda + \rho)\) is strictly dominant.
+
+\subsection{\texorpdfstring{Fundamental Monads and Derived Koszul Exterior Powers}{Fundamental Monads and Derived Koszul Exterior Powers}}
+
+The three smallest nontrivial irreducible \(E_6\)-representations are the two dual \(27\)-dimensional minuscule representations \(V(\omega_1)\) and \(V(\omega_6)\), and the \(78\)-dimensional adjoint representation \(V(\omega_2) = \mathfrak{e}_6\). Their \(\omega_2\)-gradings yield three exact \(3\)-term monads on \(X = E_6/P_2\).
+
+\begin{stmt}{Proposition 2.1}[{Fundamental monads on \(E_6/P_2\)}]
+\emph{The trivial bundles \(V(\omega_1) \otimes \mathcal{O}_X\), \(V(\omega_6) \otimes \mathcal{O}_X\), and \(V(\omega_2) \otimes \mathcal{O}_X\) admit canonical \(G\)-equivariant filtrations whose \(L_{P_2}\)-associated graded pieces are:}
+\[\begin{aligned}
+\operatorname{gr}\big(V(\omega_1) \otimes \mathcal{O}_X\big) &\;=\; \mathcal{S}^{\omega_1}(-1) \;\oplus\; \mathcal{S}^{\omega_5}(-1) \;\oplus\; \mathcal{S}^{\omega_1} \qquad (\text{ranks } 6 + 15 + 6 = 27), \\
+\operatorname{gr}\big(V(\omega_6) \otimes \mathcal{O}_X\big) &\;=\; \mathcal{S}^{\omega_6}(-1) \;\oplus\; \mathcal{S}^{\omega_3}(-1) \;\oplus\; \mathcal{S}^{\omega_6} \qquad (\text{ranks } 6 + 15 + 6 = 27), \\
+\operatorname{gr}\big(V(\omega_2) \otimes \mathcal{O}_X\big) &\;=\; \mathcal{O}_X(-1) \;\oplus\; \mathcal{S}^{\omega_4}(-2) \;\oplus\; \big(\mathcal{S}^{\omega_1+\omega_6}(-1) \oplus \mathcal{O}_X\big) \;\oplus\; \mathcal{S}^{\omega_4}(-1) \;\oplus\; \mathcal{O}_X(1) \\
+&\qquad (\text{ranks } 1 + 20 + (35 + 1) + 20 + 1 = 78).
+\end{aligned}\]
+\emph{Consequently, there exist three canonical \(G\)-equivariant \(3\)-term monads on \(X\) (complexes concentrated in degrees \(-1, 0, 1\) with cohomology solely in degree \(0\)):}
+\[\begin{aligned}
+M_1 &: \quad \mathcal{S}^{\omega_1}(-1) \;\hookrightarrow\; V(\omega_1) \otimes \mathcal{O}_X \;\twoheadrightarrow\; \mathcal{S}^{\omega_1}, & H^0(M_1) &\;\cong\; \mathcal{S}^{\omega_5}(-1) \quad (\operatorname{rk} 15), \\
+M_6 &: \quad \mathcal{S}^{\omega_6}(-1) \;\hookrightarrow\; V(\omega_6) \otimes \mathcal{O}_X \;\twoheadrightarrow\; \mathcal{S}^{\omega_6}, & H^0(M_6) &\;\cong\; \mathcal{S}^{\omega_3}(-1) \quad (\operatorname{rk} 15), \\
+M_2 &: \quad \tilde{\mathcal{T}}_X(-1) \;\hookrightarrow\; \big(V(\omega_2) \oplus \Bbbk\big) \otimes \mathcal{O}_X \;\twoheadrightarrow\; \tilde{\mathcal{T}}_X, & H^0(M_2) &\;\cong\; \mathcal{S}^{\omega_1+\omega_6}(-1) \quad (\operatorname{rk} 35).
+\end{aligned}\]
+\end{stmt}
+
+\begin{proof}
+Under the \(\omega_2\)-grading of \(\mathfrak{e}_6\), the \(27\) weights of \(V(\omega_1)\) split into three levels of sizes \(6, 15, 6\) corresponding to the \(L_{P_2}\)-irreducible modules of highest weights \(\omega_1\), \(\omega_5 - \omega_2\), and \(\omega_1 - \omega_2\). Since \(\mathcal{S}^{\omega_1}\) is globally generated with \(H^0(X, \mathcal{S}^{\omega_1}) = V(\omega_1)\), evaluation gives a \(G\)-equivariant surjection \(V(\omega_1) \otimes \mathcal{O}_X \twoheadrightarrow \mathcal{S}^{\omega_1}\); its dual \(\mathcal{S}^{\omega_1\vee} = \mathcal{S}^{\omega_6}(-1) \hookrightarrow V(\omega_6) \otimes \mathcal{O}_X\) and its \(\sigma\)-image \(\mathcal{S}^{\omega_1}(-1) \hookrightarrow V(\omega_1) \otimes \mathcal{O}_X\) give the subbundle maps. Their composition \(\mathcal{S}^{\omega_1}(-1) \to \mathcal{S}^{\omega_1}\) vanishes because any \(G\)-equivariant bundle morphism \(\mathcal{S}^{\omega_1}(-1) \to \mathcal{S}^{\omega_1}\) corresponds to a \(P_2\)-equivariant map between irreducible \(L_{P_2}\)-modules of different \(\omega_2\)-weights, hence is identically zero. Thus \(M_1\) and \(M_6 = \sigma^* M_1\) are exact monads with middle cohomology \(\mathcal{S}^{\omega_5}(-1)\) and \(\mathcal{S}^{\omega_3}(-1)\).
+
+For \(M_2\), the contact grading of \(\mathfrak{g} = V(\omega_2)\) has subbundle \(\mathfrak{u}_- = \Omega^1_X\), middle quotient \(\mathfrak{g}_0 = \mathfrak{sl}_6 \oplus \Bbbk \cdot h_{\omega_2}\) corresponding to \(\mathcal{S}^{\omega_1+\omega_6}(-1) \oplus \mathcal{O}_X\), and top quotient \(\mathfrak{g}/\mathfrak{p}_2 = \mathcal{T}_X\). From \(0 \to \mathcal{O}_X \to \tilde{\mathcal{T}}_X \to \mathcal{T}_X \to 0\) and \(H^0(X, \tilde{\mathcal{T}}_X) \cong \mathfrak{g} \oplus \Bbbk\) (since \(H^0(X, \mathcal{T}_X) = \mathfrak{g}\) and \(H^1(X, \mathcal{O}_X) = 0\)), evaluation gives a \(G\)-equivariant surjection \(\pi = (\alpha, \beta) : (\mathfrak{g} \oplus \Bbbk) \otimes \mathcal{O}_X \twoheadrightarrow \tilde{\mathcal{T}}_X\) with components \(\alpha : \mathfrak{g} \otimes \mathcal{O}_X \to \tilde{\mathcal{T}}_X\) and \(\beta : \Bbbk \otimes \mathcal{O}_X \to \tilde{\mathcal{T}}_X\). Identifying \(\mathfrak{g}^\vee \cong \mathfrak{g}\) via the Killing form, \(\Bbbk^\vee \cong \Bbbk\), and \(\tilde{\mathcal{T}}_X^\vee \cong \tilde{\mathcal{T}}_X(-1)\), the dual morphism \(\pi^\vee = (\alpha^t, \beta^t)\) directly gives a \(G\)-equivariant bundle embedding \(\tilde{\mathcal{T}}_X(-1) \hookrightarrow (\mathfrak{g} \oplus \Bbbk) \otimes \mathcal{O}_X\). At the basepoint \(x_0 = [e_{-\theta}]\), the composite of \(\alpha_{x_0}\) with \(\tilde{\mathcal{T}}_{X,x_0} \twoheadrightarrow \mathcal{T}_{X,x_0} = \mathfrak{g}/\mathfrak{p}_2\) is the canonical quotient up to a nonzero scalar; by Levi types, \(\alpha_{x_0}\) annihilates \(\mathfrak{u}_-\) and \(\mathfrak{sl}_6 \subset \mathfrak{g}_0\), and it cannot kill the grading element \(h_{\omega_2} \in \mathfrak{g}_0\) (otherwise \(\alpha_{x_0}\) would vanish on all of \(\mathfrak{p}_2\) and factor through \(\mathcal{T}_X\), splitting the non-split extension \(0 \to \mathcal{O}_X \to \tilde{\mathcal{T}}_X \to \mathcal{T}_X \to 0\)). Thus \(\alpha_{x_0}\) maps \(\Bbbk \cdot h_{\omega_2}\) isomorphically onto the bottom trivial line \(\mathcal{O}_{X,x_0} \subset \tilde{\mathcal{T}}_{X,x_0}\). Because the Killing form is non-degenerate on \(\Bbbk \cdot h_{\omega_2}\), \(\alpha^t_{x_0}\) maps the top trivial quotient line of \(\tilde{\mathcal{T}}_X(-1)_{x_0} = \tilde{\mathcal{T}}_{X,x_0}^\vee\) isomorphically onto \(\Bbbk \cdot h_{\omega_2}\), so \(\alpha \circ \alpha^t \neq 0\) in \(\operatorname{Hom}_G(\tilde{\mathcal{T}}_X(-1), \tilde{\mathcal{T}}_X)\); likewise \(\beta \circ \beta^t \neq 0\). On the other hand, comparing the \(\omega_2\)-graded pieces \(\mathcal{O}_X(-1), \mathcal{S}^{\omega_4}(-2), \mathcal{O}_X\) of \(\tilde{\mathcal{T}}_X(-1)\) with \(\mathcal{O}_X, \mathcal{S}^{\omega_4}(-1), \mathcal{O}_X(1)\) of \(\tilde{\mathcal{T}}_X\) shows that the sole common \(L_{P_2}\)-composition factor is \(\mathcal{O}_X\) with multiplicity \(1\), so \(\dim \operatorname{Hom}_G(\tilde{\mathcal{T}}_X(-1), \tilde{\mathcal{T}}_X) \le 1\). Hence \(\alpha \circ \alpha^t\) and \(\beta \circ \beta^t\) are nonzero scalar multiples of each other; choosing the unique \(c \in \Bbbk^*\) with \(\alpha \circ \alpha^t + c (\beta \circ \beta^t) = 0\) and setting \(\iota := (\alpha^t, c\beta^t)\) preserves fiberwise injectivity (since \(c \neq 0\), as in \cite[{Lemma 3.4}]{Smi26}) while forcing \(\pi \circ \iota = 0\). This yields a locally free \(3\)-term monad \(M_2 : \tilde{\mathcal{T}}_X(-1) \hookrightarrow (V(\omega_2) \oplus \Bbbk) \otimes \mathcal{O}_X \twoheadrightarrow \tilde{\mathcal{T}}_X\) whose middle cohomology \(H^0(M_2)\) is a \(G\)-equivariant vector bundle of rank \(79 - 22 - 22 = 35\) with \(L_{P_2}\)-semisimplification \(\mathcal{S}^{\omega_1+\omega_6}(-1)\), hence \(H^0(M_2) \cong \mathcal{S}^{\omega_1+\omega_6}(-1)\).
+\end{proof}
+
+\begin{stmt}{Proposition 2.2}[{Koszul exterior powers of \(M_1\) and \(M_6\)}]
+\emph{Let \(\mathcal{T} \subset D^b(X)\) be any admissible (hence Karoubian / idempotent-complete) triangulated subcategory. For each integer \(k \ge 1\) and each vector bundle \(\mathcal{F}\) on \(X\), there is a bounded complex \(\mathcal{K}^{(k)}(M_1) \otimes \mathcal{F}\), exact off degree \(0\), whose terms are direct sums of \(\mathcal{S}^{p\omega_1}(-p) \otimes \mathcal{S}^{r\omega_1} \otimes \mathcal{F}\) (\(p, r \ge 0\), \(p + r \le k\)) and whose sole cohomology is \(H^0(\mathcal{K}^{(k)}(M_1) \otimes \mathcal{F}) \cong \Lambda^k(\mathcal{S}^{\omega_5}(-1)) \otimes \mathcal{F}\). When \(\mathcal{F}\) is a homogeneous vector bundle associated to a semisimple \(P_2\)-module (in particular, any irreducible bundle \(\mathcal{S}^\lambda\)), this cohomology is completely reducible and decomposes as a direct sum of irreducible homogeneous vector bundles. Explicitly, for \(k = 2, 3, 4\):}
+\[\begin{aligned}
+\Lambda^2\big(\mathcal{S}^{\omega_5}(-1)\big) &\;=\; \mathcal{S}^{\omega_4+\omega_6}(-2) && (\operatorname{rk} 105), \\
+\Lambda^3\big(\mathcal{S}^{\omega_5}(-1)\big) &\;=\; \mathcal{S}^{2\omega_4}(-3) \;\oplus\; \mathcal{S}^{\omega_3+2\omega_6}(-2) && (\operatorname{rk} 175 + 280 = 455), \\
+\Lambda^4\big(\mathcal{S}^{\omega_5}(-1)\big) &\;=\; \mathcal{S}^{\omega_1+3\omega_6}(-2) \;\oplus\; \mathcal{S}^{\omega_3+\omega_4+\omega_6}(-3) && (\operatorname{rk} 315 + 1050 = 1365).
+\end{aligned}\]
+\emph{Moreover:}
+
+\begin{enumerate}
+\tightlist
+\item
+  \emph{(Forward deduction) If \(\mathcal{S}^{p\omega_1}(-p) \otimes \mathcal{S}^{r\omega_1} \otimes \mathcal{F} \in \mathcal{T}\) for all \(p, r \ge 0\) with \(p + r \le k\), then \(\Lambda^k(\mathcal{S}^{\omega_5}(-1)) \otimes \mathcal{F}\) and all of its direct summands lie in \(\mathcal{T}\); in particular, when \(\mathcal{F}\) is associated to a semisimple \(P_2\)-module, every irreducible summand of \(\Lambda^k(\mathcal{S}^{\omega_5}(-1)) \otimes \mathcal{F}\) lies in \(\mathcal{T}\).}
+\item
+  \emph{(End-term deduction) In \(\mathcal{K}^{(k)}(M_1)(t)\), the two extreme terms \(\mathcal{S}^{k\omega_1}(t-k)\) (for \(p = k, r = 0\)) and \(\mathcal{S}^{k\omega_1}(t)\) (for \(p = 0, r = k\)) each occur with multiplicity \(1\) and do not occur in any other summand \(\mathcal{S}^{p\omega_1}(t-p) \otimes \mathcal{S}^{r\omega_1}\) (\(p+r \le k\)). Hence if all summands of \(\Lambda^k(\mathcal{S}^{\omega_5}(-1))(t)\) and all other terms of \(\mathcal{K}^{(k)}(M_1)(t)\) lie in \(\mathcal{T}\), then the remaining end-term (\(\mathcal{S}^{k\omega_1}(t-k)\) or \(\mathcal{S}^{k\omega_1}(t)\)) lies in \(\mathcal{T}\).}
+\end{enumerate}
+
+\emph{Symmetric statements hold for \(M_6 = \sigma^* M_1\).}
+\end{stmt}
+
+\begin{proof}
+Set \(A := \mathcal{S}^{\omega_1}(-1)\), \(B := V(\omega_1) \otimes \mathcal{O}_X\), \(C := \mathcal{S}^{\omega_1}\), and \(H := \mathcal{S}^{\omega_5}(-1)\), with \(M_1 = [A \to B \to C]\) placed in cohomological degrees \(-1, 0, 1\). Because \(\operatorname{char}(\Bbbk) = 0\), the symmetric group \(\Sigma_k\) acts on the \(k\)-fold tensor complex \(M_1^{\otimes k}\) via the Koszul sign rule; taking the alternating \(\Sigma_k\)-isotypic direct summand \(\mathcal{K}^{(k)}(M_1) := (M_1^{\otimes k})^{\mathrm{sgn}}\) produces a bounded complex of locally free sheaves whose degree-\((r-p)\) term is \(\bigoplus_{p+q+r=k} \operatorname{Sym}^p A \otimes \Lambda^q B \otimes \operatorname{Sym}^r C\) (where \(A, C\) sit in odd degrees \(\mp 1\) and hence acquire symmetric powers, while \(B\) sits in degree \(0\) and acquires exterior powers \(\Lambda^q B = \Lambda^q V(\omega_1) \otimes \mathcal{O}_X\)). Since \(M_1\) is locally split on \(X\) with cohomology \(H[0]\), the K\"unneth formula on each trivializing open set shows that \(\mathcal{K}^{(k)}(M_1)\) is exact off degree \(0\) with \(H^0(\mathcal{K}^{(k)}(M_1)) \cong \Lambda^k H\), and tensoring with any vector bundle \(\mathcal{F}\) preserves exactness off degree \(0\) with \(H^0 = \Lambda^k H \otimes \mathcal{F}\). Since \(H = \mathcal{S}^{\omega_5}(-1)\) is an irreducible \(P_2\)-module (trivial \(\mathfrak{u}_-\)-action), every exterior power \(\Lambda^k H\) is completely reducible as a \(P_2\)-module, and hence so is \(\Lambda^k H \otimes \mathcal{F}\) whenever \(\mathcal{F}\) is associated to a semisimple \(P_2\)-module; the plethysm formulas for \(\Lambda^k(\Lambda^2 \mathbb{C}^6)\) (\(k = 2, 3, 4\)) are classical \(\mathrm{GL}_6\)-decompositions (\(\Lambda^2(\Lambda^2 \mathbb{C}^6) = \mathbb{S}_{(2,1,1)}\), \(\Lambda^3(\Lambda^2 \mathbb{C}^6) = \mathbb{S}_{(3,1,1,1)} \oplus \mathbb{S}_{(2,2,2)}\), \(\Lambda^4(\Lambda^2 \mathbb{C}^6) = \mathbb{S}_{(4,1,1,1,1)} \oplus \mathbb{S}_{(3,2,2,1)}\), translating via \(\mathcal{S}^{\omega_5}(-1)\) to the displayed weights). Since \(\mathcal{T}\) is admissible, it is closed under cones and direct summands, proving (1). For (2), every irreducible summand of \(\mathcal{S}^{p\omega_1}(-p) \otimes \mathcal{S}^{r\omega_1}\) (\(p+r \le k\)) has \(A_5\)-box-size \(p + r \le k\) and \(\omega_2\)-twist \(-p\): the twist \(-k\) occurs uniquely at \((p, r) = (k, 0)\) (multiplicity \(\dim \Lambda^0 V(\omega_1) = 1\)), and among twist-\(0\) terms (\(p = 0\)) the box-size \(k\) occurs uniquely at \((p, r) = (0, k)\) (multiplicity \(1\)).
+\end{proof}
+
+\section{\texorpdfstring{Exceptionality of the 72-Object Collection and \(\operatorname{Aut}(X)\)-Invariance}{Exceptionality of the 72-Object Collection and Aut(X)-Invariance}}
+
+\subsection{\texorpdfstring{Borel--Bott--Weil Vanishing for Irreducible Pairs}{Borel-Bott-Weil Vanishing for Irreducible Pairs}}
+
+\begin{stmt}{Lemma 3.1}[{Irreducible pairs}]
+\emph{For \(a, b \in \{1, 2, 3\}\) and \(t \in \mathbb{Z}\) with \(0 \le t \le 10\), the non-vanishing \(\operatorname{Ext}^\bullet_X(\mathcal{E}(t), \mathcal{F})\) among \(\mathcal{E}, \mathcal{F} \in \{\mathcal{O}_X, \mathcal{S}^{a\omega_1}, \mathcal{S}^{a\omega_6}\}\) are completely classified as follows:}
+
+\begin{enumerate}
+\tightlist
+\item
+  \(\operatorname{Ext}^\bullet_X(\mathcal{O}_X(t), \mathcal{O}_X) = \Bbbk[0]\) \emph{for \(t = 0\), and \(0\) for \(1 \le t \le 10\).}
+\item
+  \(\operatorname{Ext}^\bullet_X(\mathcal{S}^{a\omega_1}(t), \mathcal{O}_X) = 0\) \emph{for all \(a \in \{1, 2, 3\}\) and \(0 \le t \le 10\), while} \(\operatorname{Ext}^\bullet_X(\mathcal{O}_X, \mathcal{S}^{a\omega_1}) = V(a\omega_1)[0]\) \emph{at \(t = 0\) and} \(\operatorname{Ext}^\bullet_X(\mathcal{O}_X(t), \mathcal{S}^{a\omega_1}) = 0\) \emph{for all \(1 \le t \le 10\).}
+\item
+  \emph{For \(a, b \in \{1, 2, 3\}\) and \(0 \le t \le 10\),} \(\operatorname{Ext}^\bullet_X(\mathcal{S}^{a\omega_1}(t), \mathcal{S}^{b\omega_1}) = 0\) \emph{except in the following cases:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \(t = 0\) and \(a \le b\): \(\operatorname{Hom}_X(\mathcal{S}^{a\omega_1}, \mathcal{S}^{b\omega_1}) = V((b-a)\omega_1)\) \emph{(dims \(1, 27, 351\) for \(b - a = 0, 1, 2\));}
+  \item
+    \(a = b = 3\) and \(t \in \{3, 8\}\): \(\operatorname{Ext}^6_X(\mathcal{S}^{3\omega_1}(3), \mathcal{S}^{3\omega_1}) = \Bbbk\) \emph{and} \(\operatorname{Ext}^{15}_X(\mathcal{S}^{3\omega_1}(8), \mathcal{S}^{3\omega_1}) = \Bbbk\).
+  \end{itemize}
+\item
+  \emph{For \(a, b \in \{1, 2, 3\}\) and \(0 \le t \le 10\),} \(\operatorname{Ext}^\bullet_X(\mathcal{S}^{a\omega_1}(t), \mathcal{S}^{b\omega_6}) = 0\) \emph{except when \(a = b = 3\) and \(t \in \{2, 5, 6, 9\}\):}
+  \[\operatorname{Ext}^4_X(\mathcal{S}^{3\omega_1}(2), \mathcal{S}^{3\omega_6}) = \Bbbk, \quad \operatorname{Ext}^{10}_X(\mathcal{S}^{3\omega_1}(5), \mathcal{S}^{3\omega_6}) = \Bbbk,\]
+  \[\operatorname{Ext}^{11}_X(\mathcal{S}^{3\omega_1}(6), \mathcal{S}^{3\omega_6}) = \Bbbk, \quad \operatorname{Ext}^{17}_X(\mathcal{S}^{3\omega_1}(9), \mathcal{S}^{3\omega_6}) = \Bbbk.\]
+\end{enumerate}
+
+\emph{Moreover, for negative twists \(t \in \{-2, -1\}\), the only non-vanishing \(\operatorname{Ext}^\bullet_X(\mathcal{S}^{a\omega_1}(t), \mathcal{S}^{b\omega_1})\) and \(\operatorname{Ext}^\bullet_X(\mathcal{S}^{a\omega_1}(t), \mathcal{S}^{b\omega_6})\) lie in degree \(0\), and specifically:}
+\[\operatorname{Ext}^\bullet_X(\mathcal{S}^{3\omega_1}(-2), \mathcal{O}_X) = \operatorname{Ext}^\bullet_X(\mathcal{S}^{3\omega_1}(-1), \mathcal{O}_X) = \operatorname{Ext}^\bullet_X(\mathcal{S}^{2\omega_1}(-1), \mathcal{O}_X) = 0,\]
+\[\operatorname{Ext}^\bullet_X(\mathcal{S}^{3\omega_1}(-2), \mathcal{S}^{b\omega_6}) = \operatorname{Ext}^\bullet_X(\mathcal{S}^{3\omega_1}(-1), \mathcal{S}^{b\omega_6}) = \operatorname{Ext}^\bullet_X(\mathcal{S}^{2\omega_1}(-1), \mathcal{S}^{b\omega_6}) = 0 \quad (b = 1, 2, 3),\]
+\[\operatorname{Ext}^\bullet_X(\mathcal{S}^{3\omega_1}(-1), \mathcal{S}^{\omega_1}) = 0.\]
+\emph{By \(\sigma\)-symmetry, all statements hold with \(\omega_1 \leftrightarrow \omega_6\).}
+\end{stmt}
+
+\begin{proof}
+Every \(\operatorname{Ext}^\bullet_X(\mathcal{S}^\lambda, \mathcal{S}^\mu) = H^\bullet(X, \mathcal{S}^{\lambda\vee} \otimes \mathcal{S}^\mu)\) is computed by decomposing the \(\mathrm{GL}_6\)-tensor product \(\mathcal{S}^{\lambda\vee} \otimes \mathcal{S}^\mu\) into irreducible \(L_{P_2}\)-bundles via the Pieri rule and applying the Borel--Bott--Weil theorem on \(E_6/P_2\). Explicitly, \((\mathcal{S}^{a\omega_1})^\vee = \mathcal{S}^{a\omega_6}(-a)\), so:
+\[\mathcal{S}^{a\omega_6}(-a-t) \otimes \mathcal{S}^{b\omega_1} \;=\; \bigoplus_{j=0}^{\min(a,b)} \mathcal{S}^{(b-j)\omega_1 + (a-j)\omega_6}(-a-t+j),\]
+and
+\[\mathcal{S}^{a\omega_6}(-a-t) \otimes \mathcal{S}^{b\omega_6} \;=\; \bigoplus_{\substack{p+q=a+b \\ 0 \le q \le \min(a,b)}} \mathcal{S}^{(p-q)\omega_6 + q\omega_5}(-a-t).\]
+Checking each summand \(\nu + \rho\) against the \(36\) positive roots of \(E_6\) yields exact singularity for every omitted pair and the unique dominant reflections for the listed non-vanishing pairs (for instance, for \(a = b = 3\), the \(j = 0\) summand \(\mathcal{S}^{3\omega_1+3\omega_6}(-3-t)\) is singular for \(t \notin \{3, 8\}\) and reflects to \(0\) of length \(6\) at \(t = 3\) and length \(15\) at \(t = 8\), while for opposite type \(\mathcal{S}^{6\omega_6}(-3-t)\) and its \(q = 1, 2, 3\) companions produce the single non-singular weights at \(t \in \{2, 5, 6, 9\}\) of lengths \(4, 10, 11, 17\)).
+\end{proof}
+
+Notice the key structural consequence of Lemma 3.1(3)--(4) for the ordering \(\mathcal{C}_1\) of Theorem 1.1(2): the six rank-\(56\) bundles appear in \(\mathcal{C}_1\) in the relative order
+\[\mathcal{S}^{3\omega_6}(1),\;\; \mathcal{S}^{3\omega_6}(2),\;\; \mathcal{S}^{3\omega_1}(0),\;\; \mathcal{S}^{3\omega_6}(3),\;\; \mathcal{S}^{3\omega_1}(1),\;\; \mathcal{S}^{3\omega_1}(2).\]
+Every backward pair among them has:
+
+\begin{itemize}
+\tightlist
+\item
+  same-type twist difference \(t_2 - t_1 \in \{1, 2\}\) (avoiding \(3, 8\)),
+\item
+  \(\mathcal{S}^{3\omega_6}(t_2)\) after \(\mathcal{S}^{3\omega_1}(t_1)\): only \((t_2, t_1) = (3, 0)\), so \(t_2 - t_1 = 3\) (avoiding \(2, 5, 6, 9\)),
+\item
+  \(\mathcal{S}^{3\omega_1}(t_2)\) after \(\mathcal{S}^{3\omega_6}(t_1)\): \((t_2, t_1) \in \{(0,1),(0,2),(1,1),(1,2),(1,3),(2,1),(2,2),(2,3)\}\), so \(t_2 - t_1 \in \{-2, -1, 0, 1\}\) (all vanishing by Lemma 3.1(4) and the explicit negative-twist vanishings in Lemma 3.1).
+\end{itemize}
+
+Furthermore, placing \(\mathcal{S}^{3\omega_1}(0), \mathcal{S}^{2\omega_1}(1)\) after \(\mathcal{S}^{3\omega_6}(2)\) and \(\mathcal{S}^{3\omega_1}(1), \mathcal{S}^{2\omega_1}(2)\) after \(\mathcal{S}^{3\omega_6}(3)\) respects the non-vanishing arrows \(\mathcal{S}^{3\omega_6}(2) \to \mathcal{S}^{3\omega_1}(0)\) (in degree \(4\)), \(\mathcal{S}^{3\omega_1}(0) \to \mathcal{S}^{2\omega_1}(1)\) (in degree \(0\)), and their \(\mathcal{O}_X(1)\)-twists, while introducing only backward negative-twist pairs \((\mathcal{S}^{3\omega_1}(-2), \mathcal{O}/\allowbreak \tilde{\mathcal{T}}/\allowbreak \mathcal{S}^{\omega_6}/\allowbreak \mathcal{S}^{2\omega_6}/\allowbreak \mathcal{S}^{3\omega_6})\), \((\mathcal{S}^{3\omega_1}(-1), \mathcal{O}/\allowbreak \tilde{\mathcal{T}}/\allowbreak \mathcal{S}^{\omega_1}/\allowbreak \mathcal{S}^{\omega_6}/\allowbreak \mathcal{S}^{2\omega_6}/\allowbreak \mathcal{S}^{3\omega_6})\), and \((\mathcal{S}^{2\omega_1}(-1), \mathcal{O}/\allowbreak \tilde{\mathcal{T}}/\allowbreak \mathcal{S}^{\omega_6}/\allowbreak \mathcal{S}^{2\omega_6}/\allowbreak \mathcal{S}^{3\omega_6})\), every one of which vanishes by Lemmas 3.1 and 3.3. Thus every backward irreducible-to-irreducible \(\operatorname{Ext}\) in \(\mathcal{C}_1\) vanishes identically.
+
+\subsection{\texorpdfstring{Exceptionality and Semiorthogonality of \(\tilde{\mathcal{T}}_X\)}{Exceptionality and Semiorthogonality of tilde T X}}
+
+\begin{stmt}{Lemma 3.2}[{Self-exceptionality and twists of \(\tilde{\mathcal{T}}_X\)}]
+\emph{The vector bundle \(\tilde{\mathcal{T}}_X\) is exceptional and satisfies:}
+\[\operatorname{Ext}^\bullet_X(\tilde{\mathcal{T}}_X(t), \tilde{\mathcal{T}}_X) \;=\; \begin{cases} \Bbbk[0] & t = 0, \\ 0 & 1 \le t \le 10, \end{cases}\]
+\[\operatorname{Ext}^\bullet_X(\tilde{\mathcal{T}}_X(t), \mathcal{O}_X) \;=\; 0 \quad (0 \le t \le 10), \qquad \operatorname{Ext}^\bullet_X(\mathcal{O}_X(t), \tilde{\mathcal{T}}_X) \;=\; 0 \quad (1 \le t \le 10).\]
+\end{stmt}
+
+\begin{proof}
+First, for \(\tilde{\mathcal{T}}_X\) against \(\mathcal{O}_X\), applying Borel--Bott--Weil to the three semisimplification pieces \(\mathcal{O}_X, \mathcal{S}^{\omega_4}(-1), \mathcal{O}_X(1)\) of \(\tilde{\mathcal{T}}_X\) gives:
+
+\begin{itemize}
+\tightlist
+\item
+  \(\operatorname{Ext}^\bullet_X(\tilde{\mathcal{T}}_X(t), \mathcal{O}_X) = 0\) directly from semisimplification for all \(1 \le t \le 9\);
+\item
+  at \(t = 0\), the universal non-trivial extension \(0 \to \mathcal{O}_X \to \tilde{\mathcal{T}}_X \to \mathcal{T}_X \to 0\) induces an isomorphism \(\operatorname{Hom}(\mathcal{O}_X, \mathcal{O}_X) \xrightarrow{\sim} \operatorname{Ext}^1(\mathcal{T}_X, \mathcal{O}_X) = \Bbbk\) (since \(\operatorname{Ext}^\bullet(\mathcal{O}_X(1), \mathcal{O}_X) = 0\) and \(\operatorname{Ext}^\bullet(\mathcal{S}^{\omega_4}(-1), \mathcal{O}_X) = \Bbbk[-1]\)), giving \(\operatorname{Ext}^\bullet_X(\tilde{\mathcal{T}}_X, \mathcal{O}_X) = 0\);
+\item
+  at \(t = 10\), by Serre duality (\(\omega_X = \mathcal{O}_X(-11)\)) and self-duality \(\tilde{\mathcal{T}}_X^\vee(1) \cong \tilde{\mathcal{T}}_X\):
+  \[\begin{aligned}\operatorname{Ext}^p_X(\tilde{\mathcal{T}}_X(10), \mathcal{O}_X) &\;\cong\; \operatorname{Ext}^{21-p}_X(\mathcal{O}_X, \tilde{\mathcal{T}}_X(-1))^* \;\cong\; \operatorname{Ext}^{21-p}_X(\tilde{\mathcal{T}}_X(1), \mathcal{O}_X(1))^* \\ &\;=\; \operatorname{Ext}^{21-p}_X(\tilde{\mathcal{T}}_X, \mathcal{O}_X)^* \;=\; 0.\end{aligned}\]
+\item
+  Symmetrically, \(\operatorname{Ext}^\bullet_X(\mathcal{O}_X(t), \tilde{\mathcal{T}}_X) \cong \operatorname{Ext}^\bullet_X(\tilde{\mathcal{T}}_X(t-1), \mathcal{O}_X) = 0\) for all \(1 \le t \le 10\).
+\end{itemize}
+
+Next, for \(\operatorname{Ext}^\bullet_X(\tilde{\mathcal{T}}_X(t), \tilde{\mathcal{T}}_X)\):
+
+\begin{itemize}
+\tightlist
+\item
+  For all \(2 \le t \le 9\), every one of the nine pairs of semisimplification pieces \((\mathcal{O}_X, \mathcal{S}^{\omega_4}(-1), \mathcal{O}_X(1))\) twisted by \(t\) against \((\mathcal{O}_X, \mathcal{S}^{\omega_4}(-1), \mathcal{O}_X(1))\) has identically zero \(\operatorname{Ext}^\bullet_X\) by Borel--Bott--Weil. Hence \(\operatorname{Ext}^\bullet_X(\tilde{\mathcal{T}}_X(t), \tilde{\mathcal{T}}_X) = 0\) for \(2 \le t \le 9\).
+\item
+  For \(t = 0\) and \(t = 1\), we apply the monad \(M_2\) of Proposition 2.1, following Smirnov \cite[{Lemma 3.5}]{Smi26}: \(M_2\) splits into two short exact sequences
+  \[0 \longrightarrow \mathcal{Z}_2 \longrightarrow (V(\omega_2) \oplus \Bbbk) \otimes \mathcal{O}_X \longrightarrow \tilde{\mathcal{T}}_X \longrightarrow 0, \qquad 0 \longrightarrow \tilde{\mathcal{T}}_X(-1) \longrightarrow \mathcal{Z}_2 \longrightarrow \mathcal{S}^{\omega_1+\omega_6}(-1) \longrightarrow 0.\]
+  Apply \(\operatorname{RHom}_X(\tilde{\mathcal{T}}_X(t), -)\) for \(t \in \{0, 1\}\). Since \(\operatorname{Ext}^\bullet_X(\tilde{\mathcal{T}}_X(t), \mathcal{O}_X) = 0\) for both \(t = 0, 1\), the first sequence yields an exact isomorphism
+  \[\operatorname{Ext}^p_X(\tilde{\mathcal{T}}_X(t), \tilde{\mathcal{T}}_X) \;\xrightarrow{\;\sim\;}\; \operatorname{Ext}^{p+1}_X(\tilde{\mathcal{T}}_X(t), \mathcal{Z}_2) \qquad (\forall p \in \mathbb{Z}).\]
+  Now apply \(\operatorname{RHom}_X(\tilde{\mathcal{T}}_X(t), -)\) to the second sequence:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    At \textbf{\(t = 1\)}: \(\operatorname{Ext}^\bullet_X(\tilde{\mathcal{T}}_X(1), \tilde{\mathcal{T}}_X(-1)) = \operatorname{Ext}^\bullet_X(\tilde{\mathcal{T}}_X(2), \tilde{\mathcal{T}}_X) = 0\) (already proved above), and direct Borel--Bott--Weil on all three semisimplification pieces of \(\tilde{\mathcal{T}}_X(1)\) gives \(\operatorname{Ext}^\bullet_X(\tilde{\mathcal{T}}_X(1), \mathcal{S}^{\omega_1+\omega_6}(-1)) = 0\) identically. Hence \(\operatorname{Ext}^\bullet_X(\tilde{\mathcal{T}}_X(1), \mathcal{Z}_2) = 0\), so \(\operatorname{Ext}^\bullet_X(\tilde{\mathcal{T}}_X(1), \tilde{\mathcal{T}}_X) = 0\).
+  \item
+    At \textbf{\(t = 10\)}: by Serre duality, \(\operatorname{Ext}^p_X(\tilde{\mathcal{T}}_X(10), \tilde{\mathcal{T}}_X) \cong \operatorname{Ext}^{21-p}_X(\tilde{\mathcal{T}}_X(1), \tilde{\mathcal{T}}_X)^* = 0\).
+  \item
+    At \textbf{\(t = 0\)}: \(\operatorname{Ext}^\bullet_X(\tilde{\mathcal{T}}_X, \tilde{\mathcal{T}}_X(-1)) = \operatorname{Ext}^\bullet_X(\tilde{\mathcal{T}}_X(1), \tilde{\mathcal{T}}_X) = 0\) (just proved), while direct Borel--Bott--Weil on the three semisimplification pieces of \(\tilde{\mathcal{T}}_X\) gives \(\operatorname{Ext}^\bullet_X(\mathcal{O}_X, \mathcal{S}^{\omega_1+\omega_6}(-1)) = 0\), \(\operatorname{Ext}^\bullet_X(\mathcal{O}_X(1), \mathcal{S}^{\omega_1+\omega_6}(-1)) = 0\), and \(\operatorname{Ext}^\bullet_X(\mathcal{S}^{\omega_4}(-1), \mathcal{S}^{\omega_1+\omega_6}(-1)) = \Bbbk[-1]\) (solely in degree \(1\)). Thus \(\operatorname{Ext}^\bullet_X(\tilde{\mathcal{T}}_X, \mathcal{Z}_2) = \Bbbk[-1]\), and therefore \(\operatorname{Ext}^\bullet_X(\tilde{\mathcal{T}}_X, \tilde{\mathcal{T}}_X) = \Bbbk[0]\). \qedhere
+  \end{itemize}
+\end{itemize}
+\end{proof}
+
+\begin{stmt}{Lemma 3.3}[{Root-vector vanishing against \(\tilde{\mathcal{T}}_X\)}]
+\emph{For every \(k \in \{1, 2, 3\}\):}
+\[\operatorname{Ext}^\bullet_X(\tilde{\mathcal{T}}_X(t), \mathcal{S}^{k\omega_1}) \;=\; 0 \quad (1 \le t \le 10), \qquad \operatorname{Ext}^\bullet_X(\mathcal{S}^{k\omega_1}(t), \tilde{\mathcal{T}}_X) \;=\; 0 \quad (1 - k \le t \le 10),\]
+\emph{and symmetrically with \(\omega_1\) replaced by \(\omega_6\).}
+\end{stmt}
+
+\begin{proof}
+First, direct Borel--Bott--Weil on all three semisimplification pieces \(\mathcal{O}_X, \mathcal{S}^{\omega_4}(-1), \mathcal{O}_X(1)\) of \(\tilde{\mathcal{T}}_X\) shows that:
+
+\begin{itemize}
+\tightlist
+\item
+  \(\operatorname{Ext}^\bullet_X(\tilde{\mathcal{T}}_X(t), \mathcal{S}^{k\omega_1}) = 0\) identically for all \(k \in \{1, 2, 3\}\) and all \(1 \le t \le 10\);
+\item
+  \(\operatorname{Ext}^\bullet_X(\mathcal{S}^{k\omega_1}(t), \tilde{\mathcal{T}}_X) = 0\) identically for all \(k \in \{1, 2, 3\}\) and all \(2 - k \le t \le 10\).
+\end{itemize}
+
+It remains only to prove the single critical twist \(t = 1 - k\):
+\[\operatorname{Ext}^\bullet_X(\mathcal{S}^{k\omega_1}(1-k),\; \tilde{\mathcal{T}}_X) \;=\; 0 \qquad (k = 1, 2, 3).\]
+Direct Borel--Bott--Weil on the three pieces of \(\tilde{\mathcal{T}}_X\) gives \(\operatorname{Ext}^\bullet_X(\mathcal{S}^{k\omega_1}(1-k), \mathcal{O}_X) = 0\), \(\operatorname{Ext}^\bullet_X(\mathcal{S}^{k\omega_1}(1-k), \mathcal{O}_X(1)) = H^0(X, \mathcal{S}^{k\omega_6}) = V(k\omega_6)[0]\), and \(\operatorname{Ext}^\bullet_X(\mathcal{S}^{k\omega_1}(1-k), \mathcal{S}^{\omega_4}(-1)) = V(k\omega_6)[-1]\) (of dimensions \(27, 351, 3003\) for \(k = 1, 2, 3\)). From \(0 \to \mathcal{O}_X \to \tilde{\mathcal{T}}_X \to \mathcal{T}_X \to 0\) and the contact sequence \(0 \to \mathcal{S}^{\omega_4}(-1) \to \mathcal{T}_X \to \mathcal{O}_X(1) \to 0\), we obtain \(\operatorname{Ext}^\bullet_X(\mathcal{S}^{k\omega_1}(1-k), \tilde{\mathcal{T}}_X) \cong \operatorname{Ext}^\bullet_X(\mathcal{S}^{k\omega_1}(1-k), \mathcal{T}_X)\), whose cohomology is governed by the single \(G\)-equivariant connecting homomorphism
+\[\delta_k \;:\; V(k\omega_6) = \operatorname{Hom}_X(\mathcal{S}^{k\omega_1}(1-k), \mathcal{O}_X(1)) \longrightarrow \operatorname{Ext}^1_X(\mathcal{S}^{k\omega_1}(1-k), \mathcal{S}^{\omega_4}(-1)) = V(k\omega_6).\]
+By Schur's lemma, since \(V(k\omega_6)\) is irreducible, \(\delta_k\) is an isomorphism (hence \(\operatorname{Ext}^\bullet_X(\mathcal{S}^{k\omega_1}(1-k), \tilde{\mathcal{T}}_X) = 0\)) if and only if \(\operatorname{Hom}_X(\mathcal{S}^{k\omega_1}(1-k), \mathcal{T}_X) = 0\).
+
+Suppose for contradiction that \(\delta_k = 0\). Then the canonical \(G\)-equivariant evaluation morphism \(V(k\omega_6) \otimes \mathcal{S}^{k\omega_1}(1-k) \twoheadrightarrow \mathcal{O}_X(1)\) lifts to a \(G\)-equivariant morphism \(\widetilde{\mathrm{ev}}_k : V(k\omega_6) \otimes \mathcal{S}^{k\omega_1}(1-k) \to \mathcal{T}_X\). Restrict to the fiber at the basepoint \(x_0 = [e_{-\theta}] \in X\) stabilized by \(P_2 = P_2^-\), which is a morphism of \(P_2\)-modules:
+\[\phi_k \;:\; V(k\omega_6) \otimes (\mathcal{S}^{k\omega_1}(1-k))_{x_0} \longrightarrow (\mathcal{T}_X)_{x_0} = \mathfrak{e}_6 / \mathfrak{p}_2.\]
+Let \(v_{k\omega_6} \in V(k\omega_6)\) be a highest-weight vector, and choose a lowest-weight vector \(u \in (\mathcal{S}^{k\omega_1}(1-k))_{x_0} = V_{L_{P_2}}(k\omega_1 + (1-k)\omega_2)\) (of weight \(\omega_2 - k\omega_6\)) so that \(v_{k\omega_6} \otimes u\) has weight \(\omega_2 = \theta\) and \(\phi_k(v_{k\omega_6} \otimes u)\) projects onto the nonzero generator \(e_\theta \in \mathfrak{g}_2 = \mathcal{O}_X(1)_{x_0}\). Consider the action of the negative simple root vector \(e_{-\alpha_2} \in \mathfrak{u}_- \subset \mathfrak{p}_2\):
+
+\begin{enumerate}
+\tightlist
+\item
+  Because \(v_{k\omega_6}\) is a highest-weight vector of \(V(k\omega_6)\) and \(\langle k\omega_6, \alpha_2^\vee \rangle = 0\), the \(\mathfrak{sl}_2(\alpha_2)\)-string through \(k\omega_6\) has length \(0\), so \(e_{-\alpha_2} \cdot v_{k\omega_6} = 0\).
+\item
+  Because \(\mathcal{S}^{k\omega_1}(1-k)\) is an irreducible \(P_2\)-module, the unipotent radical \(\mathfrak{u}_-\) acts trivially on \((\mathcal{S}^{k\omega_1}(1-k))_{x_0}\), so \(e_{-\alpha_2} \cdot u = 0\).
+\item
+  By \(P_2\)-equivariance of \(\phi_k\), it follows that \(e_{-\alpha_2} \cdot \phi_k(v_{k\omega_6} \otimes u) = \phi_k((e_{-\alpha_2} v_{k\omega_6}) \otimes u + v_{k\omega_6} \otimes (e_{-\alpha_2} u)) = 0\) in \(\mathfrak{e}_6 / \mathfrak{p}_2\).
+\end{enumerate}
+
+On the other hand, since \(\langle \theta, \alpha_2^\vee \rangle = \langle \omega_2, \alpha_2^\vee \rangle = 1 > 0\), \(\theta - \alpha_2\) is a root in \(\mathfrak{g}_1 = \mathcal{S}^{\omega_4}(-1)_{x_0} \subset \mathfrak{e}_6 / \mathfrak{p}_2\), so \(e_{-\alpha_2} \cdot e_\theta = [e_{-\alpha_2}, e_\theta] \ne 0\) in \(\mathfrak{e}_6 / \mathfrak{p}_2\) (and \(e_{-\alpha_2}\) maps \(\mathfrak{g}_1\) into \(\mathfrak{g}_0 \subset \mathfrak{p}_2\), so the \(\mathfrak{g}_1\)-component of \(\phi_k(v_{k\omega_6} \otimes u)\) cannot cancel \([e_{-\alpha_2}, e_\theta]\) in \(\mathfrak{g}_1 \subset \mathfrak{e}_6/\mathfrak{p}_2\)). Contradiction. Therefore \(\delta_k\) is an isomorphism and \(\operatorname{Ext}^\bullet_X(\mathcal{S}^{k\omega_1}(1-k), \tilde{\mathcal{T}}_X) = 0\).
+\end{proof}
+
+\subsection{\texorpdfstring{Proof of Theorem 1.1(1), Exceptionality in Theorem 1.1(2)--(3), and Minimality of \(\mathcal{L}_{\min}\)}{Proof of Theorem 1.1(1), Exceptionality in Theorem 1.1(2)-(3), and Minimality of L min}}
+
+\begin{stmt}{Proposition 3.4}
+\emph{Both the \(72\)-object collection \(\mathcal{C}_1\) of Theorem 1.1(2) and the Lefschetz decomposition \(\mathcal{L}_{\min}\) of Theorem 1.1(3) are exceptional in \(D^b(X)\). Moreover, the \(66\)-object rectangular subcollection \(\mathcal{N} = \langle \mathcal{B}_0(0), \dots, \mathcal{B}_0(10) \rangle\) is \(\operatorname{Aut}(X)\)-invariant. Right-mutating \((\mathcal{S}^{3\omega_6}, \mathcal{S}^{3\omega_1}(-2))\) past \((\mathcal{S}^{2\omega_1}(-1), \mathcal{S}^{\omega_1})\) in twists \(t = 0, 1, 2\) yields a literal prefix-truncated Lefschetz exceptional collection of support partition \((8, 8, 8, 6^8)\) in the sense of \cite[{Definition 1.3}]{KS20}; once fullness is established in Theorem 4.3, no proper admissible starting subcategory \(\mathcal{C}_0 \subsetneq \langle \mathcal{A}'_0 \rangle\) generates a full Lefschetz decomposition of \(D^b(X)\), so this Lefschetz decomposition and mutated collection are minimal in the sense of \cite[{Definition 1.4}]{KS20}.}
+\end{stmt}
+
+\begin{proof}
+Every backward pair \((B_j, B_i)\) (\(j > i\)) among all \(\binom{72}{2} = 2556\) pairs of \(\mathcal{C}_1\) vanishes by Lemmas 3.1, 3.2, and 3.3: every irreducible-to-irreducible pair vanishes by Lemma 3.1 (as verified in the discussion immediately following Lemma 3.1), every \((\tilde{\mathcal{T}}_X, \tilde{\mathcal{T}}_X)\) and \((\tilde{\mathcal{T}}_X, \mathcal{O}_X)\) pair vanishes by Lemma 3.2, and every \((\tilde{\mathcal{T}}_X, \mathcal{S}^{k\omega_i})\) and \((\mathcal{S}^{k\omega_i}, \tilde{\mathcal{T}}_X)\) pair vanishes by Lemma 3.3 (specifically invoking all three critical twists \(k = 1, 2, 3\) of Lemma 3.3 for \((\mathcal{S}^{\omega_1}(t), \tilde{\mathcal{T}}_X(t))\), \((\mathcal{S}^{\omega_6}(t), \tilde{\mathcal{T}}_X(t))\), \((\mathcal{S}^{2\omega_1}(t-1), \tilde{\mathcal{T}}_X(t))\) at \(t = 2, 3\), and \((\mathcal{S}^{3\omega_1}(t-2), \tilde{\mathcal{T}}_X(t))\) at \(t = 2, 3\)). Likewise, in \(\mathcal{L}_{\min}\) with blocks \(\mathcal{A}'_0(t)\) (\(t = 0, 1, 2\)) and \(\mathcal{B}'_0(t)\) (\(3 \le t \le 10\)), all backward pairs vanish identically by Lemmas 3.1, 3.2, and 3.3 (all three critical twists \(k = 1, 2, 3\) of Lemma 3.3).
+
+For \(\operatorname{Aut}(X)\)-invariance of \(\mathcal{B}_0\) and \(\mathcal{N}\): every \(G\)-equivariant bundle is invariant under the identity component \(E_6^{\mathrm{ad}}\), while the outer involution \(\sigma\) fixes \(\mathcal{O}_X\) and \(\tilde{\mathcal{T}}_X\) (by uniqueness of the non-trivial extension of \(\mathcal{T}_X\) by \(\mathcal{O}_X\)) and swaps the completely orthogonal pairs \((\mathcal{S}^{\omega_1}, \mathcal{S}^{\omega_6})\) and \((\mathcal{S}^{2\omega_1}, \mathcal{S}^{2\omega_6})\) (by Lemma 3.1(4), \(\operatorname{Ext}^\bullet_X(\mathcal{S}^{a\omega_1}, \mathcal{S}^{a\omega_6}) = \operatorname{Ext}^\bullet_X(\mathcal{S}^{a\omega_6}, \mathcal{S}^{a\omega_1}) = 0\) for \(a = 1, 2\)). Hence \(\sigma^*(\mathcal{B}_0) = \mathcal{B}_0\) and \(\sigma^*(\mathcal{N}) = \mathcal{N}\).
+
+Finally, set \(\mathcal{A} := \langle \mathcal{A}'_0 \rangle\), \(\mathcal{B} := \langle \mathcal{B}'_0 \rangle \subset \mathcal{A}\), \(U := \mathcal{S}^{3\omega_6}\), \(V := \mathcal{S}^{3\omega_1}(-2)\), and \(\mathcal{H} := \langle \mathcal{S}^{2\omega_1}(-1), \mathcal{S}^{\omega_1} \rangle\). Since \(\mathcal{B}\) sits as an admissible subcategory of \(\mathcal{A}\), \(\mathcal{L}_{\min}\) is a Lefschetz decomposition in the sense of \cite[{Definition 2.3}]{KS20}. Right-mutating \((U, V)\) past \(\mathcal{H}\) inside \(\mathcal{A}\) in twists \(t = 0, 1, 2\) places the \(6\)-object block \(\mathcal{B}'_0\) in positions \(1, \dots, 6\) and \((M_7, M_8) := (R_{\mathcal{H}}(U), R_{\mathcal{H}}(V))\) in positions \(7, 8\), producing a literal prefix-truncated Lefschetz exceptional collection of support partition \((8, 8, 8, 6^8)\) (\cite[{Definition 1.3}]{KS20}). Explicitly, \(\operatorname{RHom}_X(U, \mathcal{H}) = 0\) by Lemma 3.1, so \(M_7 = U = \mathcal{S}^{3\omega_6}\) is unchanged, whereas \(M_8 = R_{\mathcal{H}}(V)\) is a genuine mutated complex sitting in a distinguished triangle \(M_8 \to V \to H_V\) with \(H_V \in \mathcal{H}\) (since \(\operatorname{Hom}_X(V, \mathcal{S}^{2\omega_1}(-1)) = V(\omega_6)\) has dimension \(27\)). Writing \(\mathcal{A} = \langle \mathcal{B}, \mathcal{Y} \rangle\) with \(\mathcal{Y} := \langle M_7, M_8 \rangle\), we have \(\operatorname{RHom}_X(\mathcal{H}(3), \mathcal{A}'_0) = 0\) (by semiorthogonality of \(\mathcal{L}_{\min}\)) and \(\operatorname{RHom}_X(\{U, V\}(3), \mathcal{H}) = 0\) (by Lemma 3.1). Applying \(\operatorname{RHom}_X(-, -)\) to \(M_8 \to V \to H_V\) and checking all \(64\) pairings \(\operatorname{RHom}_X(\mathcal{A}'_0(3), \mathcal{A}'_0)\) via Lemmas 3.1--3.3 yields \(\operatorname{RHom}_X(\mathcal{A}(3), \mathcal{B}) = 0\) and \(\operatorname{RHom}_X(\mathcal{B}(3), \mathcal{A}) = 0\), while on \(\mathcal{Y} = \langle M_7, M_8 \rangle\):
+\[\operatorname{RHom}_X(M_7(3), M_7) = \Bbbk[-6], \qquad \operatorname{RHom}_X(M_7(3), M_8) \cong \operatorname{RHom}_X(U(3), V) = \Bbbk[-10],\]
+\[\begin{gathered}\operatorname{RHom}_X(M_8(3), M_7) \cong \operatorname{RHom}_X(V(3), U) = 0, \\ \operatorname{RHom}_X(M_8(3), M_8) \cong \operatorname{RHom}_X(V(3), V) = \Bbbk[-6].\end{gathered}\]
+Thus the bilinear form \(\chi_3(x, y) := \chi(x(3), y)\) on \(K_0(\mathcal{A}) = K_0(\mathcal{B}) \oplus K_0(\mathcal{Y})\) vanishes whenever either argument lies in \(K_0(\mathcal{B})\), and on \(K_0(\mathcal{Y}) \cong \mathbb{Z}^2\) (in the basis \([M_7], [M_8]\)) has Gram matrix \(\bigl(\begin{smallmatrix} 1 & 1 \\ 0 & 1 \end{smallmatrix}\bigr)\), whose quadratic form \(\chi_3(x_1 [M_7] + x_2 [M_8],\, x_1 [M_7] + x_2 [M_8]) = x_1^2 + x_1 x_2 + x_2^2\) is positive definite. Moreover, \(\operatorname{RHom}_X(M_7, M_8) \cong \operatorname{RHom}_X(U, V) = \Bbbk[-4]\) (Lemma 3.1(4)), so \(\mathcal{Y} \simeq D^b(A_2)\), in which every nonzero object has an indecomposable direct summand with nonzero \(K_0\)-class. Consequently, for any object \(W \in \mathcal{A}\) satisfying \(\operatorname{RHom}_X(W(3), W) = 0\), its projection \(W_{\mathcal{Y}} \in \mathcal{Y}\) satisfies \(\operatorname{RHom}_X(W_{\mathcal{Y}}(3), W_{\mathcal{Y}}) \cong \operatorname{RHom}_X(W(3), W) = 0\), which forces \(W_{\mathcal{Y}} = 0\) (else an indecomposable summand \(Z\) of \(W_{\mathcal{Y}}\) would satisfy \(\chi_3([Z], [Z]) = 0\), contradicting positive definiteness), and hence \(W \in \mathcal{B}\). Now let \(\langle \mathcal{C}_0, \mathcal{C}_1(1), \dots, \mathcal{C}_{10}(10) \rangle = D^b(X)\) be any full Lefschetz decomposition with \(\mathcal{C}_0 \subseteq \mathcal{A}\). For every \(3 \le t \le 10\) and every \(W \in \mathcal{C}_t \subseteq \mathcal{C}_0 \subseteq \mathcal{A}\), semiorthogonality between \(\mathcal{C}_t(t)\) and \(\mathcal{C}_{t-3}(t-3) \supseteq \mathcal{C}_t(t-3)\) gives \(\operatorname{RHom}_X(W(3), W) = 0\), forcing \(\mathcal{C}_t \subseteq \mathcal{B}\) for all \(3 \le t \le 10\) (and \(\mathcal{C}_t \subseteq \mathcal{A}\) for \(t = 0, 1, 2\)). Once \(\mathcal{L}_{\min} = \langle \mathcal{A}, \mathcal{A}(1), \mathcal{A}(2), \mathcal{B}(3), \dots, \mathcal{B}(10) \rangle = D^b(X)\) is proved in Theorem 4.3, each component of the full decomposition \(\langle \mathcal{C}_t(t) \rangle\) is contained in the corresponding component of \(\mathcal{L}_{\min}\); projecting \(D^b(X)\) onto each component of \(\mathcal{L}_{\min}\) forces equality throughout, and in particular \(\mathcal{C}_0 = \mathcal{A}\). (In particular, for comparison among full Lefschetz exceptional collections, dropping \(M_7\) or \(M_8\) leaves length at most \(6 \cdot 11 + 3 = 69 < 72\), and dropping any object of \(\mathcal{B}'_0\) leaves length at most \(5 \cdot 11 + 2 \cdot 3 = 61 < 72\).)
+\end{proof}
+
+\section{\texorpdfstring{Fullness of the 72-Object Collection}{Fullness of the 72-Object Collection}}
+
+Set \(\mathcal{T} := \langle \mathcal{C}_1 \rangle \subseteq D^b(X)\). Since \(\mathcal{C}_1\) is a finite exceptional collection on a smooth projective variety, \(\mathcal{T}\) is an admissible (hence thick and Karoubian) triangulated subcategory of \(D^b(X)\), so \(D^b(X) = \langle \mathcal{T}^\perp, \mathcal{T} \rangle\). To prove \(\mathcal{T} = D^b(X)\), we cover \(X\) by smooth \(15\)-dimensional \(F_4/P_1\) subvarieties cut out by non-degenerate sections of \(\mathcal{S}^{\omega_1}\), apply Smirnov's fullness theorem on \(F_4/P_1\) \cite[{Theorem 1.1}]{Smi26}, and eliminate the resulting \(153\) irreducible Koszul bundles.
+
+\subsection{\texorpdfstring{Covering \(E_6/P_2\) by Smooth \(F_4/P_1\) Zero Loci}{Covering E6/P2 by Smooth F4/P1 Zero Loci}}
+
+\begin{stmt}{Proposition 4.1}[{Reduction to \(153\) Koszul target bundles}]
+\emph{Let \(U \subset V(\omega_1) = H^0(X, \mathcal{S}^{\omega_1})\) be the dense open \((E_6 \times \mathbb{G}_m)\)-orbit of non-degenerate elements (the complement of the Cartan cubic hypersurface \(\{I_3 = 0\}\); for any \(s_0 \in U\), the vector stabilizer in simply connected \(E_6\) is \(F_4 \subset E_6\), while the stabilizer of the projective line \([s_0] \in \mathbb{P}(U)\) in \(E_6\) is \(\mu_3 \cdot F_4\) with connected component \(F_4\), cf.~\cite[{\S{}4, Appendix A.1}]{BKS21}).}
+
+\begin{enumerate}
+\tightlist
+\item
+  \emph{For every \(s \in U\), the zero locus \(Y_s := Z(s) \subset X\) is a smooth connected \(15\)-dimensional subvariety isomorphic to the adjoint Grassmannian \(F_4 / P_1\), with inclusion \(i_s : Y_s \hookrightarrow X\) of codimension \(6\) and normal bundle \(\mathcal{N}_{Y_s/X} \cong \mathcal{S}^{\omega_1}|_{Y_s} \cong \mathcal{U}_{\omega_4}^{F_4}\).}
+\item
+  \emph{Under restriction to \(Y_s \cong F_4 / P_1\), \(\mathcal{O}_X(1)|_{Y_s} \cong \mathcal{O}_{Y_s}(1)\), \(\mathcal{S}^{\omega_1}|_{Y_s} \cong \mathcal{U}_{\omega_4}^{F_4}\), and there is a short exact sequence}
+  \[0 \longrightarrow \tilde{\mathcal{T}}_{Y_s} \longrightarrow \tilde{\mathcal{T}}_X|_{Y_s} \longrightarrow \mathcal{S}^{\omega_1}|_{Y_s} \longrightarrow 0,\]
+  \emph{where \(\tilde{\mathcal{T}}_{Y_s}\) is the unique non-trivial \(F_4\)-equivariant extension of \(\mathcal{T}_{Y_s}\) by \(\mathcal{O}_{Y_s}\).}
+\item
+  \emph{Let \(\Lambda^j := \Lambda^j(\mathcal{S}^{\omega_1\vee})\) (\(0 \le j \le 6\)). Suppose that \(\mathcal{T}\) contains the \(153\) distinct irreducible homogeneous vector bundles belonging to the three families for \(3 \le t \le 10\):}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \(\mathcal{K}_{\mathcal{O}} := \big\{\Lambda^j(t) \;\big|\; 3 \le t \le 10,\; 0 \le j \le 6\big\}\) \emph{(51 distinct weights),}
+  \item
+    \(\mathcal{K}_{\mathcal{U}} := \big\{\text{irreducible summands of } \mathcal{S}^{\omega_1}(t) \otimes \Lambda^j \;\big|\; 3 \le t \le 10,\; 0 \le j \le 6\big\}\) \emph{(91 distinct weights),}
+  \item
+    \(\mathcal{K}_{\tilde{\mathcal{T}}} := \big\{\text{irreducible summands of } \operatorname{gr}(\tilde{\mathcal{T}}_X)(t) \otimes \Lambda^j \;\big|\; 3 \le t \le 10,\; 1 \le j \le 6\big\}\) \emph{(132 distinct weights; total union \(|\mathcal{K}_{\mathcal{O}} \cup \mathcal{K}_{\mathcal{U}} \cup \mathcal{K}_{\tilde{\mathcal{T}}}| = 153\)).}
+    \emph{Then \(i_{s*} D^b(Y_s) \subseteq \mathcal{T}\) for every \(s \in U\), and consequently \(\mathcal{T} = D^b(X)\).}
+  \end{itemize}
+\end{enumerate}
+\end{stmt}
+
+\begin{proof}
+(1) Since \(\mathcal{S}^{\omega_1}\) is globally generated of rank \(6\), Bertini's theorem implies that the zero locus \(Y_s = Z(s)\) of a general section \(s \in V(\omega_1)\) is smooth of pure dimension \(21 - 6 = 15\) (or empty). Because the complement \(U = \{I_3 \neq 0\} \subset V(\omega_1)\) of the Cartan cubic hypersurface is a single Zariski-open \((E_6 \times \mathbb{G}_m)\)-orbit (see \cite[{Appendix A.1}]{BKS21}) and \(Z(\lambda s) = Z(s)\) for \(\lambda \in \Bbbk^*\), every \(s \in U\) is general, and it suffices by \(E_6\)-conjugacy to treat a single reference vector \(s_0 \in U\). Choose a \(\sigma\)-compatible pinning of \(E_6\) so that the fixed-point subgroup \(F_4 = E_6^\sigma\) stabilizes a reference vector \(s_0 \in V(\omega_1)^{F_4}\) with \(I_3(s_0) \neq 0\) (whose vector stabilizer in \(E_6\) is \(F_4\), and whose projective line stabilizer is \(\mu_3 \cdot F_4\)). Then \(Y_{s_0}\) is \(F_4\)-invariant. Under \(F_4 = E_6^\sigma \subset E_6\), the highest root \(\theta\) of \(E_6\) coincides with the highest long root of \(F_4\) (since \(\mathfrak{e}_6 = \mathfrak{f}_4 \oplus V_{F_4}(\omega_4)\) and \(V_{F_4}(\omega_4)\) has highest weight equal to the highest short root of \(F_4\), strictly below \(\theta\)), so \(h_\theta \in \mathfrak{f}_4\) and \(e_{-\theta} \in \mathfrak{f}_4\). Since \(s_0 \in V(\omega_1)^{F_4}\) is \(F_4\)-invariant, \(h_\theta \cdot s_0 = 0\); hence \(s_0\) lies in the \(0\)-eigenspace \(\mathcal{S}^{\omega_5}(-1)_{x_0}\) of the \(\omega_2\)-grading \(V(\omega_1) = \mathcal{S}^{\omega_1}_{x_0} \oplus \mathcal{S}^{\omega_5}(-1)_{x_0} \oplus \mathcal{S}^{\omega_1}(-1)_{x_0}\) (Proposition 2.1). Its projection to the \(+1\)-eigenspace \((\mathcal{S}^{\omega_1})_{x_0}\) therefore vanishes, so \(x_0 = [e_{-\theta}] \in Z(s_0)\). By \(F_4\)-invariance, the closed \(15\)-dimensional orbit \(F_4 \cdot x_0 \cong F_4/P_1\) is a connected component of the smooth \(15\)-dimensional scheme \(Y_{s_0}\). To prove \(Y_{s_0}\) is connected (hence \(Y_{s_0} = F_4/P_1\)), consider the Koszul resolution of \(\mathcal{O}_{Y_{s_0}}\) on \(X\):
+\[0 \longrightarrow \Lambda^6 \longrightarrow \Lambda^5 \longrightarrow \Lambda^4 \longrightarrow \Lambda^3 \longrightarrow \Lambda^2 \longrightarrow \Lambda^1 \longrightarrow \mathcal{O}_X \longrightarrow i_{s_0*} \mathcal{O}_{Y_{s_0}} \longrightarrow 0.\]
+Direct Borel--Bott--Weil on the six weights \(\Lambda^1 = \mathcal{S}^{\omega_6}(-1)\), \(\Lambda^2 = \mathcal{S}^{\omega_5}(-2)\), \(\Lambda^3 = \mathcal{S}^{\omega_4}(-3)\), \(\Lambda^4 = \mathcal{S}^{\omega_3}(-3)\), \(\Lambda^5 = \mathcal{S}^{\omega_1}(-3)\), \(\Lambda^6 = \mathcal{O}_X(-3)\) shows that \(H^\bullet(X, \Lambda^j) = 0\) for all \(1 \le j \le 6\). Therefore \(H^0(Y_{s_0}, \mathcal{O}_{Y_{s_0}}) \cong H^0(X, \mathcal{O}_X) = \Bbbk\), proving \(Y_{s_0}\) is connected and hence \(Y_{s_0} = F_4 / P_1\) scheme-theoretically.
+
+(2) Since \(Y_s \subset \mathbb{P}(\mathfrak{f}_4) \cap X \subset \mathbb{P}(\mathfrak{e}_6)\), \(\mathcal{O}_X(1)|_{Y_s} \cong \mathcal{O}_{Y_s}(1)\). The normal bundle \(\mathcal{N}_{Y_s/X} = \mathcal{S}^{\omega_1}|_{Y_s}\) has rank \(6\) and \(\det = \mathcal{O}_{Y_s}(3)\) (giving \(\omega_{Y_s} = \mathcal{O}_{Y_s}(-11+3) = \mathcal{O}_{Y_s}(-8)\)), and under the inclusion \(\mathrm{Sp}_6 \subset \mathrm{SL}_6\) of derived subgroups of the Levi factors \(L_{P_1}^{F_4} \subset L_{P_2}^{E_6}\) (both sharing the central torus \(\mathbb{G}_m\)) it restricts to the irreducible symplectic rank-\(6\) bundle \(\mathcal{U}_{\omega_4}^{F_4}\) of \cite[{Section 1}]{Smi26}. Pulling back the universal extension \(0 \to \mathcal{O}_X \to \tilde{\mathcal{T}}_X \to \mathcal{T}_X \to 0\) along the tangent inclusion \(\mathcal{T}_{Y_s} \hookrightarrow \mathcal{T}_X|_{Y_s}\) preserves the non-trivial Atiyah class \(c_1(\mathcal{O}_X(1))|_{Y_s} = c_1(\mathcal{O}_{Y_s}(1)) \ne 0 \in H^1(Y_s, \Omega^1_{Y_s}) = \Bbbk\), so the pullback is \(\tilde{\mathcal{T}}_{Y_s}\) and fits into \(0 \to \tilde{\mathcal{T}}_{Y_s} \to \tilde{\mathcal{T}}_X|_{Y_s} \to \mathcal{S}^{\omega_1}|_{Y_s} \to 0\).
+
+(3) By Smirnov's theorem \cite[{Theorem 1.1}]{Smi26} (twisted by \(\mathcal{O}_{Y_s}(3)\)), \(D^b(Y_s)\) is generated by the \(24\) vector bundles \(\mathcal{O}_{Y_s}(t), \mathcal{U}_{\omega_4}^{F_4}(t), \tilde{\mathcal{T}}_{Y_s}(t)\) for \(3 \le t \le 10\). For each \(3 \le t \le 10\):
+
+\begin{itemize}
+\tightlist
+\item
+  \(i_{s*} \mathcal{O}_{Y_s}(t)\) is resolved by \(\Lambda^j(t)\) (\(0 \le j \le 6\)), all in \(\mathcal{K}_{\mathcal{O}} \subset \mathcal{T}\);
+\item
+  \(i_{s*} \mathcal{U}_{\omega_4}^{F_4}(t) \cong \mathcal{S}^{\omega_1}(t) \otimes i_{s*} \mathcal{O}_{Y_s}\) is resolved by \(\mathcal{S}^{\omega_1}(t) \otimes \Lambda^j\) (\(0 \le j \le 6\)), all summands in \(\mathcal{K}_{\mathcal{U}} \subset \mathcal{T}\);
+\item
+  \(i_{s*}(\tilde{\mathcal{T}}_X(t)|_{Y_s}) \cong \tilde{\mathcal{T}}_X(t) \otimes i_{s*} \mathcal{O}_{Y_s}\) is resolved by \(\tilde{\mathcal{T}}_X(t)\) (for \(j = 0\), already a generator of \(\mathcal{C}_1 \subset \mathcal{T}\) for \(3 \le t \le 10\)) and \(\tilde{\mathcal{T}}_X(t) \otimes \Lambda^j\) (\(1 \le j \le 6\), filtered by the irreducible summands of \(\operatorname{gr}(\tilde{\mathcal{T}}_X)(t) \otimes \Lambda^j \in \mathcal{K}_{\tilde{\mathcal{T}}} \subset \mathcal{T}\)). From the pushforward of the exact sequence in (2), \(i_{s*} \tilde{\mathcal{T}}_{Y_s}(t) \in \mathcal{T}\) as well.
+\end{itemize}
+
+Thus \(i_{s*} D^b(Y_s) \subseteq \mathcal{T}\) for every \(s \in U\). Since \(g \cdot Y_{s_0} = Y_{g \cdot s_0}\) and \(G\) acts transitively on \(X\), every closed point \(x \in X\) lies on \(Y_s\) for some \(s \in U\), so every skyscraper sheaf \(\mathcal{O}_x = i_{s*}(\mathcal{O}_x^{Y_s})\) lies in \(\mathcal{T}\). Any \(A \in \mathcal{T}^\perp\) therefore satisfies \(\operatorname{Ext}^\bullet_X(\mathcal{O}_x, A) = 0\) for all closed points \(x \in X\), whence by Serre duality \(\operatorname{Ext}^\bullet_X(A, \mathcal{O}_x) \cong \operatorname{Ext}^{21-\bullet}_X(\mathcal{O}_x, A(-11))^* = 0\) for all \(x \in X\) (since \(\mathcal{O}_x(-11) \cong \mathcal{O}_x\)); this forces \(A = 0\) by Nakayama's lemma applied to the highest nonzero cohomology sheaf of \(A\) (cf.~\cite[{\S{}4.3, Lemma 4.8 and Proposition 4.11}]{Smi26}). Thus \(\mathcal{T} = D^b(X)\).
+\end{proof}
+
+\subsection{\texorpdfstring{Unmutated Cayley-Plane Fourier--Mukai Transfer}{Unmutated Cayley-Plane Fourier-Mukai Transfer}}
+
+Consider the correspondence between the \(16\)-dimensional Cayley plane \(E_6/P_1\) (index \(12\), Levi \(D_5 = \operatorname{Spin}_{10}\) on nodes \(\{2,3,4,5,6\}\)) and \(X = E_6/P_2\):
+\[E_6 / P_1 \;\xleftarrow{\;q_1\;}\; E_6 / P_{1,2} \;\xrightarrow{\;p_1\;}\; E_6 / P_2 = X,\]
+together with its \(\sigma\)-mirror \(E_6/P_6 \xleftarrow{q_6} E_6/P_{2,6} \xrightarrow{p_6} X\). Here \(p_1\) is a \(\mathbb{P}^5\)-bundle (fiber \(L_{P_2}/(L_{P_2} \cap P_1) = \mathrm{SL}_6 / P_1 \cong \mathbb{P}^5\)), while \(q_1\) is a spinor tenfold bundle (fiber \(\mathrm{OG}^+(5, 10)\)). For each integer \(a \in \mathbb{Z}\), define the exact Fourier--Mukai functors
+\[\Phi_a^{(1)} : D^b(E_6/P_1) \longrightarrow D^b(X), \quad \mathcal{F} \longmapsto Rp_{1*}\big(q_1^* \mathcal{F}\big) \otimes \mathcal{O}_X(a),\]
+and \(\Phi_a^{(6)} := \sigma^* \circ \Phi_a^{(1)} \circ \sigma^* : D^b(E_6/P_6) \to D^b(X)\).
+
+On the Cayley plane \(E_6/P_1\), let \(U_{\omega_6}\) (rank \(10\), standard \(\mathrm{SO}_{10}\)-vector bundle) and \(U_{2\omega_6}\) (rank \(54\), trace-free symmetric square \(S^2_0 U_{\omega_6}\)) denote the irreducible \(E_6\)-equivariant vector bundles in the Bourbaki weight notation of \cite[{(3.3)}]{BKS21} (rearranging \cite{FM15}). By Faenzi--Manivel \cite{FM15} and Belmans--Kuznetsov--Smirnov \cite[{Theorem 3.1}]{BKS21}, for \emph{every} integer \(k_0 \in \mathbb{Z}\), the \(27\) vector bundles
+\[\mathcal{O}_{E_6/P_1}(k),\;\; U_{\omega_6}(k) \quad (k_0 \le k \le k_0 + 11), \qquad U_{2\omega_6}(k) \quad (k_0 \le k \le k_0 + 2)\]
+form a full Lefschetz exceptional collection in \(D^b(E_6/P_1)\).
+
+\begin{stmt}{Proposition 4.2}[{Unmutated Cayley-plane transfer criterion}]
+\emph{Fix \(a \in \mathbb{Z}\) and \(k_0 \in \mathbb{Z}\). For any \(E_6\)-equivariant homogeneous vector bundle \(\mathcal{F} = E_6 \times^{P_1} W\) on \(E_6/P_1\) associated to a finite-dimensional \(P_1\)-module \(W\), filter \(W|_{P_{1,2}}\) by irreducible \(L_{1,2}\)-subquotients (retaining the full \(E_6\)-weight, including the central character) to write \(\operatorname{gr}_{L_{1,2}}(q_1^* \mathcal{F}) = \bigoplus_\nu \mathcal{S}_{L_{1,2}}^\nu\) over the rank-\(6\) Levi subgroup \(L_{1,2}\) (which has semisimple part \(\mathrm{SL}_5\) on nodes \(\{3,4,5,6\}\) and a \(2\)-dimensional center). For each \(\nu\), the relative Borel--Bott--Weil theorem on the \(\mathbb{P}^5\)-fibration \(p_1\) computes \(Rp_{1*}(\mathcal{S}_{L_{1,2}}^\nu) \otimes \mathcal{O}_X(a)\) as either \(0\) or a single shifted irreducible bundle \(\mathcal{S}^{\bar{\nu}}[-d_\nu]\) on \(X\) (applying \(W(A_5)\) reflections to \(\nu + a\omega_2 + \rho_{E_6}\)).}
+
+\begin{enumerate}
+\tightlist
+\item
+  \emph{(Activation) If for all \(k \in [k_0, k_0 + 11]\) (for \(\mathcal{F} \in \{\mathcal{O}, U_{\omega_6}\}\)) and all \(k \in [k_0, k_0 + 2]\) (for \(\mathcal{F} = U_{2\omega_6}\)), every non-vanishing pushforward piece \(\mathcal{S}^{\bar{\nu}}\) of \(\Phi_a^{(1)}(\mathcal{F}(k))\) lies in \(\mathcal{T}\), then \(\Phi_a^{(1)}(D^b(E_6/P_1)) \subseteq \mathcal{T}\).}
+\item
+  \emph{(Single-multiplicity deduction) Once \(\Phi_a^{(1)}(D^b(E_6/P_1)) \subseteq \mathcal{T}\), let \(\mathcal{G} = E_6 \times^{P_1} W\) be any \(E_6\)-equivariant homogeneous vector bundle on \(E_6/P_1\) and \(m \in \mathbb{Z}\). If among all non-vanishing pushforward pieces \(\mathcal{S}^{\bar{\nu}}\) of \(\Phi_a^{(1)}(\mathcal{G}(m))\) (counted with total multiplicity summed over all \(L_{1,2}\)-pieces and all cohomological degrees \(d_\nu\)), all but one irreducible bundle \(\mathcal{S}^\mu\) already lie in \(\mathcal{T}\), and \(\mathcal{S}^\mu\) occurs with total multiplicity \(1\), then \(\mathcal{S}^\mu \in \mathcal{T}\).}
+\end{enumerate}
+
+\emph{Symmetric statements hold for \(\Phi_a^{(6)}\) on \(E_6/P_6\).}
+\end{stmt}
+
+\begin{proof}
+(1) The \(P_{1,2}\)-filtration of \(q_1^* \mathcal{F}(k)\) with \(L_{1,2}\)-graded pieces \(\mathcal{S}_{L_{1,2}}^\nu\) induces a finite Postnikov filtration of \(\Phi_a^{(1)}(\mathcal{F}(k))\) with associated graded objects \(\mathcal{S}^{\bar{\nu}}[-d_\nu]\) (without assuming that the pullback or its derived pushforward splits). If every \(\mathcal{S}^{\bar{\nu}}\) lies in \(\mathcal{T}\), then \(\Phi_a^{(1)}(\mathcal{F}(k)) \in \mathcal{T}\). Since the \(27\) bundles generate \(D^b(E_6/P_1)\) by \cite[{Theorem 3.1}]{BKS21} and \(\Phi_a^{(1)}\) is exact, \(\Phi_a^{(1)}(D^b(E_6/P_1)) \subseteq \mathcal{T}\).
+
+(2) Since \(\Phi_a^{(1)}(\mathcal{G}(m)) \in \mathcal{T}\) has a finite filtration whose associated graded objects all lie in \(\mathcal{T}\) except a single graded piece \(\mathcal{S}^\mu[-d]\) occurring with total multiplicity \(1\), induction on the filtration length yields \(\mathcal{S}^\mu[-d] \in \mathcal{T}\), hence \(\mathcal{S}^\mu \in \mathcal{T}\).
+\end{proof}
+
+\subsection{\texorpdfstring{Proof of Fullness (Theorem 1.1(2) and (3))}{Proof of Fullness (Theorem 1.1(2) and (3))}}
+
+\begin{stmt}{Theorem 4.3}
+\emph{All \(153\) irreducible Koszul target bundles of Proposition 4.1(3) lie in \(\mathcal{T} = \langle \mathcal{C}_1 \rangle\). Consequently, \(\mathcal{C}_1\) and \(\mathcal{L}_{\min}\) are full exceptional collections in \(D^b(X)\).}
+\end{stmt}
+
+\begin{proof}
+We construct an explicit finite sequence of irreducible homogeneous bundles in \(\mathcal{T}\), starting from the \(61\) irreducible bundles directly in \(\mathcal{C}_1\), together with the \(10\) bundles \(\mathcal{S}^{\omega_4}(t-1)\) (\(0 \le t \le 9\), deduced immediately from the contact extension \(\operatorname{gr}(\tilde{\mathcal{T}}_X(t)) = \mathcal{O}_X(t) \oplus \mathcal{S}^{\omega_4}(t-1) \oplus \mathcal{O}_X(t+1)\) since \(\tilde{\mathcal{T}}_X(t), \mathcal{O}_X(t), \mathcal{O}_X(t+1) \in \mathcal{T}\)) and the \(10\) bundles \(\mathcal{S}^{\omega_1+\omega_6}(t-1)\) (\(1 \le t \le 10\), deduced immediately from \(M_2(t)\) since \(\tilde{\mathcal{T}}_X(t-1), \mathcal{O}_X(t), \tilde{\mathcal{T}}_X(t) \in \mathcal{T}\)). This gives the \(81\) Round-\(0\) bundles in \(\mathcal{T}\).
+
+We now apply only the following four elementary deduction rules, each proved in Propositions 2.1, 2.2, and 4.2:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{(R1) Fundamental monads \& exterior powers:} forward deduction from \(M_1, M_6, \Lambda^2(M_1), \Lambda^2(M_6)\) tensored with any known irreducible bundle \(\mathcal{F} \in \mathcal{T}\), using Proposition 2.2(1).
+\item
+  \textbf{(R2) Monad end-term deduction:} Proposition 2.2(2) applied to \(\Lambda^3(M_6)(6)\), \(\Lambda^4(M_1)(8)\), and \(\Lambda^4(M_6)(8)\).
+\item
+  \textbf{(R3) Elementary \(V(\omega_1), V(\omega_6), V(\omega_2)\) filtrations:} if \(\mathcal{F} \in \mathcal{T}\) and all irreducible pieces of \(\operatorname{gr}(V(\lambda) \otimes \mathcal{F})\) (\(\lambda \in \{\omega_1, \omega_6, \omega_2\}\)) except one multiplicity-\(1\) piece \(\mathcal{S}^\mu\) lie in \(\mathcal{T}\), then \(\mathcal{S}^\mu \in \mathcal{T}\).
+\item
+  \textbf{(R4) Unmutated Cayley-plane transfer:} Proposition 4.2(1)--(2) for \(\Phi_a^{(1)}\) and \(\Phi_a^{(6)}\) using unmutated \cite[{Theorem 3.1}]{BKS21} twisted by \(\mathcal{O}(k_0)\), applied to \(E_6\)-equivariant homogeneous bundles built from \(\mathcal{O}\), \(W_{10} := U_{\omega_6}\) (\(\operatorname{rk} 10\)), \(S_{16} := U_{\omega_2}\) (\(\operatorname{rk} 16\)), \(S'_{16} := U_{\omega_3}\) (\(\operatorname{rk} 16\)), \(U_{\omega_5}\) (\(\operatorname{rk} 45\)), \(U_{2\omega_6}\) (\(\operatorname{rk} 54\)), \(U_{\omega_4}\) (\(\operatorname{rk} 120\)), \(U_{2\omega_2}\) (\(\operatorname{rk} 126\)), and their pairwise tensor products (with \(\sigma^*\)-mirrored bundles on \(E_6/P_6\)).
+\end{itemize}
+
+The \(153\) target bundles are eliminated completely in seven rounds (the exact \(352\)-node topologically sorted irreducible verification DAG is tabulated in Appendix A, where every irreducible prerequisite appears strictly earlier in the table, and the \(11\) non-irreducible generators \(\tilde{\mathcal{T}}_X(0), \dots, \tilde{\mathcal{T}}_X(10) \in \mathcal{C}_1\) act as external generators for the \texttt{T\_tilde} and \texttt{M2} rows):
+
+\begin{itemize}
+\item
+  \textbf{Round 1 (143/153 targets proved; 10 remain):} Rules (R1) and (R3) alone eliminate \textbf{all} \(51\) targets in \(\mathcal{K}_{\mathcal{O}}\), \textbf{all} \(91\) targets in \(\mathcal{K}_{\mathcal{U}}\), and \(122\) of the \(132\) targets in \(\mathcal{K}_{\tilde{\mathcal{T}}}\). The only \(10\) remaining targets are:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    the eight twists \(\mathcal{S}^{2\omega_4}(t)\) (\(\operatorname{rk} 175\)) for \(t \in \{-1, 0, 1, 2, 3, 4, 5, 6\}\), and
+  \item
+    the two low-twist bundles \(\mathcal{S}^{\omega_1+\omega_4}(-1)\) (\(\operatorname{rk} 105\)) and \(\mathcal{S}^{\omega_3+\omega_4}(-1)\) (\(\operatorname{rk} 210\)).
+  \end{itemize}
+\item
+  \textbf{Rounds 2--3 (146/153 targets proved; 7 remain):} Round 2 expands the known monad/filtration pool so that in Round 3, the pushforward prerequisites for all \(27\) unmutated \cite[{Theorem 3.1}]{BKS21} input objects are simultaneously satisfied for \textbf{four} Cayley transfers at \(k_0 = -9\):
+  \[\Phi_7^{(1)},\;\; \Phi_8^{(1)},\;\; \Phi_7^{(6)},\;\; \Phi_8^{(6)} \qquad (k_0 = -9,\; \text{twists } -9 \le k \le 2,\; U_{2\omega_6} \text{ at } k = -9, -8, -7).\]
+  Combined with (R1) and (R3), this immediately eliminates \(\mathcal{S}^{2\omega_4}(-1)\) (from \(V(\omega_2) \otimes \mathcal{S}^{\omega_4}(1)\)), \(\mathcal{S}^{2\omega_4}(0)\) (from \(\Lambda^2(M_1) \otimes \mathcal{S}^{\omega_5}(2)\)), and \(\mathcal{S}^{2\omega_4}(1)\) (from \(V(\omega_2) \otimes \mathcal{S}^{\omega_4}(2)\)).
+\item
+  \textbf{Round 4 (151/153 targets proved; 2 remain):} The unmutated Cayley transfer \(\Phi_5^{(1)}\) activates at \(k_0 = -8\) (twists \(-8 \le k \le 3\), \(U_{2\omega_6}\) at \(k = -8, -7, -6\)). This eliminates all five remaining twists of \(\mathcal{S}^{2\omega_4}\):
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \(\mathcal{S}^{2\omega_4}(2)\) from \(\Phi_5^{(1)}((S_{16} \otimes U_{\omega_5})(-1))\),
+  \item
+    \(\mathcal{S}^{2\omega_4}(3)\) from \(\Phi_5^{(1)}(U_{2\omega_2}(0))\),
+  \item
+    \(\mathcal{S}^{2\omega_4}(4)\) from \(\Lambda^2(M_1) \otimes \mathcal{S}^{\omega_5}(6)\),
+  \item
+    \(\mathcal{S}^{2\omega_4}(5)\) from \(\Lambda^2(M_1) \otimes \mathcal{S}^{\omega_5}(7)\),
+  \item
+    \(\mathcal{S}^{2\omega_4}(6)\) from \(V(\omega_2) \otimes \mathcal{S}^{\omega_4}(7)\).
+  \end{itemize}
+
+  Simultaneously, Rule (R2) applied to \(\Lambda^3(M_6)(6)\) unlocks the high-twist bundle \(\mathcal{S}^{3\omega_6}(6)\) (\(\operatorname{rk} 56\)). Only the two low-twist targets \(\mathcal{S}^{\omega_1+\omega_4}(-1)\) and \(\mathcal{S}^{\omega_3+\omega_4}(-1)\) remain.
+\item
+  \textbf{Rounds 5--6 (Unlocking \(\mathcal{S}^{4\omega_1}(4)\) and \(\mathcal{S}^{4\omega_6}(4)\)):} The remaining \(k_0 = -8\) Cayley transfers \(\Phi_6^{(1)}\), \(\Phi_5^{(6)}\), and \(\Phi_6^{(6)}\) activate. In Round 5, all interior terms and both cohomology summands (\(\mathcal{S}^{\omega_1+3\omega_6}(6)\), \(\mathcal{S}^{\omega_3+\omega_4+\omega_6}(5)\) and their \(\sigma\)-mirrors) of the fourth exterior power complexes \(\mathcal{K}^{(4)}(M_1)(8)\) and \(\mathcal{K}^{(4)}(M_6)(8)\) lie in \(\mathcal{T}\), while the upper end-terms \(\mathcal{S}^{4\omega_1}(8)\) and \(\mathcal{S}^{4\omega_6}(8)\) already lie in \(\mathcal{T}\) from Round 3--4 Cayley transfers. Rule (R2) applied to \(\mathcal{K}^{(4)}(M_1)(8)\) and \(\mathcal{K}^{(4)}(M_6)(8)\) therefore unlocks the two rank-\(126\) bundles
+  \[\mathcal{S}^{4\omega_1}(4) \;\in\; \mathcal{T} \qquad \text{and} \qquad \mathcal{S}^{4\omega_6}(4) \;\in\; \mathcal{T}.\]
+\item
+  \textbf{Round 7 (153/153 targets proved --- Q.E.D.):} The bundles \(\mathcal{S}^{4\omega_1}(4)\) and \(\mathcal{S}^{4\omega_6}(4)\) supply the final pushforward prerequisites for the unmutated Cayley transfers \(\Phi_4^{(1)}\) and \(\Phi_4^{(6)}\) at \(k_0 = -7\) (twists \(-7 \le k \le 4\), \(U_{2\omega_6}\) at \(k = -7, -6, -5\)). Applying Rule (R4) immediately yields the final two Koszul targets:
+  \[\mathcal{S}^{\omega_1+\omega_4}(-1) \;\text{ from }\; \Phi_4^{(1)}\big(U_{\omega_4}(-8)\big), \qquad \mathcal{S}^{\omega_3+\omega_4}(-1) \;\text{ from }\; \Phi_4^{(6)}\Big(\sigma^*\big((W_{10} \otimes U_{\omega_5})(-8)\big)\Big).\]
+\end{itemize}
+
+By Proposition 4.1(3), \(\mathcal{T} = D^b(X)\), proving fullness of \(\mathcal{C}_1\).
+
+To deduce fullness of \(\mathcal{L}_{\min}\), observe that the first five objects of the full exceptional collection \(\mathcal{C}_1\) form the prefix \(\mathcal{P}_5 := (\mathcal{O}_X, \tilde{\mathcal{T}}_X, \mathcal{S}^{\omega_1}, \mathcal{S}^{\omega_6}, \mathcal{S}^{2\omega_6})\) (excluding \(\mathcal{S}^{2\omega_1}(0)\)). Perform five successive single-object right mutations, each time rotating the current first exceptional object to the very end past all \(71\) remaining objects (including previously rotated entries). Each single-object cyclic rotation across a full exceptional collection applies the inverse Serre functor \(\mathbb{S}_X^{-1} = (-)(11)[-21]\) to that object (equivalently, right-mutating the admissible subcategory \(\langle \mathcal{P}_5 \rangle\) past its \(67\)-term complement sends it to \(\mathbb{S}_X^{-1}(\langle \mathcal{P}_5 \rangle)\), in which the five inverse-Serre images \(\mathcal{P}_5(11)[-21]\) form a full exceptional basis). This produces a full \(72\)-object exceptional collection \(\mathcal{C}_1^{\mathrm{mut}}\) whose underlying set of \(72\) bundles (up to shift) shares \textbf{\(71\) of its \(72\) objects} with the twisted exceptional collection \(\mathcal{L}_{\min}(1)\): the unique differing pair is \(\mathcal{S}^{3\omega_1}(2) \in \mathcal{C}_1^{\mathrm{mut}}\) versus \(\mathcal{S}^{3\omega_1}(-1) \in \mathcal{L}_{\min}(1)\). Let \(\mathcal{U}_{71} \subset D^b(X)\) denote the admissible subcategory generated by those \(71\) common bundles. Because \(\mathcal{C}_1^{\mathrm{mut}}\) is full, the orthogonal complement \(\mathcal{U}_{71}^\perp\) is generated by a single exceptional object, so \(\mathcal{U}_{71}^\perp \simeq D^b(\Bbbk)\). On the other hand, left-mutating \(\mathcal{S}^{3\omega_1}(-1)\) inside the exceptional collection \(\mathcal{L}_{\min}(1)\) past its preceding objects in \(\mathcal{U}_{71}\) (noting that later objects of \(\mathcal{U}_{71}\) are already left-orthogonal to it) produces a nonzero exceptional object \(R \in \mathcal{U}_{71}^\perp \cap \langle \mathcal{L}_{\min}(1) \rangle\). Since every nonzero object in \(D^b(\Bbbk)\) generates \(D^b(\Bbbk)\), we obtain \(\mathcal{U}_{71}^\perp \subseteq \langle \mathcal{L}_{\min}(1) \rangle\), hence \(\langle \mathcal{L}_{\min}(1) \rangle = \langle \mathcal{U}_{71}^\perp, \mathcal{U}_{71} \rangle = D^b(X)\). Twisting by \(\mathcal{O}_X(-1)\) gives \(\langle \mathcal{L}_{\min} \rangle = D^b(X)\), which also completes the minimality proof in Proposition 3.4.
+\end{proof}
+
+\section{\texorpdfstring{Structure of the Residual Category: \(\mathcal{R} \simeq D^b(E_6)\)}{Structure of the Residual Category: R = Db(E6)}}
+
+In this section we prove Theorem 1.2 completely, resolving \cite[{Conjecture 1.8}]{KS21} for Dynkin type \(E_6\). Recall the \(\operatorname{Aut}(X)\)-invariant rectangular Lefschetz subcategory \(\mathcal{N} = \langle \mathcal{B}_0(0), \mathcal{B}_0(1), \dots, \mathcal{B}_0(10) \rangle \subset D^b(X)\) of length \(66\), and its right orthogonal complement (the residual category)
+\[\mathcal{R} \;:=\; \mathcal{N}^\perp \;=\; \big\{ A \in D^b(X) \;\big|\; \operatorname{Ext}^\bullet_X(\mathcal{N}, A) = 0 \big\}, \qquad D^b(X) \;=\; \langle \mathcal{R},\; \mathcal{N} \rangle.\]
+Let \(\iota_{\mathcal{R}} : \mathcal{R} \hookrightarrow D^b(X)\) be the inclusion and \(L_{\mathcal{N}} : D^b(X) \to \mathcal{R}\) its left adjoint (the left mutation functor across \(\mathcal{N}\), fitting for every \(M \in D^b(X)\) into a distinguished triangle \(N_M \to M \to L_{\mathcal{N}}(M)\) with \(N_M \in \mathcal{N}\) and \(L_{\mathcal{N}}(M) \in \mathcal{R}\)). By adjunction, for any \(M \in D^b(X)\) and any \(R \in \mathcal{R}\),
+\[\operatorname{RHom}_{\mathcal{R}}\big(L_{\mathcal{N}}(M),\; R\big) \;\xrightarrow{\;\sim\;}\; \operatorname{RHom}_X(M,\; R). \tag{5.1}\]
+
+\subsection{\texorpdfstring{Direct Residual Bundles and the Induced Polarization \(\tau_{\mathcal{R}}\)}{Direct Residual Bundles and the Induced Polarization tau R}}
+
+\begin{stmt}{Lemma 5.1}[{Direct residual embeddings}]
+\emph{The two rank-\(56\) homogeneous bundles}
+\[E \;:=\; \mathcal{S}^{3\omega_1}(-1), \qquad F \;:=\; \mathcal{S}^{3\omega_6}(-1)\]
+\emph{lie directly in \(\mathcal{R} = \mathcal{N}^\perp\) and satisfy \(\operatorname{Ext}^\bullet_{\mathcal{R}}(E, F) = \operatorname{Ext}^\bullet_{\mathcal{R}}(F, E) = 0\).}
+\end{stmt}
+
+\begin{proof}
+Direct Borel--Bott--Weil on \(X\) verifies \(\operatorname{Ext}^\bullet_X(\mathcal{O}_X(t), E) = \operatorname{Ext}^\bullet_X(\mathcal{S}^{a\omega_1}(t), E) = \operatorname{Ext}^\bullet_X(\mathcal{S}^{a\omega_6}(t), E) = 0\) for all \(a \in \{1, 2\}\) and all \(0 \le t \le 10\) (every weight in the tensor decomposition for twist differences \(t + 1 \in \{1, \dots, 11\}\) is singular), and likewise all three semisimplification pieces \(\mathcal{O}_X, \mathcal{S}^{\omega_4}(-1), \mathcal{O}_X(1)\) of \(\tilde{\mathcal{T}}_X(t)\) have identically vanishing \(\operatorname{Ext}^\bullet_X(-, E)\) for all \(0 \le t \le 10\) (zero cancellations required). Hence \(E \in \mathcal{N}^\perp = \mathcal{R}\), and \(F = \sigma^*(E) \in \mathcal{R}\) by \(\sigma\)-invariance of \(\mathcal{N}\). Mutual orthogonality \(\operatorname{Ext}^\bullet_X(E, F) = \operatorname{Ext}^\bullet_X(\mathcal{S}^{3\omega_1}, \mathcal{S}^{3\omega_6}) = 0\) holds by Lemma 3.1(4) at \(t = 0\).
+\end{proof}
+
+Recall from \cite[{Definition 2.7 and Theorem 2.8}]{KS20} the induced polarization autoequivalence
+\[\tau_{\mathcal{R}} : \mathcal{R} \xrightarrow{\;\sim\;} \mathcal{R}, \qquad \tau_{\mathcal{R}}(A) \;:=\; L_{\mathcal{B}_0(0)}\big(A(1)\big) \;=\; L_{\mathcal{N}}\big(A(1)\big).\]
+For completeness, we verify its powers and Serre-functor identity directly in four lines:
+
+\begin{stmt}{Lemma 5.2}[{Powers of \(\tau_{\mathcal{R}}\) and Serre functor of \(\mathcal{R}\)}]
+\emph{For every \(A \in \mathcal{R}\) and every integer \(0 \le m \le 11\),}
+\[\tau_{\mathcal{R}}^m(A) \;\cong\; L_{\mathcal{N}}\big(A(m)\big). \tag{5.2}\]
+\emph{In particular, the Serre functor \(\mathbb{S}_{\mathcal{R}}\) of \(\mathcal{R}\) satisfies}
+\[\mathbb{S}_{\mathcal{R}}^{-1} \;\cong\; \tau_{\mathcal{R}}^{11}[-21], \qquad \text{equivalently} \qquad \mathbb{S}_{\mathcal{R}} \;\cong\; \tau_{\mathcal{R}}^{-11}[21]. \tag{5.3}\]
+\end{stmt}
+
+\begin{proof}
+We prove by induction on \(0 \le m \le 11\) that there is a distinguished triangle \(N_m \to A(m) \to \tau_{\mathcal{R}}^m(A)\) with \(N_m \in \langle \mathcal{B}_0(0), \dots, \mathcal{B}_0(m-1) \rangle\). The case \(m = 0\) is trivial (\(N_0 = 0\)). Given the triangle for \(0 \le m \le 10\), twisting by \(\mathcal{O}_X(1)\) gives \(N_m(1) \to A(m+1) \to \tau_{\mathcal{R}}^m(A)(1)\) with \(N_m(1) \in \langle \mathcal{B}_0(1), \dots, \mathcal{B}_0(m) \rangle \subseteq \mathcal{N}\) (since \(m \le 10\)). Composing \(A(m+1) \to \tau_{\mathcal{R}}^m(A)(1)\) with the left-mutation morphism \(\tau_{\mathcal{R}}^m(A)(1) \to L_{\mathcal{B}_0(0)}(\tau_{\mathcal{R}}^m(A)(1)) = \tau_{\mathcal{R}}^{m+1}(A)\) (whose fiber lies in \(\mathcal{B}_0(0)\)) yields by the octahedral axiom a distinguished triangle \(N_{m+1} \to A(m+1) \to \tau_{\mathcal{R}}^{m+1}(A)\) with \(N_{m+1} \in \langle \mathcal{B}_0(0), \dots, \mathcal{B}_0(m) \rangle \subseteq \mathcal{N}\), whence the adjunction unit induces a natural isomorphism \(L_{\mathcal{N}}(A(m+1)) \xrightarrow{\sim} \tau_{\mathcal{R}}^{m+1}(A)\), completing the induction up to \(m = 11\). For (5.3), since \(\mathbb{S}_X^{-1}(A) = A(11)[-21]\), adjunction (5.1) gives for all \(A, B \in \mathcal{R}\):
+\[\begin{aligned}\operatorname{Hom}_{\mathcal{R}}\big(\tau_{\mathcal{R}}^{11}(A)[-21],\; B\big) &\;\cong\; \operatorname{Hom}_{\mathcal{R}}\big(L_{\mathcal{N}}(A(11)[-21]),\; B\big) \\ &\;\cong\; \operatorname{Hom}_X\big(\mathbb{S}_X^{-1}(A),\; B\big) \;\cong\; \operatorname{Hom}_{\mathcal{R}}(B, A)^*.\end{aligned}\]
+By Yoneda's lemma, \(\mathbb{S}_{\mathcal{R}}^{-1} \cong \tau_{\mathcal{R}}^{11}[-21]\).
+\end{proof}
+
+For each \(k \in \mathbb{Z}\), write
+\[E_k \;:=\; \tau_{\mathcal{R}}^k(E), \qquad F_k \;:=\; \tau_{\mathcal{R}}^k(F).\]
+By Lemma 5.2, the six extra bundles \(\mathcal{S}^{3\omega_6}(1, 2, 3)\) and \(\mathcal{S}^{3\omega_1}(0, 1, 2)\) of Theorem 1.1(2) project under \(L_{\mathcal{N}}\) to
+\[\begin{gathered}L_{\mathcal{N}}(\mathcal{S}^{3\omega_6}(t)) = F_{t+1} \quad (t = 1, 2, 3), \\ L_{\mathcal{N}}(\mathcal{S}^{3\omega_1}(t)) = E_{t+1} \quad (t = 0, 1, 2).\end{gathered}\]
+Because \(\mathcal{C}_1\) is a full exceptional collection in \(D^b(X)\) (Proposition 3.4 and Theorem 4.3) in which the six extra bundles appear in the exact relative order \((\mathcal{S}^{3\omega_6}(1), \mathcal{S}^{3\omega_6}(2), \mathcal{S}^{3\omega_1}(0), \mathcal{S}^{3\omega_6}(3), \mathcal{S}^{3\omega_1}(1), \mathcal{S}^{3\omega_1}(2))\), processing these six extra bundles in order and left-mutating each extra bundle \(B\) in turn past all objects of \(\mathcal{N}\) that precede it in \(\mathcal{C}_1\) (stopping immediately after any previously projected extra bundles) leaves all \(66\) generators of \(\mathcal{N}\) untouched on the right and replaces each \(B\) by its projection \(L_{\mathcal{N}}(B) \in \mathcal{N}^\perp = \mathcal{R}\): indeed, every object of \(\mathcal{N}\) lying to the \emph{right} of \(B\) in the exceptional collection \(\mathcal{C}_1\) already satisfies \(\operatorname{RHom}_X(-, B) = 0\), so the resulting mutated object lies in \(\mathcal{N}^\perp\) and its mutation fiber lies in \(\mathcal{N}\), characterizing \(L_{\mathcal{N}}(B)\) uniquely. This yields unconditionally a \textbf{full \(6\)-object exceptional collection} in \(\mathcal{R}\):
+\[\mathcal{C}_6 \;=\; \big(\,F_2,\;\; F_3,\;\; E_1,\;\; F_4,\;\; E_2,\;\; E_3\,\big), \qquad \mathcal{R} \;=\; \langle F_2, F_3, E_1, F_4, E_2, E_3 \rangle. \tag{5.4}\]
+
+\subsection{\texorpdfstring{Exact Adjunction Table and the \(D^b(A_2)\) Periodicity Proof}{Exact Adjunction Table and the Db(A2) Periodicity Proof}}
+
+\begin{stmt}{Proposition 5.3}[{Exact \(12\)-column adjunction table in \(\mathcal{R}\)}]
+\emph{For every integer \(0 \le k \le 11\), the exact \(\operatorname{Ext}\) groups \(\operatorname{Ext}^\bullet_{\mathcal{R}}(\tau_{\mathcal{R}}^k E, E)\) and \(\operatorname{Ext}^\bullet_{\mathcal{R}}(\tau_{\mathcal{R}}^k F, E)\) are given by:}
+
+\begin{center}
+\small
+\begin{tabular}{rcccccc}
+\toprule
+Pair / \(k\) & \(0\) & \(1\) & \(2\) & \(3\) & \(4\) & \(5\) \\
+\midrule
+\(\tau_{\mathcal{R}}^k E \to E\) & \(\Bbbk[0]\) & \(0\) & \(0\) & \(\Bbbk[-6]\) & \(0\) & \(0\) \\
+\(\tau_{\mathcal{R}}^k F \to E\) & \(0\) & \(0\) & \(\Bbbk[-4]\) & \(0\) & \(0\) & \(\Bbbk[-10]\) \\
+\midrule
+Pair / \(k\) & \(6\) & \(7\) & \(8\) & \(9\) & \(10\) & \(11\) \\
+\midrule
+\(\tau_{\mathcal{R}}^k E \to E\) & \(0\) & \(0\) & \(\Bbbk[-15]\) & \(0\) & \(0\) & \(\Bbbk[-21]\) \\
+\(\tau_{\mathcal{R}}^k F \to E\) & \(\Bbbk[-11]\) & \(0\) & \(0\) & \(\Bbbk[-17]\) & \(0\) & \(0\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\emph{By \(\sigma\)-symmetry, the identical table holds with \(E \leftrightarrow F\).}
+\end{stmt}
+
+\begin{proof}
+By (5.1) and Lemma 5.2, for all \(0 \le k \le 11\):
+\[\operatorname{Ext}^\bullet_{\mathcal{R}}(\tau_{\mathcal{R}}^k E, E) \;\cong\; \operatorname{Ext}^\bullet_X(\mathcal{S}^{3\omega_1}(k-1), \mathcal{S}^{3\omega_1}(-1)) \;=\; \operatorname{Ext}^\bullet_X(\mathcal{S}^{3\omega_1}(k), \mathcal{S}^{3\omega_1}),\]
+\[\operatorname{Ext}^\bullet_{\mathcal{R}}(\tau_{\mathcal{R}}^k F, E) \;\cong\; \operatorname{Ext}^\bullet_X(\mathcal{S}^{3\omega_6}(k-1), \mathcal{S}^{3\omega_1}(-1)) \;=\; \operatorname{Ext}^\bullet_X(\mathcal{S}^{3\omega_6}(k), \mathcal{S}^{3\omega_1}).\]
+For \(0 \le k \le 10\), every entry is given directly by Lemma 3.1(3)--(4). For \(k = 11\), Serre duality on \(X\) (\(\omega_X = \mathcal{O}_X(-11)\), \(\dim X = 21\)) gives \(\operatorname{Ext}^\bullet_X(\mathcal{S}^{3\omega_1}(11), \mathcal{S}^{3\omega_1}) = \operatorname{Ext}^{21-\bullet}_X(\mathcal{S}^{3\omega_1}, \mathcal{S}^{3\omega_1})^* = \Bbbk[-21]\) and \(\operatorname{Ext}^\bullet_X(\mathcal{S}^{3\omega_6}(11), \mathcal{S}^{3\omega_1}) = \operatorname{Ext}^{21-\bullet}_X(\mathcal{S}^{3\omega_1}, \mathcal{S}^{3\omega_6})^* = 0\).
+\end{proof}
+
+\begin{stmt}{Proposition 5.4}[{Adjacent \(\tau_{\mathcal{R}}\)-Ext via the Euler operator}]
+\emph{We have}
+\[\operatorname{Ext}^\bullet_{\mathcal{R}}(E,\; \tau_{\mathcal{R}}(E)) \;=\; \Bbbk[+1] \qquad \text{(i.e., } \operatorname{Ext}^{-1}_{\mathcal{R}}(E, \tau_{\mathcal{R}}(E)) = \Bbbk, \text{ all other degrees } 0\text{)}.\]
+\emph{Consequently, the full triangulated subcategory \(\langle \tau_{\mathcal{R}}^{-1} E,\; E \rangle \subset \mathcal{R}\) is equivalent to \(D^b(A_2)\).}
+\end{stmt}
+
+\begin{proof}
+By definition, \(\tau_{\mathcal{R}}(E) = L_{\mathcal{B}_0(0)}(\mathcal{S}^{3\omega_1})\). Among the six bundles of \(\mathcal{B}_0(0) = (\mathcal{O}_X, \tilde{\mathcal{T}}_X, \mathcal{S}^{\omega_1}, \mathcal{S}^{\omega_6}, \mathcal{S}^{2\omega_1}, \mathcal{S}^{2\omega_6})\), direct Borel--Bott--Weil shows that \(\operatorname{Ext}^\bullet_X(E, B) = 0\) for all five bundles \(B \in \{\mathcal{O}_X, \tilde{\mathcal{T}}_X, \mathcal{S}^{\omega_1}, \mathcal{S}^{\omega_6}, \mathcal{S}^{2\omega_6}\}\) (including all three semisimplification pieces of \(\tilde{\mathcal{T}}_X\)), while \(\operatorname{Ext}^\bullet_X(E, \mathcal{S}^{2\omega_1}) = H^0(X, \mathcal{S}^{\omega_6})[0] = V(\omega_6)[0]\) (since \(E^\vee \otimes \mathcal{S}^{2\omega_1} = \mathcal{S}^{\omega_6} \oplus \mathcal{S}^{\omega_1+2\omega_6}(-1) \oplus \mathcal{S}^{2\omega_1+3\omega_6}(-2)\) and the last two summands are acyclic). Moreover, \(\operatorname{Ext}^\bullet_X(\mathcal{S}^{2\omega_6}, \mathcal{S}^{3\omega_1}) = 0\) (Lemma 3.1(4)), so mutating \(\mathcal{S}^{3\omega_1}\) past \(\mathcal{B}_0(0)\) begins with the single left mutation across \(\mathcal{S}^{2\omega_1}\):
+\[\operatorname{Hom}_X(\mathcal{S}^{2\omega_1}, \mathcal{S}^{3\omega_1}) \otimes \mathcal{S}^{2\omega_1} \xrightarrow{\;\mathrm{ev}\;} \mathcal{S}^{3\omega_1} \longrightarrow K_1,\]
+followed by left mutation across \(\langle \mathcal{O}_X, \tilde{\mathcal{T}}_X, \mathcal{S}^{\omega_1}, \mathcal{S}^{\omega_6} \rangle\), which sits in a triangle \(N' \to K_1 \to \tau_{\mathcal{R}}(E)\) with \(\operatorname{RHom}_X(E, N') = 0\). Thus \(\operatorname{RHom}_{\mathcal{R}}(E, \tau_{\mathcal{R}}(E)) \cong \operatorname{RHom}_X(E, K_1)\).
+
+Applying \(\operatorname{RHom}_X(E, -)\) to the defining triangle of \(K_1\) --- using \(\operatorname{Hom}_X(\mathcal{S}^{2\omega_1}, \mathcal{S}^{3\omega_1}) = H^0(X, \mathcal{S}^{\omega_1}) = V(\omega_1)\) (dim \(27\)), \(\operatorname{Hom}_X(E, \mathcal{S}^{2\omega_1}) = H^0(X, \mathcal{S}^{\omega_6}) = V(\omega_6)\) (dim \(27\)), and \(\operatorname{Ext}^\bullet_X(E, \mathcal{S}^{3\omega_1}) = H^0(X, \mathcal{S}^{\omega_1+\omega_6} \oplus \mathcal{O}_X(1))[0] = (V(\omega_1+\omega_6) \oplus V(\omega_2))[0]\) (dim \(650 + 78 = 728\); all other summands of \(E^\vee \otimes \mathcal{S}^{3\omega_1}\) are acyclic) --- gives the exact sequence
+\[0 \longrightarrow \operatorname{Ext}^{-1}_X(E, K_1) \longrightarrow V(\omega_1) \otimes V(\omega_6) \xrightarrow{\;\mu\;} V(\omega_1 + \omega_6) \oplus V(\omega_2) \longrightarrow \operatorname{Hom}_X(E, K_1) \longrightarrow 0,\]
+with all other \(\operatorname{Ext}^p_X(E, K_1) = 0\). Since \(V(\omega_1) \otimes V(\omega_6) \cong V(\omega_1 + \omega_6) \oplus V(\omega_2) \oplus \Bbbk\) (\(650 + 78 + 1 = 729\)), by Schur's lemma it suffices to show that the \(G\)-equivariant composition map \(\mu\) is nonzero on \emph{both} irreducible summands \(V(\omega_1 + \omega_6)\) and \(V(\omega_2)\).
+
+At the basepoint \(x_0 \in X\), write \(U := (\mathcal{S}^{\omega_1})_{x_0} \cong \Bbbk^6\), so \(\mathcal{S}^{k\omega_1}_{x_0} = \operatorname{Sym}^k U\) and \(\mathcal{S}^{\omega_6}_{x_0} = U^\vee \otimes \mathcal{O}_X(1)_{x_0}\). The fiberwise bundle composition
+\[\mathcal{S}^{\omega_1} \otimes \mathcal{S}^{\omega_6} \;\hookrightarrow\; \mathcal{H}\!om(\mathcal{S}^{2\omega_1}, \mathcal{S}^{3\omega_1}) \otimes \mathcal{H}\!om(E, \mathcal{S}^{2\omega_1}) \longrightarrow \mathcal{H}\!om(E, \mathcal{S}^{3\omega_1})\]
+sends \(v \otimes \alpha \in U \otimes U^\vee \otimes \mathcal{O}_X(1)_{x_0}\) to the first-order differential operator \(v \cdot \partial_\alpha : \operatorname{Sym}^3 U \to \operatorname{Sym}^3 U \otimes \mathcal{O}_X(1)_{x_0}\). On the summand \(\mathcal{S}^{\omega_1+\omega_6}\) (\(\mathfrak{sl}_6 \subset U \otimes U^\vee\)), this is the faithful \(\mathfrak{sl}_6\)-representation on \(\operatorname{Sym}^3 \Bbbk^6\) (nonzero); on the summand \(\mathcal{O}_X(1)\) (\(\Bbbk \cdot \mathrm{id} \subset U \otimes U^\vee\)), this is the Euler operator \(\sum_{i=1}^6 x_i \partial_{x_i} = 3 \cdot \mathrm{id}_{\operatorname{Sym}^3 U} \ne 0\). Because \(\mathcal{S}^{\omega_1}\) and \(\mathcal{S}^{\omega_6}\) are globally generated, the multiplication of global sections \(H^0(\mathcal{S}^{\omega_1}) \otimes H^0(\mathcal{S}^{\omega_6}) \to H^0(\mathcal{S}^{\omega_1} \otimes \mathcal{S}^{\omega_6}) = V(\omega_1+\omega_6) \oplus V(\omega_2)\) evaluates surjectively onto both fibers at \(x_0\), hence is nonzero on both \(V(\omega_1+\omega_6)\) and \(V(\omega_2)\). Therefore \(\mu\) is surjective with \(1\)-dimensional kernel \(\Bbbk\), proving \(\operatorname{Ext}^\bullet_{\mathcal{R}}(E, \tau_{\mathcal{R}}(E)) = \Bbbk[+1]\). Since \(\operatorname{Ext}^\bullet_{\mathcal{R}}(E, \tau_{\mathcal{R}}^{-1} E) \cong \operatorname{Ext}^\bullet_{\mathcal{R}}(\tau_{\mathcal{R}} E, E) = 0\) by Proposition 5.3 at \(k = 1\), the pair \((\tau_{\mathcal{R}}^{-1} E, E)\) is a \(2\)-object exceptional collection with \(\operatorname{RHom}(\tau_{\mathcal{R}}^{-1} E, E) = \Bbbk[+1]\) concentrated in a single degree; shifting the second object by \(-1\) produces a strong tilting pair with endomorphism algebra \(\Bbbk A_2\), so \(\langle \tau_{\mathcal{R}}^{-1} E, E \rangle \simeq D^b(A_2)\) immediately.
+\end{proof}
+
+\begin{stmt}{Theorem 5.5}[{Periodicity of \(\tau_{\mathcal{R}}\) and Serre functor on \(\mathcal{R}\)}]
+\emph{We have:}
+\[\tau_{\mathcal{R}}^6(F) \;\cong\; E[11], \qquad \tau_{\mathcal{R}}^6(E) \;\cong\; F[11], \qquad \tau_{\mathcal{R}}^{12}(E) \;\cong\; E[22], \qquad \tau_{\mathcal{R}}^{12}(F) \;\cong\; F[22]. \tag{5.5}\]
+\emph{Consequently, for every \(k \in \mathbb{Z}\),}
+\[\mathbb{S}_{\mathcal{R}}(E_k) \;\cong\; E_{k+1}[-1], \qquad \mathbb{S}_{\mathcal{R}}(F_k) \;\cong\; F_{k+1}[-1], \tag{5.6}\]
+\emph{and for all \(a, b \in \mathbb{Z}\) and \(X, Y \in \{E, F\}\), writing \(a - b = 12q + r\) with \(q \in \mathbb{Z}\) and \(0 \le r \le 11\),}
+\[\operatorname{Ext}^p_{\mathcal{R}}(\tau_{\mathcal{R}}^a X,\; \tau_{\mathcal{R}}^b Y) \;=\; \operatorname{Ext}^{p - 22q}_{\mathcal{R}}(\tau_{\mathcal{R}}^r X,\; Y). \tag{5.7}\]
+\end{stmt}
+
+\begin{proof}
+Applying the autoequivalence \(\tau_{\mathcal{R}}^{-3}\) to the full exceptional collection \(\mathcal{C}_6 = (F_2, F_3, E_1, F_4, E_2, E_3)\) of (5.4) produces the full exceptional collection of \(\mathcal{R}\):
+\[\mathcal{C}'_6 \;=\; \big(\,\tau_{\mathcal{R}}^{-1} F,\;\; F,\;\; \tau_{\mathcal{R}}^{-2} E,\;\; \tau_{\mathcal{R}} F,\;\; \tau_{\mathcal{R}}^{-1} E,\;\; E\,\big).\]
+Consider the exceptional object \(Z := \tau_{\mathcal{R}}^5 F \in \mathcal{R}\). Every exponent difference between \(Z = \tau_{\mathcal{R}}^5 F\) and the six objects of \(\mathcal{C}'_6\) lies in \(\{4, 5, 6, 7\} \subset [0, 11]\), so Proposition 5.3 reads off all six \(\operatorname{Ext}\) groups directly:
+\[\begin{aligned}
+\operatorname{Ext}^\bullet_{\mathcal{R}}(\tau_{\mathcal{R}}^5 F,\; \tau_{\mathcal{R}}^{-1} F) &= \operatorname{Ext}^\bullet_{\mathcal{R}}(\tau_{\mathcal{R}}^6 F, F) = 0, &
+\operatorname{Ext}^\bullet_{\mathcal{R}}(\tau_{\mathcal{R}}^5 F,\; F) &= 0, \\
+\operatorname{Ext}^\bullet_{\mathcal{R}}(\tau_{\mathcal{R}}^5 F,\; \tau_{\mathcal{R}}^{-2} E) &= \operatorname{Ext}^\bullet_{\mathcal{R}}(\tau_{\mathcal{R}}^7 F, E) = 0, &
+\operatorname{Ext}^\bullet_{\mathcal{R}}(\tau_{\mathcal{R}}^5 F,\; \tau_{\mathcal{R}} F) &= \operatorname{Ext}^\bullet_{\mathcal{R}}(\tau_{\mathcal{R}}^4 F, F) = 0, \\
+\operatorname{Ext}^\bullet_{\mathcal{R}}(\tau_{\mathcal{R}}^5 F,\; \tau_{\mathcal{R}}^{-1} E) &= \operatorname{Ext}^\bullet_{\mathcal{R}}(\tau_{\mathcal{R}}^6 F, E) = \Bbbk[-11], &
+\operatorname{Ext}^\bullet_{\mathcal{R}}(\tau_{\mathcal{R}}^5 F,\; E) &= \operatorname{Ext}^\bullet_{\mathcal{R}}(\tau_{\mathcal{R}}^5 F, E) = \Bbbk[-10].
+\end{aligned}\]
+Thus \(Z = \tau_{\mathcal{R}}^5 F\) is left-orthogonal to the first four objects \(\mathcal{A} := \langle \tau_{\mathcal{R}}^{-1} F, F, \tau_{\mathcal{R}}^{-2} E, \tau_{\mathcal{R}} F \rangle\) of the full semiorthogonal decomposition \(\mathcal{R} = \langle \mathcal{A},\; \langle \tau_{\mathcal{R}}^{-1} E, E \rangle \rangle\), which forces
+\[\tau_{\mathcal{R}}^5 F \;\in\; {}^\perp\mathcal{A} \;=\; \langle \tau_{\mathcal{R}}^{-1} E,\; E \rangle \;\simeq\; D^b(A_2).\]
+In \(\langle A, B \rangle \simeq D^b(A_2)\) with \(A = \tau_{\mathcal{R}}^{-1} E\), \(B = E\), and \(\operatorname{Ext}^\bullet(A, B) = \Bbbk[+1]\) (Proposition 5.4), there are up to shift exactly three indecomposable objects: \(A\), \(B\), and \(C := \operatorname{Cone}(A \to B[-1])\), with \((\operatorname{Ext}^\bullet(-, A), \operatorname{Ext}^\bullet(-, B))\) equal to \((\Bbbk[0], \Bbbk[+1])\), \((0, \Bbbk[0])\), and \((\Bbbk[-1], 0)\) respectively. Since \(Z = \tau_{\mathcal{R}}^5 F\) is exceptional (hence indecomposable) and satisfies \((\operatorname{Ext}^\bullet(Z, A), \operatorname{Ext}^\bullet(Z, B)) = (\Bbbk[-11], \Bbbk[-10])\), it must be isomorphic to \(A[11] = (\tau_{\mathcal{R}}^{-1} E)[11]\). Applying \(\tau_{\mathcal{R}}\) yields \(\tau_{\mathcal{R}}^6(F) \cong E[11]\). Applying the outer involution \(\sigma^*\) (which commutes with \(\tau_{\mathcal{R}}\) and swaps \(E \leftrightarrow F\)) yields \(\tau_{\mathcal{R}}^6(E) \cong F[11]\). Composing gives \(\tau_{\mathcal{R}}^{12}(E) \cong E[22]\) and \(\tau_{\mathcal{R}}^{12}(F) \cong F[22]\), proving (5.5).
+
+Equation (5.6) now follows immediately from Lemma 5.2:
+\[\mathbb{S}_{\mathcal{R}}(E_k) \;=\; \tau_{\mathcal{R}}^{-11}(E_k)[21] \;=\; \tau_{\mathcal{R}}(\tau_{\mathcal{R}}^{-12}(E_k))[21] \;\cong\; \tau_{\mathcal{R}}(E_k[-22])[21] \;=\; E_{k+1}[-1],\]
+and identically for \(F_k\). Equation (5.7) follows immediately from \(\tau_{\mathcal{R}}^{12}(X) \cong X[22]\) and \(\tau_{\mathcal{R}}\)-invariance.
+\end{proof}
+
+\subsection{\texorpdfstring{Four Explicit Mutations to the Bipartite \(E_6\) Quiver}{Four Explicit Mutations to the Bipartite E6 Quiver}}
+
+\begin{stmt}{Theorem 5.6}[{Proof of \(\mathcal{R} \simeq D^b(E_6)\) and functorial autoequivalence identities}]
+\emph{There is an exact triangulated equivalence \(\mathcal{R} \simeq D^b(E_6)\), and the following functor isomorphisms hold on \(\mathcal{R}\):}
+\[\tau_{\mathcal{R}} \;\cong\; \mathbb{S}_{\mathcal{R}}[1], \qquad \tau_{\mathcal{R}}^6 \;\cong\; \sigma^*[11], \qquad \tau_{\mathcal{R}}^{12} \;\cong\; [22], \qquad \mathbb{S}_{\mathcal{R}}^6 \;\cong\; \sigma^*[5], \qquad \mathbb{S}_{\mathcal{R}}^{12} \;\cong\; [10].\]
+\end{stmt}
+
+\begin{proof}
+By Theorem 5.5, equation (5.7) and Proposition 5.3 determine all \(\binom{6}{2} = 15\) forward \(\operatorname{RHom}\) groups of the full exceptional collection \(\mathcal{C}_6 = (F_2, F_3, E_1, F_4, E_2, E_3)\) of \(\mathcal{R}\):
+
+\begin{center}
+\small
+\begin{tabular}{lrrc}
+\toprule
+Pair \((X_i, X_j)\) & \(a - b\) & \((q, r)\) & \(\operatorname{RHom}_{\mathcal{R}}(X_i, X_j)\) \\
+\midrule
+\((F_2, F_3)\) & \(-1\) & \((-1, 11)\) & \(\Bbbk[+1]\) (deg \(-1\)) \\
+\((F_3, E_1)\) & \(+2\) & \((0, 2)\) & \(\Bbbk[-4]\) (deg \(+4\)) \\
+\((F_3, F_4)\) & \(-1\) & \((-1, 11)\) & \(\Bbbk[+1]\) (deg \(-1\)) \\
+\((E_1, F_4)\) & \(-3\) & \((-1, 9)\) & \(\Bbbk[+5]\) (deg \(-5\)) \\
+\((E_1, E_2)\) & \(-1\) & \((-1, 11)\) & \(\Bbbk[+1]\) (deg \(-1\)) \\
+\((F_4, E_2)\) & \(+2\) & \((0, 2)\) & \(\Bbbk[-4]\) (deg \(+4\)) \\
+\((E_2, E_3)\) & \(-1\) & \((-1, 11)\) & \(\Bbbk[+1]\) (deg \(-1\)) \\
+All other \(8\) pairs \((i < j)\) & --- & --- & \(0\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+(All \(15\) backward pairs vanish identically as well, consistent with \(\mathcal{C}_6\) being exceptional by (5.4).)
+
+Observe the two length-\(2\) compositions in \(\mathcal{C}_6\):
+\[\operatorname{Ext}^4_{\mathcal{R}}(F_3, E_1) \otimes \operatorname{Ext}^{-5}_{\mathcal{R}}(E_1, F_4) \longrightarrow \operatorname{Ext}^{-1}_{\mathcal{R}}(F_3, F_4) \cong \Bbbk,\]
+\[\operatorname{Ext}^{-5}_{\mathcal{R}}(E_1, F_4) \otimes \operatorname{Ext}^4_{\mathcal{R}}(F_4, E_2) \longrightarrow \operatorname{Ext}^{-1}_{\mathcal{R}}(E_1, E_2) \cong \Bbbk.\]
+Because Theorem 5.5 gives \(\mathbb{S}_{\mathcal{R}}(F_3) \cong F_4[-1]\) and \(\mathbb{S}_{\mathcal{R}}(E_1) \cong E_2[-1]\), these two Yoneda composition maps are \textbf{literally the canonical Serre-duality pairings}
+\[\operatorname{Hom}_{\mathcal{R}}(F_3, E_1[4]) \otimes \operatorname{Hom}_{\mathcal{R}}(E_1[4], \mathbb{S}_{\mathcal{R}}(F_3)) \longrightarrow \operatorname{Hom}_{\mathcal{R}}(F_3, \mathbb{S}_{\mathcal{R}}(F_3)) \cong \Bbbk,\]
+\[\operatorname{Hom}_{\mathcal{R}}(E_1, F_4[-5]) \otimes \operatorname{Hom}_{\mathcal{R}}(F_4[-5], \mathbb{S}_{\mathcal{R}}(E_1)) \longrightarrow \operatorname{Hom}_{\mathcal{R}}(E_1, \mathbb{S}_{\mathcal{R}}(E_1)) \cong \Bbbk,\]
+and are therefore \textbf{non-degenerate} (isomorphisms) by the definition of the Serre functor.
+
+We now perform four explicit mutations at the derived level:
+
+\textbf{Mutation 1 (Left mutation of \((E_1, F_4)\)).} Set \(M := L_{E_1}(F_4)\), sitting in the canonical triangle
+\[E_1[5] \xrightarrow{\;\alpha\;} F_4 \longrightarrow M \longrightarrow E_1[6],\]
+where \(\alpha \in \operatorname{Ext}^{-5}_{\mathcal{R}}(E_1, F_4) \cong \Bbbk\) is a generator. The mutated full exceptional collection is \((F_2, F_3, M, E_1, E_2, E_3)\). Computing \(\operatorname{RHom}_{\mathcal{R}}\) from the defining triangle of \(M\):
+
+\begin{itemize}
+\tightlist
+\item
+  \(\operatorname{RHom}(F_2, M) = 0\) and \(\operatorname{RHom}(M, E_3) = 0\) (both terms vanish);
+\item
+  \(\operatorname{RHom}(F_3, M) = 0\), because \(\alpha_* : \operatorname{Ext}^{-1}(F_3, E_1[5]) \to \operatorname{Ext}^{-1}(F_3, F_4)\) is the first non-degenerate Serre-duality pairing;
+\item
+  \(\operatorname{RHom}(M, E_2) = 0\), because \(\alpha^* : \operatorname{Ext}^4(F_4, E_2) \to \operatorname{Ext}^4(E_1[5], E_2)\) is the second non-degenerate Serre-duality pairing;
+\item
+  \(\operatorname{RHom}(M, E_1) \cong \operatorname{RHom}(E_1[6], E_1) = \Bbbk[-6]\) (since \(\operatorname{RHom}(F_4, E_1) = 0\)).
+\end{itemize}
+
+Shifting the six objects by
+\[P_1 := F_2[-3], \quad P_2 := F_3[-4], \quad P_3 := M[-6], \quad P_4 := E_1, \quad P_5 := E_2[-1], \quad P_6 := E_3[-2]\]
+yields a full exceptional collection \((P_1, P_2, P_3, P_4, P_5, P_6)\) whose only non-vanishing forward \(\operatorname{RHom}\) groups are the five \(E_6\)-tree edges, all concentrated in degree \(0\):
+\[\operatorname{RHom}(P_1, P_2) = \operatorname{RHom}(P_2, P_4) = \operatorname{RHom}(P_3, P_4) = \operatorname{RHom}(P_4, P_5) = \operatorname{RHom}(P_5, P_6) = \Bbbk[0],\]
+with all other \(10\) pairs equal to \(0\).
+
+\textbf{Mutation 2 (Left mutation of \((P_1, P_2)\)).} Set \(Q_2 := L_{P_1}(P_2) = \operatorname{Cone}(P_1 \to P_2)\), giving \((Q_2, P_1, P_3, P_4, P_5, P_6)\). From \(P_1 \to P_2 \to Q_2 \to P_1[1]\) (at most one nonzero term in every induced triangle): \(\operatorname{RHom}(Q_2, P_1) = \Bbbk[-1]\), \(\operatorname{RHom}(Q_2, P_4) \xrightarrow{\sim} \operatorname{RHom}(P_2, P_4) = \Bbbk[0]\), \(\operatorname{RHom}(P_3, P_4) = \operatorname{RHom}(P_4, P_5) = \operatorname{RHom}(P_5, P_6) = \Bbbk[0]\), and all other \(10\) pairs vanish.
+
+\textbf{Mutation 3 (Left mutation of \((P_5, P_6)\)).} Set \(Q_6 := L_{P_5}(P_6) = \operatorname{Cone}(P_5 \to P_6)\), giving \((Q_2, P_1, P_3, P_4, Q_6, P_5)\). From \(Q_6[-1] \xrightarrow{\gamma} P_5 \to P_6 \to Q_6\): \(\operatorname{RHom}(Q_6, P_5) = \Bbbk[-1]\) (generated by \(\gamma : Q_6[-1] \to P_5\)), and applying \(\operatorname{RHom}(P_4, -)\) (with \(\operatorname{RHom}(P_4, P_6) = 0\)) gives an isomorphism \(\gamma_* : \operatorname{Hom}(P_4, Q_6[-1]) \xrightarrow{\sim} \operatorname{Hom}(P_4, P_5) = \Bbbk\). Hence \(\operatorname{RHom}(P_4, Q_6) = \Bbbk[+1]\) (generated by a lift \(\beta : P_4 \to Q_6[-1]\), unique up to nonzero scalar and uniquely fixed by choosing a generator of \(\operatorname{Hom}(P_4, P_5)\) as \(\gamma \circ \beta \ne 0\)), while \(\operatorname{RHom}(Q_2, Q_6) = \operatorname{RHom}(P_1, Q_6) = \operatorname{RHom}(P_3, Q_6) = 0\).
+
+\textbf{Mutation 4 (Right mutation of \((P_4, Q_6)\)).} Set \(R_4 := R_{Q_6}(P_4)\), sitting in the canonical right-mutation triangle
+\[R_4 \longrightarrow P_4 \xrightarrow{\;\beta\;} Q_6[-1] \longrightarrow R_4[1],\]
+giving the full exceptional collection \((Q_2, P_1, P_3, Q_6, R_4, P_5)\). Computing all remaining pairs with \(R_4\):
+
+\begin{itemize}
+\tightlist
+\item
+  \(\operatorname{RHom}(Q_2, R_4) \xrightarrow{\sim} \operatorname{RHom}(Q_2, P_4) = \Bbbk[0]\) (since \(\operatorname{RHom}(Q_2, Q_6) = 0\));
+\item
+  \(\operatorname{RHom}(P_3, R_4) \xrightarrow{\sim} \operatorname{RHom}(P_3, P_4) = \Bbbk[0]\) (since \(\operatorname{RHom}(P_3, Q_6) = 0\));
+\item
+  \(\operatorname{RHom}(P_1, R_4) = 0\) (both terms vanish);
+\item
+  \(\operatorname{RHom}(Q_6, R_4) \cong \operatorname{RHom}(Q_6, Q_6[-2]) = \Bbbk[-2]\) (since \(\operatorname{RHom}(Q_6, P_4) = 0\));
+\item
+  \(\operatorname{RHom}(R_4, P_5) = 0\), because applying \(\operatorname{RHom}(-, P_5)\) gives the map \(\beta^* : \operatorname{Hom}(Q_6[-1], P_5) \to \operatorname{Hom}(P_4, P_5)\) sending \(\gamma \mapsto \gamma \circ \beta \ne 0\), which is an isomorphism.
+\end{itemize}
+
+Finally, set
+\[T_1 := Q_2, \quad T_2 := P_1[1], \quad T_3 := P_3, \quad T_4 := Q_6[-2], \quad T_5 := R_4, \quad T_6 := P_5[-1].\]
+Then \((T_1, T_2, T_3, T_4, T_5, T_6)\) is a full exceptional collection in \(\mathcal{R}\) whose only non-vanishing off-diagonal \(\operatorname{RHom}\) groups are the five degree-\(0\) arrows
+\[T_2 \;\longleftarrow\; T_1 \;\longrightarrow\; T_5 \;\longleftarrow\; T_4 \;\longrightarrow\; T_6, \qquad T_3 \;\longrightarrow\; T_5,\]
+with zero length-\(2\) paths (sources \(\{T_1, T_3, T_4\}\) are mutually orthogonal; sinks \(\{T_2, T_5, T_6\}\) are mutually orthogonal). Hence \(T := \bigoplus_{i=1}^6 T_i\) is a strong tilting object in the admissible (canonically dg-enhanced) triangulated subcategory \(\mathcal{R} \subset D^b(X)\) with \(A := \operatorname{End}_{\mathcal{R}}(T) \cong \Bbbk Q_{E_6}\), the hereditary path algebra of the bipartite \(E_6\) Dynkin quiver. Because the dg endomorphism algebra \(\mathcal{E}nd_{\mathrm{dg}}(T)\) has cohomology concentrated in degree \(0\), its multiplicative nonpositive truncation \(\tau_{\le 0}\mathcal{E}nd_{\mathrm{dg}}(T)\) connects it by quasi-isomorphisms to \(A = H^0(\mathcal{E}nd_{\mathrm{dg}}(T)) = \Bbbk Q_{E_6}\), so the enhanced Hom functor \(\operatorname{RHom}_{\mathcal{R}}(T, -) : \mathcal{R} \xrightarrow{\sim} \operatorname{Perf}(A) = D^b(\operatorname{mod}\text{-}\Bbbk Q_{E_6}) = D^b(E_6)\) is an exact triangulated equivalence (Bondal \cite{Bon89}; Bondal--Kapranov \cite{BK90}; Keller \cite{Kel94}).
+
+It remains to upgrade the object-wise identities of Theorem 5.5 to functor isomorphisms on \(\mathcal{R}\). Consider the two autoequivalences of \(\mathcal{R}\):
+\[\Psi \;:=\; \tau_{\mathcal{R}} \circ \mathbb{S}_{\mathcal{R}}^{-1}[-1] \;\cong\; \tau_{\mathcal{R}}^{12}[-22], \qquad \Phi \;:=\; \mathbb{S}_{\mathcal{R}}^6[-5] \circ \sigma^*\]
+(where \(\Psi \cong \tau_{\mathcal{R}}^{12}[-22]\) by Lemma 5.2, and \(\sigma^*\) preserves \(\mathcal{N}\), so \(\tau_{\mathcal{R}}\), \(\mathbb{S}_{\mathcal{R}}\), \(\sigma^*|_{\mathcal{R}}\), and therefore both \(\Psi\) and \(\Phi\) are Fourier--Mukai / canonically dg-enhanced autoequivalences of \(\mathcal{R}\)). By Theorem 5.5, equations (5.5)--(5.6), both \(\Psi\) and \(\Phi\) fix every object \(E_k\) and \(F_k\) (\(k \in \mathbb{Z}\)) up to isomorphism: indeed \(\Psi(E_k) \cong \tau_{\mathcal{R}}(E_{k-1}[1])[-1] = E_k\) and \(\Phi(E_k) \cong \mathbb{S}_{\mathcal{R}}^6(F_k)[-5] \cong \tau_{\mathcal{R}}^6(F_k)[-11] \cong E_k\), and symmetrically for \(F_k\). Because exact autoequivalences commute with left and right mutations and shifts, both \(\Psi\) and \(\Phi\) preserve each of the six tilting summands \(T_1, \dots, T_6\) up to isomorphism. Under the dg-equivalence \(\mathcal{R} \simeq D^b(\operatorname{mod}\text{-}A)\), a dg-autoequivalence \(F\) fixing each indecomposable projective summand \(e_i A\) up to isomorphism is represented by derived tensor product with a two-sided tilting complex \(X_F \in D^b(A^{\mathrm{op}} \otimes_{\Bbbk} A)\) whose underlying right \(A\)-module complex \(A \otimes_A^{\mathbb{L}} X_F \cong F(A)\) is isomorphic to \(A\) in degree \(0\). Truncation therefore identifies \(X_F\) with its \(H^0\) bimodule; fixing a right \(A\)-module isomorphism \(H^0(X_F) \cong A\) summand by summand, the left \(A\)-action fixes every vertex idempotent \(e_1, \dots, e_6\) and defines an algebra automorphism \(\psi \in \operatorname{Aut}_{\Bbbk}(A)\) (identifying \(X_F\) with the twisted bimodule \({}_\psi A_1\), or equivalently \({}_1 A_{\psi^{-1}}\); cf.~\cite{RZ03,Yek99}). Under our right-module convention \(e_b \alpha e_a = \alpha\) for each arrow \(\alpha : a \to b\) of the tree \(Q_{E_6}\), \(\psi\) rescales each of the five arrows by a nonzero scalar \(c_\alpha \in \Bbbk^*\), and choosing vertex scalars \(\lambda_1, \dots, \lambda_6 \in \Bbbk^*\) with \(\lambda_b \lambda_a^{-1} = c_\alpha\) (possible since \(Q_{E_6}\) has no cycles) shows that \(\psi\) is inner (conjugation by \(u := \sum_{i=1}^6 \lambda_i e_i\)). Hence \({}_\psi A_1 \cong A\) as \(A\)-\(A\)-bimodules, proving \(\Psi \cong \mathrm{Id}_{\mathcal{R}}\) and \(\Phi \cong \mathrm{Id}_{\mathcal{R}}\) as exact functors on \(\mathcal{R}\). Consequently, \(\tau_{\mathcal{R}} \cong \mathbb{S}_{\mathcal{R}}[1]\) and \(\mathbb{S}_{\mathcal{R}}^6 \cong \sigma^*[5]\) as functors (since \((\sigma^*)^2 = \mathrm{Id}_{\mathcal{R}}\)); squaring the latter yields \(\mathbb{S}_{\mathcal{R}}^{12} \cong [10]\) directly, and combining with \(\tau_{\mathcal{R}} \cong \mathbb{S}_{\mathcal{R}}[1]\) gives \(\tau_{\mathcal{R}}^6 \cong \sigma^*[11]\) and \(\tau_{\mathcal{R}}^{12} \cong [22]\) as exact functors on \(\mathcal{R}\). This completes the proof of Theorem 1.2.
+\end{proof}
+
+\section{\texorpdfstring{Quantum Cohomology Compatibility and Concluding Remarks}{Quantum Cohomology Compatibility and Concluding Remarks}}
+
+\begin{enumerate}
+\item
+  \textbf{Quantum cohomology and \cite[{Conjecture 1.8}]{KS21}.} By Chaput--Perrin \cite{CP11} and Perrin--Smirnov \cite[{Theorem 1.6}]{KS21}, the canonical small quantum cohomology ring \(QH^{\mathrm{can}}(E_6/P_2)\) has dimension \(72\), with a length-\(66\) subscheme \(QS^\times_X\) over \(\kappa \ne 0\) carrying a free \(\mu_{11}\)-action and a single non-reduced point \(QS^\circ_X\) over \(\kappa = 0\) whose localization is the \(6\)-dimensional Milnor algebra of the simple \(E_6\) hypersurface singularity \(x^3 + y^4 = 0\). Theorems 1.1 and 1.2 resolve \cite[{Conjecture 1.8}]{KS21} for \(E_6\) completely --- with \(6\) bundles in the \(\operatorname{Aut}(X)\)-invariant rectangular block \(\mathcal{B}_0\) twisted \(11\) times (length \(66\)) and an \(\operatorname{Aut}(X)\)-invariant residual category \(\mathcal{R} \simeq D^b(E_6)\) of rank \(6\) satisfying \(\tau_{\mathcal{R}}^6 \cong \sigma^*[11]\) and \(\mathbb{S}_{\mathcal{R}}^{12} \cong [10]\) --- and are fully compatible with \cite[{Conjecture 1.3}]{KS21} (which is formulated under the hypothesis that the big quantum cohomology \(BQH(X)\) is generically semisimple).
+\item
+  \textbf{Rank economy and pure bundles.} Every object of \(\mathcal{C}_1\) (and of the unmutated pure-bundle Lefschetz decomposition \(\mathcal{L}_{\min}\)) is a pure \(G\)-equivariant vector bundle of rank at most \(56\), avoiding higher-rank non-split extensions altogether beyond the canonical contact bundle \(\tilde{\mathcal{T}}_X\) of rank \(22\).
+\item
+  \textbf{Remaining exceptional coadjoint cases.} Within the cases left open by \cite[{Theorem 1.9}]{KS21} and \cite{BKS21}, the remaining open cases of \cite[{Conjecture 1.8}]{KS21} are the two higher exceptional adjoint varieties \(E_7/P_1\) (\(\dim 33\), index \(17\), \(\operatorname{rk} K_0 = 126 = 7 \times 17 + 7\), conjectural \(\mathcal{R} \simeq D^b(E_7)\)) and \(E_8/P_8\) (\(\dim 57\), index \(29\), \(\operatorname{rk} K_0 = 240 = 8 \times 29 + 8\), conjectural \(\mathcal{R} \simeq D^b(E_8)\)). Note that \(E_6/P_2\) itself embeds as a smooth codimension-\(12\) subvariety of \(E_7/P_1\) (analogous to \(F_4/P_1 \subset E_6/P_2\)), suggesting that Theorem 1.1 provides a natural inductive base for attacking \(E_7/P_1\).
+\end{enumerate}
+
+\appendix
+\section{Complete 352-Node Topological Verification Certificate for Theorem 4.3}
+Below is the complete, topologically sorted \(352\)-node irreducible proof DAG establishing that all \(153\) irreducible Koszul target bundles of Proposition 4.1(3) (marked \texttt{*} in the \texttt{Tgt} column) lie in \(\mathcal{T} = \langle \mathcal{C}_1 \rangle\). Every weight is listed in Bourbaki fundamental-weight coordinates \((a_1, a_2, a_3, a_4, a_5, a_6)\) (\(a_1, a_3, a_4, a_5, a_6 \ge 0\)), where \(a_2\) is the \(\mathcal{O}_X(1)\)-twist. Every irreducible prerequisite of each row appears strictly earlier in the table; the \(11\) non-irreducible generators \(\tilde{\mathcal{T}}_X(0), \dots, \tilde{\mathcal{T}}_X(10) \in \mathcal{C}_1\) sit outside the irreducible-only table and supply the external inputs for the \texttt{T\_tilde} and \texttt{M2} rows.
+
+\textbf{Legend for \(E_6\)-equivariant bundles on \(E_6/P_1\) (and \(\sigma\)-mirrored bundles on \(E_6/P_6\)):} \texttt{O} \(= \mathcal{O}_{E_6/P_1}\) (\(\operatorname{rk} 1\)), \texttt{W10} \(= U_{\omega_6}\) (\(\operatorname{rk} 10\)), \texttt{S16} \(= U_{\omega_2}\) (\(\operatorname{rk} 16\)), \texttt{Sp16} \(= U_{\omega_3}\) (\(\operatorname{rk} 16\)), \texttt{U\_w5} \(= U_{\omega_5}\) (\(\operatorname{rk} 45\)), \texttt{U\_2w6} \(= U_{2\omega_6}\) (\(\operatorname{rk} 54\)), \texttt{U\_w4} \(= U_{\omega_4}\) (\(\operatorname{rk} 120\)), \texttt{U\_2w2} \(= U_{2\omega_2}\) (\(\operatorname{rk} 126\)); an entry \texttt{Cayley-P1(B(m),a=t)} denotes \(\Phi_t^{(1)}(B(m))\), and \texttt{Cayley-P6(B(m),a=t)} denotes \(\Phi_t^{(6)}(\sigma^*(B)(m))\).
+
+All ten unmutated \cite[{Theorem 3.1}]{BKS21} Cayley-plane activations satisfy the pushforward prerequisites of all \(27\) input objects strictly before their first use:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Round 3:} \texttt{Cayley-P1} and \texttt{Cayley-P6} at \(a \in \{7, 8\}\) with \(k_0 = -9\);
+\item
+  \textbf{Round 4:} \texttt{Cayley-P1} at \(a = 5\) with \(k_0 = -8\);
+\item
+  \textbf{Round 5:} \texttt{Cayley-P1} at \(a = 6\) and \texttt{Cayley-P6} at \(a \in \{5, 6\}\) with \(k_0 = -8\);
+\item
+  \textbf{Round 7:} \texttt{Cayley-P1} and \texttt{Cayley-P6} at \(a = 4\) with \(k_0 = -7\).
+\end{itemize}
+
+\begin{footnotesize}
+\begin{longtable}{rrlrcl}
+\toprule
+\# & Rnd & Weight & rk & Tgt & Deduction Rule \\
+\midrule
+\endfirsthead
+\toprule
+\# & Rnd & Weight & rk & Tgt & Deduction Rule \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+1 & 0 & \texttt{(0,0,0,0,0,0)} & 1 & \texttt{*} & \texttt{Seed:O(0)} \\
+2 & 0 & \texttt{(1,0,0,0,0,0)} & 6 & \texttt{*} & \texttt{Seed:Sw1(0)} \\
+3 & 0 & \texttt{(0,0,0,0,0,1)} & 6 &  & \texttt{Seed:Sw6(0)} \\
+4 & 0 & \texttt{(2,0,0,0,0,0)} & 21 & \texttt{*} & \texttt{Seed:S2w1(0)} \\
+5 & 0 & \texttt{(0,0,0,0,0,2)} & 21 &  & \texttt{Seed:S2w6(0)} \\
+6 & 0 & \texttt{(0,1,0,0,0,0)} & 1 & \texttt{*} & \texttt{Seed:O(1)} \\
+7 & 0 & \texttt{(1,1,0,0,0,0)} & 6 & \texttt{*} & \texttt{Seed:Sw1(1)} \\
+8 & 0 & \texttt{(0,1,0,0,0,1)} & 6 & \texttt{*} & \texttt{Seed:Sw6(1)} \\
+9 & 0 & \texttt{(2,1,0,0,0,0)} & 21 & \texttt{*} & \texttt{Seed:S2w1(1)} \\
+10 & 0 & \texttt{(0,1,0,0,0,2)} & 21 &  & \texttt{Seed:S2w6(1)} \\
+11 & 0 & \texttt{(0,2,0,0,0,0)} & 1 & \texttt{*} & \texttt{Seed:O(2)} \\
+12 & 0 & \texttt{(1,2,0,0,0,0)} & 6 & \texttt{*} & \texttt{Seed:Sw1(2)} \\
+13 & 0 & \texttt{(0,2,0,0,0,1)} & 6 & \texttt{*} & \texttt{Seed:Sw6(2)} \\
+14 & 0 & \texttt{(2,2,0,0,0,0)} & 21 & \texttt{*} & \texttt{Seed:S2w1(2)} \\
+15 & 0 & \texttt{(0,2,0,0,0,2)} & 21 &  & \texttt{Seed:S2w6(2)} \\
+16 & 0 & \texttt{(0,3,0,0,0,0)} & 1 & \texttt{*} & \texttt{Seed:O(3)} \\
+17 & 0 & \texttt{(1,3,0,0,0,0)} & 6 & \texttt{*} & \texttt{Seed:Sw1(3)} \\
+18 & 0 & \texttt{(0,3,0,0,0,1)} & 6 & \texttt{*} & \texttt{Seed:Sw6(3)} \\
+19 & 0 & \texttt{(2,3,0,0,0,0)} & 21 & \texttt{*} & \texttt{Seed:S2w1(3)} \\
+20 & 0 & \texttt{(0,3,0,0,0,2)} & 21 &  & \texttt{Seed:S2w6(3)} \\
+21 & 0 & \texttt{(0,4,0,0,0,0)} & 1 & \texttt{*} & \texttt{Seed:O(4)} \\
+22 & 0 & \texttt{(1,4,0,0,0,0)} & 6 & \texttt{*} & \texttt{Seed:Sw1(4)} \\
+23 & 0 & \texttt{(0,4,0,0,0,1)} & 6 & \texttt{*} & \texttt{Seed:Sw6(4)} \\
+24 & 0 & \texttt{(2,4,0,0,0,0)} & 21 & \texttt{*} & \texttt{Seed:S2w1(4)} \\
+25 & 0 & \texttt{(0,4,0,0,0,2)} & 21 &  & \texttt{Seed:S2w6(4)} \\
+26 & 0 & \texttt{(0,5,0,0,0,0)} & 1 & \texttt{*} & \texttt{Seed:O(5)} \\
+27 & 0 & \texttt{(1,5,0,0,0,0)} & 6 & \texttt{*} & \texttt{Seed:Sw1(5)} \\
+28 & 0 & \texttt{(0,5,0,0,0,1)} & 6 & \texttt{*} & \texttt{Seed:Sw6(5)} \\
+29 & 0 & \texttt{(2,5,0,0,0,0)} & 21 & \texttt{*} & \texttt{Seed:S2w1(5)} \\
+30 & 0 & \texttt{(0,5,0,0,0,2)} & 21 &  & \texttt{Seed:S2w6(5)} \\
+31 & 0 & \texttt{(0,6,0,0,0,0)} & 1 & \texttt{*} & \texttt{Seed:O(6)} \\
+32 & 0 & \texttt{(1,6,0,0,0,0)} & 6 & \texttt{*} & \texttt{Seed:Sw1(6)} \\
+33 & 0 & \texttt{(0,6,0,0,0,1)} & 6 & \texttt{*} & \texttt{Seed:Sw6(6)} \\
+34 & 0 & \texttt{(2,6,0,0,0,0)} & 21 & \texttt{*} & \texttt{Seed:S2w1(6)} \\
+35 & 0 & \texttt{(0,6,0,0,0,2)} & 21 &  & \texttt{Seed:S2w6(6)} \\
+36 & 0 & \texttt{(0,7,0,0,0,0)} & 1 & \texttt{*} & \texttt{Seed:O(7)} \\
+37 & 0 & \texttt{(1,7,0,0,0,0)} & 6 & \texttt{*} & \texttt{Seed:Sw1(7)} \\
+38 & 0 & \texttt{(0,7,0,0,0,1)} & 6 & \texttt{*} & \texttt{Seed:Sw6(7)} \\
+39 & 0 & \texttt{(2,7,0,0,0,0)} & 21 & \texttt{*} & \texttt{Seed:S2w1(7)} \\
+40 & 0 & \texttt{(0,7,0,0,0,2)} & 21 &  & \texttt{Seed:S2w6(7)} \\
+41 & 0 & \texttt{(0,8,0,0,0,0)} & 1 & \texttt{*} & \texttt{Seed:O(8)} \\
+42 & 0 & \texttt{(1,8,0,0,0,0)} & 6 & \texttt{*} & \texttt{Seed:Sw1(8)} \\
+43 & 0 & \texttt{(0,8,0,0,0,1)} & 6 & \texttt{*} & \texttt{Seed:Sw6(8)} \\
+44 & 0 & \texttt{(2,8,0,0,0,0)} & 21 &  & \texttt{Seed:S2w1(8)} \\
+45 & 0 & \texttt{(0,8,0,0,0,2)} & 21 &  & \texttt{Seed:S2w6(8)} \\
+46 & 0 & \texttt{(0,9,0,0,0,0)} & 1 & \texttt{*} & \texttt{Seed:O(9)} \\
+47 & 0 & \texttt{(1,9,0,0,0,0)} & 6 & \texttt{*} & \texttt{Seed:Sw1(9)} \\
+48 & 0 & \texttt{(0,9,0,0,0,1)} & 6 & \texttt{*} & \texttt{Seed:Sw6(9)} \\
+49 & 0 & \texttt{(2,9,0,0,0,0)} & 21 &  & \texttt{Seed:S2w1(9)} \\
+50 & 0 & \texttt{(0,9,0,0,0,2)} & 21 &  & \texttt{Seed:S2w6(9)} \\
+51 & 0 & \texttt{(0,10,0,0,0,0)} & 1 & \texttt{*} & \texttt{Seed:O(10)} \\
+52 & 0 & \texttt{(1,10,0,0,0,0)} & 6 & \texttt{*} & \texttt{Seed:Sw1(10)} \\
+53 & 0 & \texttt{(0,10,0,0,0,1)} & 6 & \texttt{*} & \texttt{Seed:Sw6(10)} \\
+54 & 0 & \texttt{(2,10,0,0,0,0)} & 21 &  & \texttt{Seed:S2w1(10)} \\
+55 & 0 & \texttt{(0,10,0,0,0,2)} & 21 &  & \texttt{Seed:S2w6(10)} \\
+56 & 0 & \texttt{(3,0,0,0,0,0)} & 56 &  & \texttt{Seed:S3w1(0)} \\
+57 & 0 & \texttt{(3,1,0,0,0,0)} & 56 &  & \texttt{Seed:S3w1(1)} \\
+58 & 0 & \texttt{(3,2,0,0,0,0)} & 56 &  & \texttt{Seed:S3w1(2)} \\
+59 & 0 & \texttt{(0,1,0,0,0,3)} & 56 &  & \texttt{Seed:S3w6(1)} \\
+60 & 0 & \texttt{(0,2,0,0,0,3)} & 56 &  & \texttt{Seed:S3w6(2)} \\
+61 & 0 & \texttt{(0,3,0,0,0,3)} & 56 &  & \texttt{Seed:S3w6(3)} \\
+62 & 0 & \texttt{(0,-1,0,1,0,0)} & 20 & \texttt{*} & \texttt{T\_tilde(0)} \\
+63 & 0 & \texttt{(0,0,0,1,0,0)} & 20 & \texttt{*} & \texttt{T\_tilde(1)} \\
+64 & 0 & \texttt{(0,1,0,1,0,0)} & 20 & \texttt{*} & \texttt{T\_tilde(2)} \\
+65 & 0 & \texttt{(0,2,0,1,0,0)} & 20 & \texttt{*} & \texttt{T\_tilde(3)} \\
+66 & 0 & \texttt{(0,3,0,1,0,0)} & 20 & \texttt{*} & \texttt{T\_tilde(4)} \\
+67 & 0 & \texttt{(0,4,0,1,0,0)} & 20 & \texttt{*} & \texttt{T\_tilde(5)} \\
+68 & 0 & \texttt{(0,5,0,1,0,0)} & 20 & \texttt{*} & \texttt{T\_tilde(6)} \\
+69 & 0 & \texttt{(0,6,0,1,0,0)} & 20 & \texttt{*} & \texttt{T\_tilde(7)} \\
+70 & 0 & \texttt{(0,7,0,1,0,0)} & 20 & \texttt{*} & \texttt{T\_tilde(8)} \\
+71 & 0 & \texttt{(0,8,0,1,0,0)} & 20 & \texttt{*} & \texttt{T\_tilde(9)} \\
+72 & 0 & \texttt{(1,0,0,0,0,1)} & 35 &  & \texttt{M2(1)} \\
+73 & 0 & \texttt{(1,1,0,0,0,1)} & 35 & \texttt{*} & \texttt{M2(2)} \\
+74 & 0 & \texttt{(1,2,0,0,0,1)} & 35 & \texttt{*} & \texttt{M2(3)} \\
+75 & 0 & \texttt{(1,3,0,0,0,1)} & 35 & \texttt{*} & \texttt{M2(4)} \\
+76 & 0 & \texttt{(1,4,0,0,0,1)} & 35 & \texttt{*} & \texttt{M2(5)} \\
+77 & 0 & \texttt{(1,5,0,0,0,1)} & 35 & \texttt{*} & \texttt{M2(6)} \\
+78 & 0 & \texttt{(1,6,0,0,0,1)} & 35 & \texttt{*} & \texttt{M2(7)} \\
+79 & 0 & \texttt{(1,7,0,0,0,1)} & 35 & \texttt{*} & \texttt{M2(8)} \\
+80 & 0 & \texttt{(1,8,0,0,0,1)} & 35 & \texttt{*} & \texttt{M2(9)} \\
+81 & 0 & \texttt{(1,9,0,0,0,1)} & 35 & \texttt{*} & \texttt{M2(10)} \\
+82 & 1 & \texttt{(0,0,0,0,1,0)} & 15 & \texttt{*} & \texttt{Monad(M1 x (0,1,0,0,0,0))} \\
+83 & 1 & \texttt{(0,1,0,0,1,0)} & 15 & \texttt{*} & \texttt{Monad(M1 x (0,2,0,0,0,0))} \\
+84 & 1 & \texttt{(0,2,0,0,1,0)} & 15 & \texttt{*} & \texttt{Monad(M1 x (0,3,0,0,0,0))} \\
+85 & 1 & \texttt{(0,3,0,0,1,0)} & 15 & \texttt{*} & \texttt{Monad(M1 x (0,4,0,0,0,0))} \\
+86 & 1 & \texttt{(0,4,0,0,1,0)} & 15 & \texttt{*} & \texttt{Monad(M1 x (0,5,0,0,0,0))} \\
+87 & 1 & \texttt{(0,5,0,0,1,0)} & 15 & \texttt{*} & \texttt{Monad(M1 x (0,6,0,0,0,0))} \\
+88 & 1 & \texttt{(0,6,0,0,1,0)} & 15 & \texttt{*} & \texttt{Monad(M1 x (0,7,0,0,0,0))} \\
+89 & 1 & \texttt{(0,7,0,0,1,0)} & 15 & \texttt{*} & \texttt{Monad(M1 x (0,8,0,0,0,0))} \\
+90 & 1 & \texttt{(0,8,0,0,1,0)} & 15 & \texttt{*} & \texttt{Monad(M1 x (0,9,0,0,0,0))} \\
+91 & 1 & \texttt{(0,9,0,0,1,0)} & 15 & \texttt{*} & \texttt{Monad(M1 x (0,10,0,0,0,0))} \\
+92 & 1 & \texttt{(0,7,0,0,1,1)} & 70 &  & \texttt{Monad(M1 x (0,8,0,0,0,1))} \\
+93 & 1 & \texttt{(0,2,0,0,1,1)} & 70 &  & \texttt{Monad(M1 x (0,3,0,0,0,1))} \\
+94 & 1 & \texttt{(0,8,0,0,1,1)} & 70 &  & \texttt{Monad(M1 x (0,9,0,0,0,1))} \\
+95 & 1 & \texttt{(0,4,0,0,1,1)} & 70 &  & \texttt{Monad(M1 x (0,5,0,0,0,1))} \\
+96 & 1 & \texttt{(0,5,0,0,1,1)} & 70 &  & \texttt{Monad(M1 x (0,6,0,0,0,1))} \\
+97 & 1 & \texttt{(0,6,0,0,1,1)} & 70 &  & \texttt{Monad(M1 x (0,7,0,0,0,1))} \\
+98 & 1 & \texttt{(0,3,0,0,1,1)} & 70 &  & \texttt{Monad(M1 x (0,4,0,0,0,1))} \\
+99 & 1 & \texttt{(0,1,0,0,1,1)} & 70 &  & \texttt{Monad(M1 x (0,2,0,0,0,1))} \\
+100 & 1 & \texttt{(0,0,0,0,1,1)} & 70 &  & \texttt{Monad(M1 x (0,1,0,0,0,1))} \\
+101 & 1 & \texttt{(0,0,1,0,0,0)} & 15 & \texttt{*} & \texttt{Monad(M6 x (0,1,0,0,0,0))} \\
+102 & 1 & \texttt{(0,1,1,0,0,0)} & 15 & \texttt{*} & \texttt{Monad(M6 x (0,2,0,0,0,0))} \\
+103 & 1 & \texttt{(0,2,1,0,0,0)} & 15 & \texttt{*} & \texttt{Monad(M6 x (0,3,0,0,0,0))} \\
+104 & 1 & \texttt{(0,3,1,0,0,0)} & 15 & \texttt{*} & \texttt{Monad(M6 x (0,4,0,0,0,0))} \\
+105 & 1 & \texttt{(0,4,1,0,0,0)} & 15 & \texttt{*} & \texttt{Monad(M6 x (0,5,0,0,0,0))} \\
+106 & 1 & \texttt{(0,5,1,0,0,0)} & 15 & \texttt{*} & \texttt{Monad(M6 x (0,6,0,0,0,0))} \\
+107 & 1 & \texttt{(0,6,1,0,0,0)} & 15 & \texttt{*} & \texttt{Monad(M6 x (0,7,0,0,0,0))} \\
+108 & 1 & \texttt{(0,7,1,0,0,0)} & 15 & \texttt{*} & \texttt{Monad(M6 x (0,8,0,0,0,0))} \\
+109 & 1 & \texttt{(0,8,1,0,0,0)} & 15 & \texttt{*} & \texttt{Monad(M6 x (0,9,0,0,0,0))} \\
+110 & 1 & \texttt{(0,9,1,0,0,0)} & 15 & \texttt{*} & \texttt{Monad(M6 x (0,10,0,0,0,0))} \\
+111 & 1 & \texttt{(1,8,1,0,0,0)} & 70 &  & \texttt{Monad(M6 x (1,9,0,0,0,0))} \\
+112 & 1 & \texttt{(1,6,1,0,0,0)} & 70 & \texttt{*} & \texttt{Monad(M6 x (1,7,0,0,0,0))} \\
+113 & 1 & \texttt{(0,7,1,0,0,1)} & 84 & \texttt{*} & \texttt{Monad(M6 x (0,8,0,0,0,1))} \\
+114 & 1 & \texttt{(1,7,1,0,0,0)} & 70 & \texttt{*} & \texttt{Monad(M6 x (1,8,0,0,0,0))} \\
+115 & 1 & \texttt{(0,2,1,0,0,1)} & 84 & \texttt{*} & \texttt{Monad(M6 x (0,3,0,0,0,1))} \\
+116 & 1 & \texttt{(0,2,1,0,1,0)} & 189 & \texttt{*} & \texttt{Monad(M6 x (0,3,0,0,1,0))} \\
+117 & 1 & \texttt{(0,6,1,0,1,0)} & 189 & \texttt{*} & \texttt{Monad(M6 x (0,7,0,0,1,0))} \\
+118 & 1 & \texttt{(1,1,1,0,0,0)} & 70 & \texttt{*} & \texttt{Monad(M6 x (1,2,0,0,0,0))} \\
+119 & 1 & \texttt{(0,8,1,0,0,1)} & 84 & \texttt{*} & \texttt{Monad(M6 x (0,9,0,0,0,1))} \\
+120 & 1 & \texttt{(1,0,1,0,0,0)} & 70 & \texttt{*} & \texttt{Monad(M6 x (1,1,0,0,0,0))} \\
+121 & 1 & \texttt{(0,4,1,0,1,0)} & 189 & \texttt{*} & \texttt{Monad(M6 x (0,5,0,0,1,0))} \\
+122 & 1 & \texttt{(1,2,1,0,0,0)} & 70 & \texttt{*} & \texttt{Monad(M6 x (1,3,0,0,0,0))} \\
+123 & 1 & \texttt{(0,0,1,0,1,0)} & 189 & \texttt{*} & \texttt{Monad(M6 x (0,1,0,0,1,0))} \\
+124 & 1 & \texttt{(0,4,1,0,0,1)} & 84 & \texttt{*} & \texttt{Monad(M6 x (0,5,0,0,0,1))} \\
+125 & 1 & \texttt{(1,3,1,0,0,0)} & 70 & \texttt{*} & \texttt{Monad(M6 x (1,4,0,0,0,0))} \\
+126 & 1 & \texttt{(0,5,1,0,0,1)} & 84 & \texttt{*} & \texttt{Monad(M6 x (0,6,0,0,0,1))} \\
+127 & 1 & \texttt{(0,5,1,0,1,0)} & 189 & \texttt{*} & \texttt{Monad(M6 x (0,6,0,0,1,0))} \\
+128 & 1 & \texttt{(0,6,1,0,0,1)} & 84 & \texttt{*} & \texttt{Monad(M6 x (0,7,0,0,0,1))} \\
+129 & 1 & \texttt{(0,3,1,0,0,1)} & 84 & \texttt{*} & \texttt{Monad(M6 x (0,4,0,0,0,1))} \\
+130 & 1 & \texttt{(1,4,1,0,0,0)} & 70 & \texttt{*} & \texttt{Monad(M6 x (1,5,0,0,0,0))} \\
+131 & 1 & \texttt{(0,1,1,0,0,1)} & 84 & \texttt{*} & \texttt{Monad(M6 x (0,2,0,0,0,1))} \\
+132 & 1 & \texttt{(1,5,1,0,0,0)} & 70 & \texttt{*} & \texttt{Monad(M6 x (1,6,0,0,0,0))} \\
+133 & 1 & \texttt{(0,0,1,0,0,1)} & 84 &  & \texttt{Monad(M6 x (0,1,0,0,0,1))} \\
+134 & 1 & \texttt{(0,7,1,0,1,0)} & 189 & \texttt{*} & \texttt{Monad(M6 x (0,8,0,0,1,0))} \\
+135 & 1 & \texttt{(0,3,1,0,1,0)} & 189 & \texttt{*} & \texttt{Monad(M6 x (0,4,0,0,1,0))} \\
+136 & 1 & \texttt{(0,2,1,0,0,2)} & 280 &  & \texttt{Monad(M6 x (0,3,0,0,0,2))} \\
+137 & 1 & \texttt{(0,1,1,0,1,0)} & 189 & \texttt{*} & \texttt{Monad(M6 x (0,2,0,0,1,0))} \\
+138 & 1 & \texttt{(0,0,0,1,0,1)} & 105 &  & \texttt{Monad(L2(M1) x (0,2,0,0,0,0))} \\
+139 & 1 & \texttt{(0,1,0,1,0,1)} & 105 & \texttt{*} & \texttt{Monad(L2(M1) x (0,3,0,0,0,0))} \\
+140 & 1 & \texttt{(0,2,0,1,0,1)} & 105 & \texttt{*} & \texttt{Monad(L2(M1) x (0,4,0,0,0,0))} \\
+141 & 1 & \texttt{(0,3,0,1,0,1)} & 105 & \texttt{*} & \texttt{Monad(L2(M1) x (0,5,0,0,0,0))} \\
+142 & 1 & \texttt{(0,4,0,1,0,1)} & 105 & \texttt{*} & \texttt{Monad(L2(M1) x (0,6,0,0,0,0))} \\
+143 & 1 & \texttt{(0,5,0,1,0,1)} & 105 & \texttt{*} & \texttt{Monad(L2(M1) x (0,7,0,0,0,0))} \\
+144 & 1 & \texttt{(0,6,0,1,0,1)} & 105 & \texttt{*} & \texttt{Monad(L2(M1) x (0,8,0,0,0,0))} \\
+145 & 1 & \texttt{(0,7,0,1,0,1)} & 105 & \texttt{*} & \texttt{Monad(L2(M1) x (0,9,0,0,0,0))} \\
+146 & 1 & \texttt{(0,8,0,1,0,1)} & 105 & \texttt{*} & \texttt{Monad(L2(M1) x (0,10,0,0,0,0))} \\
+147 & 1 & \texttt{(1,0,0,1,0,1)} & 540 &  & \texttt{Monad(L2(M1) x (1,2,0,0,0,0))} \\
+148 & 1 & \texttt{(1,0,0,1,0,0)} & 105 & \texttt{*} & \texttt{Monad(L2(M6) x (0,2,0,0,0,0))} \\
+149 & 1 & \texttt{(1,1,0,1,0,0)} & 105 & \texttt{*} & \texttt{Monad(L2(M6) x (0,3,0,0,0,0))} \\
+150 & 1 & \texttt{(1,2,0,1,0,0)} & 105 & \texttt{*} & \texttt{Monad(L2(M6) x (0,4,0,0,0,0))} \\
+151 & 1 & \texttt{(1,3,0,1,0,0)} & 105 & \texttt{*} & \texttt{Monad(L2(M6) x (0,5,0,0,0,0))} \\
+152 & 1 & \texttt{(1,4,0,1,0,0)} & 105 & \texttt{*} & \texttt{Monad(L2(M6) x (0,6,0,0,0,0))} \\
+153 & 1 & \texttt{(1,5,0,1,0,0)} & 105 & \texttt{*} & \texttt{Monad(L2(M6) x (0,7,0,0,0,0))} \\
+154 & 1 & \texttt{(1,6,0,1,0,0)} & 105 & \texttt{*} & \texttt{Monad(L2(M6) x (0,8,0,0,0,0))} \\
+155 & 1 & \texttt{(1,7,0,1,0,0)} & 105 & \texttt{*} & \texttt{Monad(L2(M6) x (0,9,0,0,0,0))} \\
+156 & 1 & \texttt{(1,8,0,1,0,0)} & 105 &  & \texttt{Monad(L2(M6) x (0,10,0,0,0,0))} \\
+157 & 1 & \texttt{(1,1,0,1,0,1)} & 540 &  & \texttt{Monad(L2(M6) x (0,3,0,0,0,1))} \\
+158 & 1 & \texttt{(0,5,0,1,1,0)} & 210 & \texttt{*} & \texttt{Filt(V(w1) x (0,6,0,1,0,0))} \\
+159 & 1 & \texttt{(1,8,0,0,1,0)} & 84 & \texttt{*} & \texttt{Filt(V(w1) x (1,9,0,0,0,0))} \\
+160 & 1 & \texttt{(1,6,0,0,1,0)} & 84 & \texttt{*} & \texttt{Filt(V(w1) x (1,7,0,0,0,0))} \\
+161 & 1 & \texttt{(2,0,0,0,1,0)} & 280 &  & \texttt{Filt(V(w1) x (2,1,0,0,0,0))} \\
+162 & 1 & \texttt{(0,3,0,1,1,0)} & 210 & \texttt{*} & \texttt{Filt(V(w1) x (0,4,0,1,0,0))} \\
+163 & 1 & \texttt{(1,7,0,0,1,0)} & 84 & \texttt{*} & \texttt{Filt(V(w1) x (1,8,0,0,0,0))} \\
+164 & 1 & \texttt{(0,0,0,1,1,0)} & 210 & \texttt{*} & \texttt{Filt(V(w1) x (0,1,0,1,0,0))} \\
+165 & 1 & \texttt{(0,2,0,1,1,0)} & 210 & \texttt{*} & \texttt{Filt(V(w1) x (0,3,0,1,0,0))} \\
+166 & 1 & \texttt{(0,6,0,0,2,0)} & 105 &  & \texttt{Filt(V(w1) x (0,7,0,0,1,0))} \\
+167 & 1 & \texttt{(0,6,0,1,1,0)} & 210 & \texttt{*} & \texttt{Filt(V(w1) x (0,7,0,1,0,0))} \\
+168 & 1 & \texttt{(1,1,0,0,1,0)} & 84 & \texttt{*} & \texttt{Filt(V(w1) x (1,2,0,0,0,0))} \\
+169 & 1 & \texttt{(1,0,0,0,1,0)} & 84 & \texttt{*} & \texttt{Filt(V(w1) x (1,1,0,0,0,0))} \\
+170 & 1 & \texttt{(1,2,0,0,1,0)} & 84 & \texttt{*} & \texttt{Filt(V(w1) x (1,3,0,0,0,0))} \\
+171 & 1 & \texttt{(0,0,0,0,2,0)} & 105 &  & \texttt{Filt(V(w1) x (0,1,0,0,1,0))} \\
+172 & 1 & \texttt{(1,3,0,0,1,0)} & 84 & \texttt{*} & \texttt{Filt(V(w1) x (1,4,0,0,0,0))} \\
+173 & 1 & \texttt{(0,7,0,1,1,0)} & 210 & \texttt{*} & \texttt{Filt(V(w1) x (0,8,0,1,0,0))} \\
+174 & 1 & \texttt{(1,4,0,0,1,0)} & 84 & \texttt{*} & \texttt{Filt(V(w1) x (1,5,0,0,0,0))} \\
+175 & 1 & \texttt{(0,1,0,1,1,0)} & 210 & \texttt{*} & \texttt{Filt(V(w1) x (0,2,0,1,0,0))} \\
+176 & 1 & \texttt{(2,1,0,0,1,0)} & 280 &  & \texttt{Filt(V(w1) x (2,2,0,0,0,0))} \\
+177 & 1 & \texttt{(0,4,0,1,1,0)} & 210 & \texttt{*} & \texttt{Filt(V(w1) x (0,5,0,1,0,0))} \\
+178 & 1 & \texttt{(1,5,0,0,1,0)} & 84 & \texttt{*} & \texttt{Filt(V(w1) x (1,6,0,0,0,0))} \\
+179 & 1 & \texttt{(0,3,0,0,2,0)} & 105 &  & \texttt{Filt(V(w1) x (0,4,0,0,1,0))} \\
+180 & 1 & \texttt{(0,1,0,0,2,0)} & 105 &  & \texttt{Filt(V(w1) x (0,2,0,0,1,0))} \\
+181 & 1 & \texttt{(0,5,1,1,0,0)} & 210 & \texttt{*} & \texttt{Filt(V(w6) x (0,6,0,1,0,0))} \\
+182 & 1 & \texttt{(0,0,2,0,0,0)} & 105 &  & \texttt{Filt(V(w6) x (0,1,1,0,0,0))} \\
+183 & 1 & \texttt{(0,3,1,1,0,0)} & 210 & \texttt{*} & \texttt{Filt(V(w6) x (0,4,0,1,0,0))} \\
+184 & 1 & \texttt{(0,0,1,1,0,0)} & 210 & \texttt{*} & \texttt{Filt(V(w6) x (0,1,0,1,0,0))} \\
+185 & 1 & \texttt{(0,2,1,1,0,0)} & 210 & \texttt{*} & \texttt{Filt(V(w6) x (0,3,0,1,0,0))} \\
+186 & 1 & \texttt{(0,3,2,0,0,0)} & 105 &  & \texttt{Filt(V(w6) x (0,4,1,0,0,0))} \\
+187 & 1 & \texttt{(0,6,1,1,0,0)} & 210 & \texttt{*} & \texttt{Filt(V(w6) x (0,7,0,1,0,0))} \\
+188 & 1 & \texttt{(0,1,1,1,0,0)} & 210 & \texttt{*} & \texttt{Filt(V(w6) x (0,2,0,1,0,0))} \\
+189 & 1 & \texttt{(0,1,2,0,0,0)} & 105 &  & \texttt{Filt(V(w6) x (0,2,1,0,0,0))} \\
+190 & 1 & \texttt{(0,4,1,1,0,0)} & 210 & \texttt{*} & \texttt{Filt(V(w6) x (0,5,0,1,0,0))} \\
+191 & 1 & \texttt{(0,6,2,0,0,0)} & 105 &  & \texttt{Filt(V(w6) x (0,7,1,0,0,0))} \\
+192 & 1 & \texttt{(0,2,2,0,0,0)} & 105 &  & \texttt{Filt(V(w6) x (0,3,1,0,0,0))} \\
+193 & 1 & \texttt{(2,8,0,0,0,1)} & 120 &  & \texttt{Filt(V(w2) x (1,9,0,0,0,0))} \\
+194 & 1 & \texttt{(2,6,0,0,0,1)} & 120 &  & \texttt{Filt(V(w2) x (1,7,0,0,0,0))} \\
+195 & 1 & \texttt{(1,7,0,0,0,2)} & 120 &  & \texttt{Filt(V(w2) x (0,8,0,0,0,1))} \\
+196 & 1 & \texttt{(2,7,0,0,0,1)} & 120 &  & \texttt{Filt(V(w2) x (1,8,0,0,0,0))} \\
+197 & 1 & \texttt{(1,2,0,0,0,2)} & 120 &  & \texttt{Filt(V(w2) x (0,3,0,0,0,1))} \\
+198 & 1 & \texttt{(1,2,0,0,1,1)} & 384 &  & \texttt{Filt(V(w2) x (0,3,0,0,1,0))} \\
+199 & 1 & \texttt{(1,3,1,0,0,1)} & 384 &  & \texttt{Filt(V(w2) x (0,4,1,0,0,0))} \\
+200 & 1 & \texttt{(1,6,0,0,1,1)} & 384 &  & \texttt{Filt(V(w2) x (0,7,0,0,1,0))} \\
+201 & 1 & \texttt{(2,1,0,0,0,1)} & 120 &  & \texttt{Filt(V(w2) x (1,2,0,0,0,0))} \\
+202 & 1 & \texttt{(1,8,0,0,0,2)} & 120 &  & \texttt{Filt(V(w2) x (0,9,0,0,0,1))} \\
+203 & 1 & \texttt{(1,4,0,0,1,1)} & 384 &  & \texttt{Filt(V(w2) x (0,5,0,0,1,0))} \\
+204 & 1 & \texttt{(2,2,0,0,0,1)} & 120 &  & \texttt{Filt(V(w2) x (1,3,0,0,0,0))} \\
+205 & 1 & \texttt{(1,4,0,0,0,2)} & 120 &  & \texttt{Filt(V(w2) x (0,5,0,0,0,1))} \\
+206 & 1 & \texttt{(2,3,0,0,0,1)} & 120 &  & \texttt{Filt(V(w2) x (1,4,0,0,0,0))} \\
+207 & 1 & \texttt{(1,5,0,0,0,2)} & 120 &  & \texttt{Filt(V(w2) x (0,6,0,0,0,1))} \\
+208 & 1 & \texttt{(1,5,0,0,1,1)} & 384 &  & \texttt{Filt(V(w2) x (0,6,0,0,1,0))} \\
+209 & 1 & \texttt{(1,6,0,0,0,2)} & 120 &  & \texttt{Filt(V(w2) x (0,7,0,0,0,1))} \\
+210 & 1 & \texttt{(1,5,1,0,0,1)} & 384 &  & \texttt{Filt(V(w2) x (0,6,1,0,0,0))} \\
+211 & 1 & \texttt{(1,3,0,0,0,2)} & 120 &  & \texttt{Filt(V(w2) x (0,4,0,0,0,1))} \\
+212 & 1 & \texttt{(2,4,0,0,0,1)} & 120 &  & \texttt{Filt(V(w2) x (1,5,0,0,0,0))} \\
+213 & 1 & \texttt{(1,1,0,0,0,2)} & 120 &  & \texttt{Filt(V(w2) x (0,2,0,0,0,1))} \\
+214 & 1 & \texttt{(1,1,1,0,0,1)} & 384 &  & \texttt{Filt(V(w2) x (0,2,1,0,0,0))} \\
+215 & 1 & \texttt{(1,4,1,0,0,1)} & 384 &  & \texttt{Filt(V(w2) x (0,5,1,0,0,0))} \\
+216 & 1 & \texttt{(2,5,0,0,0,1)} & 120 &  & \texttt{Filt(V(w2) x (1,6,0,0,0,0))} \\
+217 & 1 & \texttt{(1,3,0,0,1,1)} & 384 &  & \texttt{Filt(V(w2) x (0,4,0,0,1,0))} \\
+218 & 1 & \texttt{(1,6,1,0,0,1)} & 384 &  & \texttt{Filt(V(w2) x (0,7,1,0,0,0))} \\
+219 & 1 & \texttt{(1,1,0,0,1,1)} & 384 &  & \texttt{Filt(V(w2) x (0,2,0,0,1,0))} \\
+220 & 1 & \texttt{(1,2,1,0,0,1)} & 384 &  & \texttt{Filt(V(w2) x (0,3,1,0,0,0))} \\
+221 & 2 & \texttt{(0,5,0,0,1,2)} & 210 &  & \texttt{Monad(M1 x (0,6,0,0,0,2))} \\
+222 & 2 & \texttt{(0,2,0,0,2,0)} & 105 &  & \texttt{Monad(M1 x (0,3,0,0,1,0))} \\
+223 & 2 & \texttt{(0,6,0,0,1,2)} & 210 &  & \texttt{Monad(M1 x (0,7,0,0,0,2))} \\
+224 & 2 & \texttt{(0,3,0,0,1,2)} & 210 &  & \texttt{Monad(M1 x (0,4,0,0,0,2))} \\
+225 & 2 & \texttt{(0,1,0,0,1,2)} & 210 &  & \texttt{Monad(M1 x (0,2,0,0,0,2))} \\
+226 & 2 & \texttt{(0,7,0,0,1,2)} & 210 &  & \texttt{Monad(M1 x (0,8,0,0,0,2))} \\
+227 & 2 & \texttt{(0,4,0,0,1,2)} & 210 &  & \texttt{Monad(M1 x (0,5,0,0,0,2))} \\
+228 & 2 & \texttt{(0,2,0,0,1,2)} & 210 &  & \texttt{Monad(M1 x (0,3,0,0,0,2))} \\
+229 & 2 & \texttt{(2,7,1,0,0,0)} & 210 &  & \texttt{Monad(M6 x (2,8,0,0,0,0))} \\
+230 & 2 & \texttt{(2,6,1,0,0,0)} & 210 &  & \texttt{Monad(M6 x (2,7,0,0,0,0))} \\
+231 & 2 & \texttt{(2,2,1,0,0,0)} & 210 &  & \texttt{Monad(M6 x (2,3,0,0,0,0))} \\
+232 & 2 & \texttt{(2,4,1,0,0,0)} & 210 &  & \texttt{Monad(M6 x (2,5,0,0,0,0))} \\
+233 & 2 & \texttt{(2,1,1,0,0,0)} & 210 &  & \texttt{Monad(M6 x (2,2,0,0,0,0))} \\
+234 & 2 & \texttt{(2,3,1,0,0,0)} & 210 &  & \texttt{Monad(M6 x (2,4,0,0,0,0))} \\
+235 & 2 & \texttt{(2,5,1,0,0,0)} & 210 &  & \texttt{Monad(M6 x (2,6,0,0,0,0))} \\
+236 & 2 & \texttt{(0,6,0,1,0,2)} & 336 &  & \texttt{Monad(L2(M1) x (0,8,0,0,0,1))} \\
+237 & 2 & \texttt{(0,1,0,1,0,2)} & 336 &  & \texttt{Monad(L2(M1) x (0,3,0,0,0,1))} \\
+238 & 2 & \texttt{(0,3,0,1,0,2)} & 336 &  & \texttt{Monad(L2(M1) x (0,5,0,0,0,1))} \\
+239 & 2 & \texttt{(0,4,0,1,0,2)} & 336 &  & \texttt{Monad(L2(M1) x (0,6,0,0,0,1))} \\
+240 & 2 & \texttt{(0,5,0,1,0,2)} & 336 &  & \texttt{Monad(L2(M1) x (0,7,0,0,0,1))} \\
+241 & 2 & \texttt{(0,2,0,1,0,2)} & 336 &  & \texttt{Monad(L2(M1) x (0,4,0,0,0,1))} \\
+242 & 2 & \texttt{(0,5,1,1,0,1)} & 1050 &  & \texttt{Monad(L2(M1) x (0,7,1,0,0,0))} \\
+243 & 2 & \texttt{(2,5,0,1,0,0)} & 336 &  & \texttt{Monad(L2(M6) x (1,7,0,0,0,0))} \\
+244 & 2 & \texttt{(2,6,0,1,0,0)} & 336 &  & \texttt{Monad(L2(M6) x (1,8,0,0,0,0))} \\
+245 & 2 & \texttt{(1,5,0,1,1,0)} & 1050 &  & \texttt{Monad(L2(M6) x (0,7,0,0,1,0))} \\
+246 & 2 & \texttt{(2,1,0,1,0,0)} & 336 &  & \texttt{Monad(L2(M6) x (1,3,0,0,0,0))} \\
+247 & 2 & \texttt{(2,2,0,1,0,0)} & 336 &  & \texttt{Monad(L2(M6) x (1,4,0,0,0,0))} \\
+248 & 2 & \texttt{(2,3,0,1,0,0)} & 336 &  & \texttt{Monad(L2(M6) x (1,5,0,0,0,0))} \\
+249 & 2 & \texttt{(2,4,0,1,0,0)} & 336 &  & \texttt{Monad(L2(M6) x (1,6,0,0,0,0))} \\
+250 & 2 & \texttt{(0,1,0,0,2,1)} & 420 &  & \texttt{Filt(V(w1) x (0,2,0,0,1,1))} \\
+251 & 2 & \texttt{(0,2,0,0,2,1)} & 420 &  & \texttt{Filt(V(w1) x (0,3,0,0,1,1))} \\
+252 & 2 & \texttt{(1,2,2,0,0,0)} & 420 &  & \texttt{Filt(V(w6) x (1,3,1,0,0,0))} \\
+253 & 2 & \texttt{(1,1,2,0,0,0)} & 420 &  & \texttt{Filt(V(w6) x (1,2,1,0,0,0))} \\
+254 & 2 & \texttt{(3,6,0,0,0,1)} & 315 &  & \texttt{Filt(V(w2) x (2,7,0,0,0,0))} \\
+255 & 2 & \texttt{(3,3,0,0,0,1)} & 315 &  & \texttt{Filt(V(w2) x (2,4,0,0,0,0))} \\
+256 & 2 & \texttt{(1,5,0,0,0,3)} & 315 &  & \texttt{Filt(V(w2) x (0,6,0,0,0,2))} \\
+257 & 2 & \texttt{(1,6,0,0,0,3)} & 315 &  & \texttt{Filt(V(w2) x (0,7,0,0,0,2))} \\
+258 & 2 & \texttt{(1,3,0,0,0,3)} & 315 &  & \texttt{Filt(V(w2) x (0,4,0,0,0,2))} \\
+259 & 2 & \texttt{(3,4,0,0,0,1)} & 315 &  & \texttt{Filt(V(w2) x (2,5,0,0,0,0))} \\
+260 & 2 & \texttt{(3,5,0,0,0,1)} & 315 &  & \texttt{Filt(V(w2) x (2,6,0,0,0,0))} \\
+261 & 2 & \texttt{(1,4,0,0,0,3)} & 315 &  & \texttt{Filt(V(w2) x (0,5,0,0,0,2))} \\
+262 & 3 & \texttt{(3,7,0,0,0,0)} & 56 &  & \texttt{Cayley-P1(O(3),a=7)} \\
+263 & 3 & \texttt{(4,7,0,0,0,0)} & 126 &  & \texttt{Cayley-P1(O(4),a=7)} \\
+264 & 3 & \texttt{(3,8,0,0,0,0)} & 56 &  & \texttt{Cayley-P1(O(3),a=8)} \\
+265 & 3 & \texttt{(4,8,0,0,0,0)} & 126 &  & \texttt{Cayley-P1(O(4),a=8)} \\
+266 & 3 & \texttt{(2,7,0,0,1,0)} & 280 &  & \texttt{Cayley-P1(Sp16(1),a=8)} \\
+267 & 3 & \texttt{(0,7,0,0,0,3)} & 56 &  & \texttt{Cayley-P6(O(3),a=7)} \\
+268 & 3 & \texttt{(0,7,0,0,0,4)} & 126 &  & \texttt{Cayley-P6(O(4),a=7)} \\
+269 & 3 & \texttt{(2,2,0,0,1,0)} & 280 &  & \texttt{Cayley-P6(U\_w4(-9),a=7)} \\
+270 & 3 & \texttt{(0,2,2,0,0,1)} & 560 &  & \texttt{Cayley-P6(Sp16xU\_2w6(-9),a=7)} \\
+271 & 3 & \texttt{(3,5,0,0,0,0)} & 56 &  & \texttt{Cayley-P6(U\_2w6xU\_2w6(-5),a=7)} \\
+272 & 3 & \texttt{(0,8,0,0,0,3)} & 56 &  & \texttt{Cayley-P6(O(3),a=8)} \\
+273 & 3 & \texttt{(0,8,0,0,0,4)} & 126 &  & \texttt{Cayley-P6(O(4),a=8)} \\
+274 & 3 & \texttt{(3,3,0,0,0,0)} & 56 &  & \texttt{Cayley-P6(S16(-9),a=8)} \\
+275 & 3 & \texttt{(0,7,1,0,0,2)} & 280 &  & \texttt{Cayley-P6(Sp16(1),a=8)} \\
+276 & 3 & \texttt{(3,4,1,0,0,0)} & 504 &  & \texttt{Monad(M6 x (3,5,0,0,0,0))} \\
+277 & 3 & \texttt{(0,0,0,2,0,0)} & 175 & \texttt{*} & \texttt{Monad(L2(M1) x (0,2,0,0,1,0))} \\
+278 & 3 & \texttt{(0,-1,0,2,0,0)} & 175 & \texttt{*} & \texttt{Filt(V(w2) x (0,1,0,1,0,0))} \\
+279 & 3 & \texttt{(0,1,0,2,0,0)} & 175 & \texttt{*} & \texttt{Filt(V(w2) x (0,2,0,1,0,0))} \\
+280 & 4 & \texttt{(2,2,0,0,0,2)} & 405 &  & \texttt{Cayley-P1(Sp16xSp16(-10),a=7)} \\
+281 & 4 & \texttt{(1,2,0,1,0,1)} & 540 &  & \texttt{Cayley-P1(Sp16xU\_w5(-9),a=7)} \\
+282 & 4 & \texttt{(1,2,0,0,2,0)} & 560 &  & \texttt{Cayley-P1(Sp16xU\_2w6(-9),a=7)} \\
+283 & 4 & \texttt{(0,5,0,0,0,3)} & 56 &  & \texttt{Cayley-P1(U\_2w6xU\_2w6(-5),a=7)} \\
+284 & 4 & \texttt{(0,3,1,0,0,2)} & 280 &  & \texttt{Cayley-P1(U\_w4(-9),a=8)} \\
+285 & 4 & \texttt{(0,4,0,0,0,3)} & 56 &  & \texttt{Cayley-P1(U\_2w2(-9),a=8)} \\
+286 & 4 & \texttt{(2,3,0,0,0,2)} & 405 &  & \texttt{Cayley-P1(Sp16xSp16(-10),a=8)} \\
+287 & 4 & \texttt{(0,2,0,1,1,1)} & 896 &  & \texttt{Cayley-P1(W10xU\_w5(-9),a=8)} \\
+288 & 4 & \texttt{(2,3,0,0,1,0)} & 280 &  & \texttt{Cayley-P6(U\_w4(-9),a=8)} \\
+289 & 4 & \texttt{(3,4,0,0,0,0)} & 56 &  & \texttt{Cayley-P6(U\_2w2(-9),a=8)} \\
+290 & 4 & \texttt{(1,2,1,1,0,0)} & 896 &  & \texttt{Cayley-P6(W10xU\_w5(-9),a=8)} \\
+291 & 4 & \texttt{(0,3,2,0,0,1)} & 560 &  & \texttt{Cayley-P6(Sp16xU\_2w6(-9),a=8)} \\
+292 & 4 & \texttt{(3,6,0,0,0,0)} & 56 &  & \texttt{Cayley-P6(U\_2w6xU\_2w6(-5),a=8)} \\
+293 & 4 & \texttt{(4,5,0,0,0,0)} & 126 &  & \texttt{Cayley-P1(O(4),a=5)} \\
+294 & 4 & \texttt{(2,4,0,0,1,0)} & 280 &  & \texttt{Cayley-P1(Sp16(1),a=5)} \\
+295 & 4 & \texttt{(1,3,0,1,0,1)} & 540 &  & \texttt{Cayley-P1(U\_w4(0),a=5)} \\
+296 & 4 & \texttt{(0,3,0,2,0,0)} & 175 & \texttt{*} & \texttt{Cayley-P1(U\_2w2(0),a=5)} \\
+297 & 4 & \texttt{(1,3,0,0,2,0)} & 560 &  & \texttt{Cayley-P1(Sp16xSp16(-1),a=5)} \\
+298 & 4 & \texttt{(0,4,1,0,0,2)} & 280 &  & \texttt{Cayley-P1(W10xU\_w5(0),a=5)} \\
+299 & 4 & \texttt{(0,2,0,2,0,0)} & 175 & \texttt{*} & \texttt{Cayley-P1(S16xU\_w5(-1),a=5)} \\
+300 & 4 & \texttt{(0,3,0,0,1,3)} & 504 &  & \texttt{Monad(M1 x (0,4,0,0,0,3))} \\
+301 & 4 & \texttt{(2,6,0,0,1,0)} & 280 &  & \texttt{Monad(M1 x (2,7,0,0,0,0))} \\
+302 & 4 & \texttt{(0,4,0,0,1,3)} & 504 &  & \texttt{Monad(M1 x (0,5,0,0,0,3))} \\
+303 & 4 & \texttt{(2,5,0,0,1,0)} & 280 &  & \texttt{Monad(M1 x (2,6,0,0,0,0))} \\
+304 & 4 & \texttt{(3,3,1,0,0,0)} & 504 &  & \texttt{Monad(M6 x (3,4,0,0,0,0))} \\
+305 & 4 & \texttt{(3,5,1,0,0,0)} & 504 &  & \texttt{Monad(M6 x (3,6,0,0,0,0))} \\
+306 & 4 & \texttt{(1,6,0,1,0,1)} & 540 &  & \texttt{Monad(L2(M1) x (1,8,0,0,0,0))} \\
+307 & 4 & \texttt{(0,5,0,2,0,0)} & 175 & \texttt{*} & \texttt{Monad(L2(M1) x (0,7,0,0,1,0))} \\
+308 & 4 & \texttt{(0,6,1,0,0,2)} & 280 &  & \texttt{Monad(L2(M1) x (0,7,0,0,1,0))} \\
+309 & 4 & \texttt{(0,5,0,1,1,1)} & 896 &  & \texttt{Monad(L2(M1) x (0,7,0,0,1,0))} \\
+310 & 4 & \texttt{(0,4,0,2,0,0)} & 175 & \texttt{*} & \texttt{Monad(L2(M1) x (0,6,0,0,1,0))} \\
+311 & 4 & \texttt{(0,5,1,0,0,2)} & 280 &  & \texttt{Monad(L2(M1) x (0,6,0,0,1,0))} \\
+312 & 4 & \texttt{(0,4,0,1,1,1)} & 896 &  & \texttt{Monad(L2(M1) x (0,6,0,0,1,0))} \\
+313 & 4 & \texttt{(0,3,0,1,1,1)} & 896 &  & \texttt{Monad(L2(M1) x (0,5,0,0,1,0))} \\
+314 & 4 & \texttt{(1,4,0,1,0,1)} & 540 &  & \texttt{Monad(L2(M1) x (1,6,0,0,0,0))} \\
+315 & 4 & \texttt{(1,5,0,1,0,1)} & 540 &  & \texttt{Monad(L2(M1) x (1,7,0,0,0,0))} \\
+316 & 4 & \texttt{(1,4,1,1,0,0)} & 896 &  & \texttt{Monad(L2(M6) x (0,6,1,0,0,0))} \\
+317 & 4 & \texttt{(1,5,1,1,0,0)} & 896 &  & \texttt{Monad(L2(M6) x (0,7,1,0,0,0))} \\
+318 & 4 & \texttt{(1,3,1,1,0,0)} & 896 &  & \texttt{Monad(L2(M6) x (0,5,1,0,0,0))} \\
+319 & 4 & \texttt{(0,6,0,0,0,3)} & 56 &  & \texttt{MonadEnd(L3(M6)(6))} \\
+320 & 4 & \texttt{(1,5,0,0,2,0)} & 560 &  & \texttt{Filt(V(w1) x (1,6,0,0,1,0))} \\
+321 & 4 & \texttt{(0,5,0,0,1,3)} & 504 &  & \texttt{Filt(V(w1) x (0,6,0,0,0,3))} \\
+322 & 4 & \texttt{(1,4,0,0,2,0)} & 560 &  & \texttt{Filt(V(w1) x (1,5,0,0,1,0))} \\
+323 & 4 & \texttt{(0,4,2,0,0,1)} & 560 &  & \texttt{Filt(V(w6) x (0,5,1,0,0,1))} \\
+324 & 4 & \texttt{(0,5,2,0,0,1)} & 560 &  & \texttt{Filt(V(w6) x (0,6,1,0,0,1))} \\
+325 & 4 & \texttt{(2,4,0,0,0,2)} & 405 &  & \texttt{Filt(V(w2) x (1,5,0,0,0,1))} \\
+326 & 4 & \texttt{(1,3,0,0,1,2)} & 1134 &  & \texttt{Filt(V(w2) x (0,4,0,0,1,1))} \\
+327 & 4 & \texttt{(2,4,1,0,0,1)} & 1134 &  & \texttt{Filt(V(w2) x (1,5,1,0,0,0))} \\
+328 & 4 & \texttt{(2,3,1,0,0,1)} & 1134 &  & \texttt{Filt(V(w2) x (1,4,1,0,0,0))} \\
+329 & 4 & \texttt{(1,4,0,0,1,2)} & 1134 &  & \texttt{Filt(V(w2) x (0,5,0,0,1,1))} \\
+330 & 4 & \texttt{(2,5,1,0,0,1)} & 1134 &  & \texttt{Filt(V(w2) x (1,6,1,0,0,0))} \\
+331 & 4 & \texttt{(0,6,0,2,0,0)} & 175 & \texttt{*} & \texttt{Filt(V(w2) x (0,7,0,1,0,0))} \\
+332 & 4 & \texttt{(1,5,0,0,1,2)} & 1134 &  & \texttt{Filt(V(w2) x (0,6,0,0,1,1))} \\
+333 & 5 & \texttt{(3,3,0,1,0,0)} & 840 &  & \texttt{Cayley-P1(U\_w5(2),a=5)} \\
+334 & 5 & \texttt{(4,6,0,0,0,0)} & 126 &  & \texttt{Cayley-P1(O(4),a=6)} \\
+335 & 5 & \texttt{(3,4,0,1,0,0)} & 840 &  & \texttt{Cayley-P1(U\_w5(2),a=6)} \\
+336 & 5 & \texttt{(0,5,0,0,0,4)} & 126 &  & \texttt{Cayley-P6(O(4),a=5)} \\
+337 & 5 & \texttt{(0,3,0,1,0,3)} & 840 &  & \texttt{Cayley-P6(U\_w5(2),a=5)} \\
+338 & 5 & \texttt{(0,6,0,0,0,4)} & 126 &  & \texttt{Cayley-P6(O(4),a=6)} \\
+339 & 5 & \texttt{(0,4,0,1,0,3)} & 840 &  & \texttt{Cayley-P6(U\_w5(2),a=6)} \\
+340 & 5 & \texttt{(0,2,0,1,0,3)} & 840 &  & \texttt{Monad(L2(M1) x (0,4,0,0,0,2))} \\
+341 & 5 & \texttt{(3,2,0,1,0,0)} & 840 &  & \texttt{Monad(L2(M6) x (2,4,0,0,0,0))} \\
+342 & 5 & \texttt{(4,4,0,0,0,0)} & 126 &  & \texttt{MonadEnd(L4(M1)(8))} \\
+343 & 5 & \texttt{(0,4,0,0,0,4)} & 126 &  & \texttt{MonadEnd(L4(M6)(8))} \\
+344 & 5 & \texttt{(4,4,0,0,0,1)} & 700 &  & \texttt{Filt(V(w2) x (3,5,0,0,0,0))} \\
+345 & 5 & \texttt{(4,3,0,0,0,1)} & 700 &  & \texttt{Filt(V(w2) x (3,4,0,0,0,0))} \\
+346 & 5 & \texttt{(1,3,0,0,0,4)} & 700 &  & \texttt{Filt(V(w2) x (0,4,0,0,0,3))} \\
+347 & 5 & \texttt{(1,4,0,0,0,4)} & 700 &  & \texttt{Filt(V(w2) x (0,5,0,0,0,3))} \\
+348 & 6 & \texttt{(0,3,0,0,1,4)} & 1050 &  & \texttt{Filt(V(w1) x (0,4,0,0,0,4))} \\
+349 & 6 & \texttt{(4,3,1,0,0,0)} & 1050 &  & \texttt{Filt(V(w6) x (4,4,0,0,0,0))} \\
+350 & 7 & \texttt{(1,-1,0,1,0,0)} & 105 & \texttt{*} & \texttt{Cayley-P1(U\_w4(-8),a=4)} \\
+351 & 7 & \texttt{(0,-1,0,1,0,1)} & 105 &  & \texttt{Cayley-P6(U\_w4(-8),a=4)} \\
+352 & 7 & \texttt{(0,-1,1,1,0,0)} & 210 & \texttt{*} & \texttt{Cayley-P6(W10xU\_w5(-8),a=4)} \\
+\end{longtable}
+\end{footnotesize}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+
+\begin{thebibliography}{BKS21}
+
+\bibitem[BKS21]{BKS21} P. Belmans, A. Kuznetsov, and M. Smirnov, \emph{Derived categories of the Cayley plane and the coadjoint Grassmannian of type \(F\)}, Transform. Groups \textbf{28} (2023), no. 1, 9--34 (published online 2021, arXiv:2005.01989v2).
+
+\bibitem[BK90]{BK90} A. I. Bondal and M. M. Kapranov, \emph{Enhanced triangulated categories}, Mat. Sb. \textbf{181} (1990), no. 5, 669--683; English transl. in Math. USSR-Sb. \textbf{70} (1991), no. 1, 93--107.
+
+\bibitem[Bon89]{Bon89} A. I. Bondal, \emph{Representations of associative algebras and coherent sheaves}, Izv. Akad. Nauk SSSR Ser. Mat. \textbf{53} (1989), no. 1, 25--44; English transl. in Math. USSR-Izv. \textbf{34} (1990), no. 1, 23--42.
+
+\bibitem[CP11]{CP11} P.-E. Chaput and N. Perrin, \emph{On the quantum cohomology of adjoint varieties}, Proc. London Math. Soc. (3) \textbf{103} (2011), no. 2, 294--330 (arXiv:0904.4824).
+
+\bibitem[Dub98]{Dub98} B. Dubrovin, \emph{Geometry and analytic theory of Frobenius manifolds}, Proceedings of the International Congress of Mathematicians (Berlin, 1998), Vol. II, Doc. Math. Extra Vol. II (1998), 315--326 (math/9807034).
+
+\bibitem[FM15]{FM15} D. Faenzi and L. Manivel, \emph{On the derived category of the Cayley plane II}, Proc. Amer. Math. Soc. \textbf{143} (2015), no. 3, 1057--1074 (arXiv:1201.6327).
+
+\bibitem[Kel94]{Kel94} B. Keller, \emph{Deriving DG categories}, Ann. Sci. \'Ec. Norm. Sup\'er. (4) \textbf{27} (1994), no. 1, 63--102.
+
+\bibitem[KS20]{KS20} A. Kuznetsov and M. Smirnov, \emph{On residual categories for Grassmannians}, Proc. London Math. Soc. (3) \textbf{120} (2020), no. 5, 617--641 (arXiv:1802.08097v3).
+
+\bibitem[KS21]{KS21} A. Kuznetsov and M. Smirnov, \emph{Residual categories for (co)adjoint Grassmannians in classical types}, Compositio Math. \textbf{157} (2021), no. 6, 1172--1206 (arXiv:2001.04148v3).
+
+\bibitem[RZ03]{RZ03} R. Rouquier and A. Zimmermann, \emph{Picard groups for derived module categories}, Proc. London Math. Soc. (3) \textbf{87} (2003), no. 1, 197--225.
+
+\bibitem[Smi26]{Smi26} M. N. Smirnov, \emph{On the derived category of the adjoint Grassmannian of type \(F\)}, preprint arXiv:2107.07814v4 (21 Aug 2026).
+
+\bibitem[Yek99]{Yek99} A. Yekutieli, \emph{Dualizing complexes, Morita equivalence and the derived Picard group of a ring}, J. London Math. Soc. (2) \textbf{60} (1999), no. 3, 723--746.
+
+\end{thebibliography}
+
+\end{document}
