@@ -1,0 +1,15 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "definition_names": [],
+  "theorem_names": [
+    "E6Adjoint.Proofs.Section4.theorem_1_1",
+    "E6Adjoint.Proofs.Section5.theorem_1_2"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

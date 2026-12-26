@@ -3,7 +3,7 @@
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
 **Release:** `v1` (December 17, 2026)
 
-This repository contains the frozen manuscript ([`paper/exceptional_collections_e6_adjoint_grassmannian_v1.pdf`](paper/exceptional_collections_e6_adjoint_grassmannian_v1.pdf), `v1`), public LaTeX source ([`paper/exceptional_collections_e6_adjoint_grassmannian.tex`](paper/exceptional_collections_e6_adjoint_grassmannian.tex)), and Lean 4 formalization companion (`lean/` and `comparator/`) for *Kuznetsov and Smirnov's (2021) Conjecture Proved for the E6 Adjoint Variety*.
+This repository contains the frozen manuscript ([`paper/exceptional_collections_e6_adjoint_grassmannian_v1.pdf`](paper/exceptional_collections_e6_adjoint_grassmannian_v1.pdf), `v1`), public LaTeX source ([`paper/exceptional_collections_e6_adjoint_grassmannian.tex`](paper/exceptional_collections_e6_adjoint_grassmannian.tex)), and Lean 4 partial formalization companion ([`lean/`](lean/)) for *Kuznetsov and Smirnov's (2021) Conjecture Proved for the E6 Adjoint Variety*.
 
 ## Summary
 
@@ -15,26 +15,26 @@ For the adjoint homogeneous variety `X = E₆/P₂` of type `E₆` (a Fano varie
 | --- | --- |
 | `paper/exceptional_collections_e6_adjoint_grassmannian_v1.pdf` | Frozen `v1` manuscript PDF (29 pages) |
 | `paper/exceptional_collections_e6_adjoint_grassmannian.tex` | Public LaTeX source for `v1` |
-| `lean/` | Pure-Mathlib Lean 4 (`v4.35.0`) formalization (`32` mapped declarations across `21` `.lean` files, `0` custom axioms, `0` cited axioms) |
-| `comparator/` | Sandboxed `lake comparator` challenge file (`Challenge.lean`), configuration (`comparator.json`), and verification guide (`nanoda 0.4.32`) |
-| `SHA256SUMS` | SHA-256 checksums for the manuscript, source, repository metadata, and frozen statement digest |
+| `lean/` | Pure-Mathlib Lean 4 (`v4.37.1`) partial formalization (`2` compared main theorems in `RegistryChallenge.lean` / `comparator.json`, `26` mapped rows in `CLAIM_MAP.tsv`, `87` audited declarations, `0` custom axioms) |
+| `SHA256SUMS` | SHA-256 checksums for the tracked repository files |
 
 ## Lean 4 Verification Scope
 
-- **Scope (`32` mapped declarations across `32` mapped rows of `44` total rows: `31` unconditional + `1` conditional on Lemma 5.2 and Theorem 5.6, `0` custom axioms, `0` cited axioms; `11` rows explicitly not formalized + `1` not counted remain in paper):** The geometric statements of Theorems 1.1 and 1.2 remain outside the formalization; the root-system data, selected Borel–Bott–Weil weight computations, and combinatorial steps of their proofs are verified in Lean 4 (`v4.35.0`, Mathlib `v4.35.0`) from Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`, with `E6P2.thm_1_2_2_functor_identities` using `propext` only given Lemma 5.2 and Theorem 5.6) and checked with `lake comparator` using `nanoda 0.4.32`. Explicitly outside the formalization are Theorems 1.1 and 1.2, Lemmas 3.2 and 3.3 and Proposition 3.4 as derived-category statements, Propositions 4.1(1)–(2) and 4.2, Theorem 4.3, Lemma 5.2, Proposition 5.4, Theorem 5.5, the Borel–Bott–Weil theorem itself, and the representation-theoretic truth of the tensor rules; Section 6 is not counted. See [`lean/README.md`](lean/README.md), [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv), [`lean/WHAT_TO_READ.md`](lean/WHAT_TO_READ.md), and [`comparator/README.md`](comparator/README.md) for verification instructions and theorem-by-theorem mappings.
+Lean 4 source: https://github.com/david44hello/paper_exceptional-collections-e6-adjoint-grassmannian/tree/main/lean
+
+- **Scope (`partial` — `2` compared main theorems `E6Adjoint.Proofs.Section4.theorem_1_1` and `E6Adjoint.Proofs.Section5.theorem_1_2`, `26` mapped rows in `lean/CLAIM_MAP.tsv`, `87/87` audited declarations using only Lean's three standard axioms, `0` custom axioms):** This partial formalization verifies in Lean 4 (`v4.37.1`, Mathlib `v4.37.1`) the combinatorial, representation-theoretic weight, triangulated-category, 352-node Appendix A DAG, derived-mutation, and quiver-equivalence arguments for Theorems 1.1 and 1.2, checked with `lake comparator` and `nanoda 0.4.32` against `lean/RegistryChallenge.lean` and `lean/comparator.json`. All cited external theorems and six paper-specific geometric-pinning steps (Section 2.1 bundle/contact pinning, Propositions 2.1–2.2 monad and exterior-power Postnikov filtrations, Lemma 3.3 critical-twist Schur non-lifting, Proposition 4.1(1)–(2) `F₄/P₁` restriction triangle and Koszul filtrations, Proposition 4.2 relative-BBW Fourier–Mukai filtrations, and Proposition 5.4 Euler-operator surjectivity) enter as explicit typed hypothesis fields in `PrintedInputsThm11` and `PrintedInputsThm12` rather than proved from scheme-level cohomology. See [`lean/README.md`](lean/README.md), [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv), and [`lean/WHAT_TO_READ.md`](lean/WHAT_TO_READ.md) for theorem-by-theorem mappings and scope details.
 
 ## How to Verify
 
 From the repository root:
 
 ```bash
-sha256sum -c lean/FROZEN_STATEMENTS_SHA256SUMS
-(cd lean && bash scripts/check.sh)
+(cd lean && sha256sum -c FROZEN_STATEMENTS_SHA256SUMS && bash scripts/check.sh)
 ```
 
-For the sandboxed comparator check, see [`comparator/README.md`](comparator/README.md).
+For the sandboxed comparator check, see [`lean/README.md`](lean/README.md).
 
 ## License
 
 - Manuscript (`paper/`): Copyright (C) Dave Goel 2026–now. All rights reserved.
-- Lean 4 formalization companion, comparator configuration, and repository documentation (`lean/`, `comparator/`, and root documentation): Copyright (C) Dave Goel 2026–now. Licensed under the Apache License, Version 2.0; see [`LICENSE`](LICENSE) and [`LICENSE-APACHE`](LICENSE-APACHE).
+- Lean 4 formalization companion and repository documentation (`lean/` and root documentation): Copyright (C) Dave Goel 2026–now. Licensed under the Apache License, Version 2.0; see [`LICENSE`](LICENSE) and [`LICENSE-APACHE`](LICENSE-APACHE).

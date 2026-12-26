@@ -1,0 +1,109 @@
+version: v0.4
+project:
+  name: >-
+    Kuznetsov and Smirnov's (2021) Conjecture Proved for the E6 Adjoint Variety
+  description: >-
+    Partial Lean 4 formalization of "Kuznetsov and Smirnov's (2021) Conjecture Proved for the E6
+    Adjoint Variety" (version 1): states and proves the combinatorial, weight-theoretic,
+    triangulated-category, 352-node Appendix A DAG, derived-mutation, and quiver-equivalence
+    arguments for Theorems 1.1 and 1.2 (RegistryChallenge.lean) using only Lean's three standard
+    axioms (propext, Classical.choice, Quot.sound) and no custom axioms, conditional on explicit
+    typed hypothesis bundles (PrintedInputsThm11 and PrintedInputsThm12) encoding cited external
+    theorems together with the paper's sheaf-level geometric steps listed in status.scope and
+    fidelity.divergences.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.AG, math.RT]
+  msc2020: [14F08, 14M15, 18G80]
+sources:
+- title: "Kuznetsov and Smirnov's (2021) Conjecture Proved for the E6 Adjoint Variety"
+  authors: [Dave Goel]
+  id: paper_exceptional-collections-e6-adjoint-grassmannian-v1
+  type: paper
+  location: https://github.com/david44hello/paper_exceptional-collections-e6-adjoint-grassmannian
+  relationship: formalizes
+  note: >-
+    Version 1 (December 17, 2026). Theorem numbers match version 1.
+lean:
+  version: v4.37.1
+  mathlib_version: v4.37.1
+  root_module: E6Adjoint
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+summary:
+  title: >-
+    Kuznetsov and Smirnov's (2021) Conjecture Proved for the E6 Adjoint Variety
+  abstract: >-
+    Partial Lean 4 formalization proving the combinatorial, Borel-Bott-Weil weight,
+    triangulated-category, 352-node Appendix A DAG, derived-mutation, endomorphism-algebra, and
+    quiver-automorphism arguments for Theorems 1.1 and 1.2 from explicit typed hypothesis structures
+    (PrintedInputsThm11, PrintedInputsThm12) that package cited external theorems together with the
+    paper's sheaf-level geometric steps (Propositions 2.1-2.2 monad/exterior-power filtrations,
+    Lemma 3.3 critical-twist Schur non-lifting, Proposition 4.1(1)-(2) F4/P1 restriction triangle
+    and Koszul filtrations, Proposition 4.2 relative-BBW Fourier-Mukai filtrations, and
+    Proposition 5.4 Euler-operator surjectivity).
+status:
+  completeness: partial
+  scope: >-
+    Both compared headline theorems (E6Adjoint.Proofs.Section4.theorem_1_1 and
+    E6Adjoint.Proofs.Section5.theorem_1_2) and 85 supporting declarations across Sections 2-5 and
+    Appendix A are proved using only Lean's three standard axioms (propext, Classical.choice,
+    Quot.sound) and no custom axioms. Beyond cited external theorems (Borel-Bott-Weil, Serre
+    duality, Bondal-Kapranov admissibility and cyclic rotation, Belmans-Kuznetsov-Smirnov E6/P1
+    collection, Smirnov F4/P1 collection and Nakayama spanning, Verdier octahedral property,
+    Gabriel D^b(A2) classification, Bondal-Keller tilting equivalence, Rouquier-Zimmermann /
+    Yekutieli two-sided tilting bimodule rigidity), the theorems assume paper-specific sheaf-level
+    geometric steps as typed fields in PrintedInputsThm11 and PrintedInputsThm12: Section 2.1
+    bundle and contact pinning, Propositions 2.1-2.2 monad and exterior-power Postnikov
+    filtrations (alternating K0 rank conservation = 0 kernel-verified in
+    monad_alt_rank_conservation), Lemma 3.3 critical-twist connecting-map bijectivity
+    (schur_root_nonlifting, gated on lemma_3_3_root_witness), Proposition 4.1(1)-(2) F4/P1
+    zero-locus category, restriction triangle, and Koszul filtrations (f4_smirnov_koszul_data;
+    Koszul acyclicity and Proposition 4.1(3) spanning proved), Proposition 4.2 relative-BBW
+    Fourier-Mukai filtrations (cayley_bks21_fm; all 14 D5 -> L_{1,2} branchings and 44 Cayley rows
+    kernel-verified and Proposition 4.2(1) pullback proved), and Proposition 5.4 Euler-operator
+    surjectivity (bbw_euler_composition_surj; 27*27 = 650+78+1 verified in
+    prop_5_4_euler_sl6_check and rank-nullity 729-728=1 + LES proved in prop_5_4_adjacent_ext).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: []
+    tool_setup: "Written with the help of AI."
+fidelity:
+  divergences: >-
+    Partial formalization: cited external theorems and six paper-specific geometric sheaf-level
+    steps are packaged as explicit typed fields of PrintedInputsThm11 and PrintedInputsThm12
+    rather than derived from scheme-level cohomology: (1) Section 2.1 bundle coherence, triviality
+    of S^0, local freeness of twists of Ttilde, sigma*-invariance, and contact triangles;
+    (2) Propositions 2.1-2.2 monad and Koszul exterior-power Postnikov filtrations (exact binomial
+    K0 rank conservation kernel-verified in monad_alt_rank_conservation); (3) Lemma 3.3
+    critical-twist connecting-map bijectivity (schur_root_nonlifting, gated on
+    lemma_3_3_root_witness); (4) Proposition 4.1(1)-(2) smooth F4/P1 zero-locus category,
+    restriction triangle, and Koszul filtrations (f4_smirnov_koszul_data; Koszul acyclicity and
+    Proposition 4.1(3) spanning proved); (5) Proposition 4.2 existentially quantified D^b(E6/P_p)
+    category, Fourier-Mukai functor, and relative-BBW Postnikov filtrations (cayley_bks21_fm);
+    (6) Proposition 5.4 single-object left mutation W -> S^{3w1} -> K1 with dim Hom = 729, 728 and
+    Euler-operator surjectivity (bbw_euler_composition_surj; 27*27 = 650+78+1 verified and
+    rank-nullity + LES proved in prop_5_4_adjacent_ext).
+review:
+  status: unreviewed
+  reviewers: []
+  notes: "Prepared for independent clerk and verifier review."
+alignment:
+  namespace: E6Adjoint.Proofs
+  statements:
+  - source: "Theorem 1.1(1)-(3): sigma*-invariant length-66 rectangular Lefschetz collection N, fullness of the 72-object pure-bundle collection C1 of ranks <= 56 via all 352 Appendix A rows, minimal full Lefschetz decomposition L_min, M7 = S^{3w6}, and mutated prefix-truncated collection A_mut of support (8,8,8,6^8), conditional on PrintedInputsThm11."
+    lean: E6Adjoint.Proofs.Section4.theorem_1_1
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1.2(1)-(3): direct residual membership and orthogonality of E, F in R = N^perp, tau_R^m(E) and tau_R^m(F) for 0 <= m <= 11, exact functor isomorphisms tau_R = S_R[1], tau_R^6 = sigma_R[11], tau_R^12 = [22], S_R^6 = sigma_R[5], S_R^12 = [10], full 6-object collection C6, strong bipartite tilting collection T_col with End(bigoplus T_col) = k Q_{E6}, and exact equivalence R = D^b(E6), conditional on PrintedInputsThm12."
+    lean: E6Adjoint.Proofs.Section5.theorem_1_2
+    module: RegistryChallenge
+    status: proved

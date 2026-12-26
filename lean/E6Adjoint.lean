@@ -1,0 +1,16 @@
+import E6Adjoint.Foundations.TriangulatedSOD
+import E6Adjoint.Foundations.TriangulatedCalculus
+import E6Adjoint.Foundations.GluedVectorBundle
+import E6Adjoint.Foundations.GroupSchemeHomogeneous
+import E6Adjoint.Geometry.E6RootAndHomogeneous
+import E6Adjoint.Geometry.E6AdjointPinning
+import E6Adjoint.Geometry.Section5Pinning
+import E6Adjoint.Derived.DGAndQuiverE6
+import E6Adjoint.MainStatements
+import E6Adjoint.Combinatorics.GeometryBridge
+import E6Adjoint.Combinatorics.Proofs.Irreducibles
+import E6Adjoint.Combinatorics.Proofs.Section5Helpers
+import E6Adjoint.Proofs.Section3_Exceptionality
+import E6Adjoint.Proofs.Section4_Fullness
+import E6Adjoint.Proofs.Section5_Periodicity
+import E6Adjoint.Proofs.Section5_ResidualE6

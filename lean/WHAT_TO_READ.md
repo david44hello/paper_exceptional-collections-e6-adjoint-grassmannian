@@ -1,47 +1,40 @@
-# What is proved, and what is outside the formalization
+# Proof Guide — Kuznetsov and Smirnov's (2021) Conjecture Proved for the E6 Adjoint Variety
 
-The paper constructs a full exceptional collection of 72 `E6`-equivariant vector bundles on the adjoint Grassmannian `X = E6/P2` (Theorem 1.1) and proves that the residual category of its `Aut(X)`-invariant rectangular Lefschetz part is equivalent to `D^b(E6)` (Theorem 1.2). The proofs work in bounded derived categories of coherent sheaves on `X` and related homogeneous varieties and use the Borel–Weil–Bott theorem, monads, mutations, Serre functors and Fourier–Mukai transforms. Lean's mathematical library has abstract derived and triangulated categories, but not yet these categories of sheaves, their equivariant vector bundles, the Borel–Weil–Bott theorem or Fourier–Mukai transforms, so Theorems 1.1 and 1.2 are not formalized here. This folder proves the root-system data, the Borel–Weil–Bott weight computations, the rank counts and the combinatorial steps on which the proofs rest. [CLAIM_MAP.tsv](CLAIM_MAP.tsv) lists the paper's results and the formalized steps, each with its Lean theorem or the reason it is not formalized.
+Theorem numbers match version 1 of *Kuznetsov and Smirnov's (2021) Conjecture Proved for the E6 Adjoint Variety*.
 
-## How the paper's objects are written in Lean
+## 1. Headline Statements and Proofs
+- **Statements:** `E6Adjoint/MainStatements.lean` defines `Theorem_1_1_Statement` and `Theorem_1_2_Statement` on the homogeneous bundles `D.S_bundle`, contact extension `D.tildeTangent`, twist `T`, involution `sigmaStar`, admissibility data `hH, hN, hB0`, and residual functors `tauR, sigmaR, serreR`.
+- **Compared challenge/solution pair:** `RegistryChallenge.lean`, `RegistrySolution.lean`, and `comparator.json` expose `E6Adjoint.Proofs.Section4.theorem_1_1` and `E6Adjoint.Proofs.Section5.theorem_1_2` for `lake comparator` (`nanoda`).
+- **Sections 3–4 (Theorem 1.1):**
+  - `E6Adjoint/Proofs/Section3_Exceptionality.lean`: `lemma_3_1_vanish`, `lemma_3_2_Ttilde_O`, `lemma_3_2_O_Ttilde`, `lemma_3_2_Ttilde_Ttilde`, `lemma_3_2_Ttilde_exceptional`, `lemma_3_3_Ttilde_S1/S6`, `lemma_3_3_S1/S6_Ttilde`, `theorem_1_1_part1`, `C1_exceptional_and_pure`, `Lmin_and_mutated_exceptional`.
+  - `E6Adjoint/Proofs/Section4_Fullness.lean`: `dag_352_all_in_T` (strong induction over all 352/352 kernel-verified Appendix A rows), `theorem_1_1_part2`, `theorem_1_1_part3`, `theorem_1_1`.
+- **Section 5 (Theorem 1.2):**
+  - `E6Adjoint/Combinatorics/Proofs/Section5Helpers.lean`: `prop_3_4_all_T3_bbw`, `lemma_5_1_fromGrT`, `prop_5_4_toGrT`, `prop_5_4_euler_sl6_check`, and `e6PathAlgebra_aut_inner` (pure-algebra proof that every vertex-idempotent-fixing `k`-algebra automorphism of `k Q_{E₆}` is inner).
+  - `E6Adjoint/Geometry/Section5Pinning.lean`: `end_biproduct_iso_pathAlgebra_E6` (pure-category-theory proof of `End(⨁ T_col) ≃ₐ[k] PathAlgebra k E6Bipartite`) and `PrintedInputsThm12`.
+  - `E6Adjoint/Proofs/Section5_Periodicity.lean`: `lemma_5_1_direct_residual`, `lemma_5_2_tauR_powers`, `theorem_1_2_part1`, `lemma_5_2_serre_inv_obj`, `eq_5_4_C6_full_exceptional`, `prop_5_3_ext_table`, `prop_5_4_adjacent_ext`, `sigmaR_comm_tauR_obj`, `theorem_5_5_periodicity`.
+  - `E6Adjoint/Proofs/Section5_ResidualE6.lean`: Serre-duality Yoneda pairing non-degeneracy (`serre_pairing_nonzero`), four explicit derived mutations `(M, Q₂, Q₆, R₄)` producing the strong bipartite `E₆` tilting collection `T_col`, all five exact functor isomorphisms (`τ_ℛ ≅ 𝕊_ℛ[1]`, `τ_ℛ⁶ ≅ σ_ℛ[11]`, `τ_ℛ¹² ≅ [22]`, `𝕊_ℛ⁶ ≅ σ_ℛ[5]`, `𝕊_ℛ¹² ≅ [10]`), and `theorem_1_2`.
 
-- **Weights** (`E6P2/Defs/Roots.lean`). A weight `a₁ω₁ + ⋯ + a₆ω₆` of `E6` (Bourbaki numbering) is the vector `Fin 6 → ℤ` of its coordinates, coordinate `i` holding `a_{i+1}`; `mk a₁ a₂ a₃ a₄ a₅ a₆` builds it. The coordinate `a₂` is the twist by `𝒪_X(1)`. `cartan` is the Cartan matrix, `refl i` the simple reflection `s_{i+1}`, `rho = ω₁ + ⋯ + ω₆`, `sigma` the diagram automorphism. The positive roots `posRoots` are the nonzero vectors of norm 2 with coefficients in `{0, 1, 2, 3}` in the basis of simple roots; `leviRoots` are those with zero `α₂`-coefficient (the Levi factor `A5` of `P2`). `dimE6 λ` and `rankL λ` are Weyl's dimension formula for `E6` and for the Levi factor: `dim V(λ)` and the rank of the irreducible bundle `𝒮^λ`.
-- **The Borel–Weil–Bott computation** (`E6P2/Defs/BBW.lean`). `bbw ν` runs Bott's algorithm on `ν + ρ`: while a coordinate is negative, reflect at the first negative coordinate; a zero coordinate means `ν + ρ` is singular. The result is `singular` or `regular d w`, meaning cohomology `V(w)` in degree `d`, the number of reflections. `extProfile` lists the nonzero cohomology of a direct sum. `homSame` and `homOpp` are the decompositions of `(𝒮^{aω₁}(t))^∨ ⊗ 𝒮^{bω₁}` and `(𝒮^{aω₁}(t))^∨ ⊗ 𝒮^{bω₆}` printed in the proof of Lemma 3.1; `extIrr X Y` is `Ext^•(X, Y)` between irreducible objects computed from them (and their images under the diagram automorphism). The Borel–Weil–Bott theorem itself, which says that this computation gives the cohomology of the bundle, is not formalized.
-- **Collections** (`E6P2/Defs/Collection.lean`). An object is a kind (`𝒪`, `T̃_X`, `𝒮^{aω₁}`, `𝒮^{aω₆}`) and a twist. `C1` is the ordering of Theorem 1.1(2) as printed, `Lmin` the blocks of Theorem 1.1(3), `LminSpec` their objects as described there.
-- **Koszul targets** (`E6P2/Defs/Koszul.lean`). `KO`, `KU`, `KT` are the three families of Proposition 4.1(3). Tensor products with bundles whose Levi weight is minuscule are decomposed by the minuscule rule `tensorMinuscule`: the Levi-dominant weights `λ + w`, `w` running over the weights of the minuscule representation.
-- **The table of Appendix A** (`E6P2/Defs/Certificate.lean`): its 352 rows as printed (round, weight, rank, target mark, rule as text).
-- **The tables of Lemma 3.1 and Proposition 5.3** (`E6P2/Defs/Tables.lean`).
-- **Graded computations and rule checks** (`E6P2/Defs/Checks.lean`). The extended tangent bundle `T̃_X` is not irreducible; `toGrT`, `fromGrT` and `grTgrT` compute `Ext` with its graded pieces `𝒪 ⊕ 𝒮^{ω₄}(-1) ⊕ 𝒪(1)`. These are graded computations: if the graded `Ext` vanishes, so does the `Ext` with `T̃_X`, by long exact sequences that are not formalized; where the graded `Ext` does not vanish (Lemma 3.3 at the critical twist), the paper's cancellation by a connecting map is not formalized. `checkRow` checks a row of the table of Appendix A against its printed rule and the weights of the earlier rows (seeds, the `T̃`- and `M₂`-rows, the filtrations of `V(ω₁) ⊗ 𝒮^μ`, `V(ω₆) ⊗ 𝒮^μ`, `V(ω₂) ⊗ 𝒮^μ`, and the monads `M₁, M₆` and `Λ²(M₁), Λ²(M₆)` tensored with `𝒮^μ`), decomposing every tensor product by the minuscule rule; symmetric squares are obtained as multiset differences.
+## 2. Scope and Explicit Interface Boundary (`PrintedInputsThm11` and `PrintedInputsThm12`)
+This is a **partial** formalization: all cited external theorems and unformalized geometric sheaf-level steps enter as typed structure fields in `E6Adjoint/Geometry/E6AdjointPinning.lean` (`PrintedInputsThm11`) and `E6Adjoint/Geometry/Section5Pinning.lean` (`PrintedInputsThm12`), with zero custom `axiom` declarations.
+- **Cited external printed theorems:** `[Bot57, Thm IV' p. 228]` / `[Wey03, Cor 4.1.9 p. 115, §5.1]` (BBW and Levi `A₅` filtrations), `[Har77, III.7]` / `[BK89]` / `[Bon89]` (Serre duality `𝕊_X = (-)(-11)[21]`, admissibility, cyclic prefix rotation, codimension-1 orthogonal complement), `[BKS21, Thm 3.1 p. 19 & App A.1 p. 32]`, `[Smi26, Thm 1.1 p. 2, Lem 3.2(4), Lem 4.8, Prop 4.11]`, `[Ver96]` (Verdier octahedral property on `D^b(X)`), `[Gab72]` / `[Bon89]` / `[KS20]` (`D^b(A₂)` classification), `[Bon89, Thm 6.2]` / `[Kel94]` (tilting equivalence), `[RZ03]` / `[Yek99]` / `[Kel94]` (two-sided tilting bimodule rigidity).
+- **Paper-specific geometric steps assumed as typed interface fields:**
+  1. Section 2.1 bundle and contact pinning (`cohAll`, `O_iso_S0`, `Ttilde_twist_pure`, `sigma_*`, `contact_triangles`).
+  2. Propositions 2.1–2.2 monad and exterior-power Postnikov filtrations (`monad_M2_triangles`, `filt_Vn`, `monad_Mn_filt`, `monad_L2_filt`, `monad_end_filt`; exact binomial multiplicities and alternating `K₀` rank conservation `= 0` are kernel-verified in `monad_alt_rank_conservation`).
+  3. Lemma 3.3 critical-twist Schur non-lifting (`schur_root_nonlifting`, gated on the kernel-verified root obstruction `lemma_3_3_root_witness`).
+  4. Proposition 4.1(1)–(2) `F₄/P₁` zero-locus category, restriction triangle `T̃_Y(t) → T̃_X|_{Y_s}(t) → 𝒰_Y(t)`, and Koszul filtrations (`f4_smirnov_koszul_data`; Proposition 4.1(1) Koszul acyclicity and Proposition 4.1(3) spanning are proved).
+  5. Proposition 4.2 relative-BBW Fourier–Mukai Postnikov filtrations (`cayley_bks21_fm`; all 14 `D₅ → L_{1,2}` branchings and 44 Cayley rows are kernel-verified and Proposition 4.2(1) pullback is proved).
+  6. Proposition 5.4 Euler-operator surjectivity (`bbw_euler_composition_surj` in `PrintedInputsThm12`, gated on `prop_5_4_euler_sl6_check` `27 · 27 = 650 + 78 + 1`; rank-nullity `729 - 728 = 1` and the long exact sequence are proved in `prop_5_4_adjacent_ext`).
 
-## What is proved
+## 3. Complete 352 / 352 Kernel-Verified Appendix A DAG and Geometry Bridge
+- `E6Adjoint/Combinatorics/Proofs/CayleyAndMonadEnd.lean`: all **352 / 352** Appendix A rows (`appA_all_352_verified`, `checkAll352_eq_replicate`), including all 14 `D₅ → L_{1,2}` branchings (`cayleyBranch_dim_check`), all 10 × 27 `[BKS21, Thm 3.1]` activations, all 44 Cayley rows, all 3 `MonadEnd` rows (`319, 342, 343`), and exact alternating `K₀` rank conservation (`monad_alt_rank_conservation`).
+- `E6Adjoint/Combinatorics/GeometryBridge.lean`: exact equality between combinatorial `Wt/cartan/refl/sigma/dualL/LDom/r.rank` and geometric `E6Weight/e6CartanMatrix/e6SimpleRefl/sigmaWeight/lp2Dual/IsLP2Dominant/lp2Rank` across all 352 rows (`certTable_all_LDom`, `lp2Rank_certTable_eq`, `lemma_3_3_root_witness`).
 
-Using only Lean's three standard axioms:
+## 4. Reusable Pure-Mathlib Foundations
+- `E6Adjoint/Foundations/TriangulatedSOD.lean` and `TriangulatedCalculus.lean`: triangulated semiorthogonal decompositions, mutations, Karoubian retract closure, Postnikov filtration calculus, Lefschetz minimality criterion, and codimension-1 fullness transfer.
+- `E6Adjoint/Foundations/GluedVectorBundle.lean` and `GroupSchemeHomogeneous.lean`: glued locally free bundles and Hopf-algebraic principal/homogeneous bundles.
 
-- **Root data (Sections 1, 2.1):** 36 positive roots, 15 for the Levi factor, `dim X = 21`; the highest root is `ω₂`; the 21 weights of the tangent space at the base point sum to `11ω₂` (Fano index 11); the 72 roots are distinct weights containing `ω₂` and permuted by the simple reflections (the 72 behind `rk K_0(X) = 72`).
-- **Ranks and dimensions:** the ranks `6, 21, 56` of `𝒮^{kω₁}`, `𝒮^{kω₆}`, `15` of `𝒮^{ω₅}`, `𝒮^{ω₃}`, `20` of `𝒮^{ω₄}`, `35` of `𝒮^{ω₁+ω₆}`; the rank counts of Proposition 2.1 (`6 + 15 + 6 = 27 = dim V(ω₁)`, `1 + 20 + 36 + 20 + 1 = 78 = dim V(ω₂)`) and of Proposition 2.2 (`105`, `175 + 280`, `315 + 1050`, the binomial coefficients `C(15, k)`); the dimensions `27, 351, 3003, 650, 78`.
-- **Duality (Section 2.1):** the paper's formula for `(𝒮^λ)^∨` equals `−w₀(λ)` for the longest element `w₀` of the Weyl group of the Levi factor, for every weight; and `𝒮^{ω₁} ⊗ 𝒮^{ω₆} = 𝒮^{ω₁+ω₆} ⊕ 𝒪_X(1)`.
-- **Lemma 3.1, all parts, with the images under the diagram automorphism:** the Borel–Weil–Bott computation gives exactly the printed nonzero `Ext` groups (`Hom = V((b−a)ω₁)`, `Ext⁶` and `Ext¹⁵` for `a = b = 3`, `Ext⁴, Ext¹⁰, Ext¹¹, Ext¹⁷` for the opposite pair) and zero otherwise, for `0 ≤ t ≤ 10`, and the printed statements for the negative twists.
-- **Borel–Weil–Bott inputs of Lemmas 3.2, 3.3, Proposition 3.4, Proposition 4.1, Lemma 5.1, Propositions 5.3, 5.4:** selected printed values, including the full 12-column table of Proposition 5.3 (the column `k = 11`, which the paper obtains from Serre duality, is computed directly).
-- **Graded inputs with `T̃_X` (Lemmas 3.2, 3.3, 5.1):** `Ext` of the graded pieces of `T̃_X(t)` against `𝒪_X` (`1 ≤ t ≤ 9`), against itself (`2 ≤ t ≤ 9`), against `𝒮^{kω₁}`, `𝒮^{kω₆}` in both directions away from the critical twist, the two terms `V(kω₆)` in degrees 1 and 0 at the critical twist `t = 1 − k`, and against `E = 𝒮^{3ω₁}(-1)` and `F = 𝒮^{3ω₆}(-1)` (`0 ≤ t ≤ 10`).
-- **Exceptionality, irreducible pairs (Proposition 3.4):** in the ordering of Theorem 1.1(2) and in the Lefschetz decomposition of Theorem 1.1(3), every backward pair of irreducible bundles has vanishing `Ext` by the Borel–Weil–Bott computation. Pairs involving `T̃_X` are not covered.
-- **Theorem 1.1, the object lists:** the ordering of Theorem 1.1(2) consists of the 66 objects of the rectangular collection and the six bundles of rank 56; the blocks of Theorem 1.1(3) have sizes `(8, 8, 8, 6⁸)` and consist of the printed twist ranges; the starting block is invariant under the diagram automorphism.
-- **Proposition 3.4:** the quadratic form `x₁² + x₁x₂ + x₂²` is positive definite.
-- **Proposition 4.1(3):** the three families of target bundles have 51, 91 and 132 distinct weights, 153 in all.
-- **Appendix A:** the table has 352 rows with distinct Levi-dominant weights; every printed rank is the rank of its weight; the rows marked as targets are exactly the 153 targets; Round 0 has 81 rows. For 305 rows (61 seeds, 10 `T̃`-rows, 10 `M₂`-rows, 96 filtration rows, 78 rows of the monads `M₁, M₆` and 50 rows of `Λ²(M₁), Λ²(M₆)`), the printed rule applies: the row's weight is produced from weights of earlier rows (once, where the rule needs multiplicity one). These are local checks; the 3 end-term rows and the 44 Cayley-plane rows are not checked.
+## 5. Verification and Audit
+- Run `bash scripts/check.sh` to verify `FROZEN_STATEMENTS_SHA256SUMS`, source hygiene (`scripts/audit.py --scan`), full compilation (`lake --no-cache build`), and kernel dependency audit of every declaration in `CLAIM_MAP.tsv`.
+- Run `lake env lean PrintAxioms.lean` to inspect all 87 headline declarations directly; every declaration uses only `[propext, Classical.choice, Quot.sound]`.
 
-Given two of the paper's statements about derived categories as explicit hypotheses:
-
-- **Theorem 1.2(2), the deduction:** in any group in which a central element plays the shift, `𝕊 = τ^{−11}[21]` (Lemma 5.2), `τ⁶ = σ[11]` (Theorem 5.6) and `σ² = 1` give `τ = 𝕊[1]`, `τ¹² = [22]`, `𝕊⁶ = σ[5]`, `𝕊¹² = [10]`. The two inputs are not proved here.
-
-## Where a Lean proof takes another route
-
-- **Proposition 5.3, column `k = 11`.** The paper derives it from Serre duality; Lean runs the Borel–Weil–Bott computation on the printed decompositions at `k = 11`.
-
-## What is outside the formalization
-
-- Theorems 1.1 and 1.2 themselves, and the results of Kuznetsov–Smirnov, Belmans–Kuznetsov–Smirnov, Smirnov, Faenzi–Manivel and Bondal that they use.
-- The Borel–Weil–Bott theorem, the tensor-product decompositions of the Levi factor's representations (the printed decompositions and the minuscule rule are used as given), Propositions 2.1, 2.2 as statements about bundles and complexes (the deduction rules of Appendix A rest on them), Lemmas 3.2, 3.3, Proposition 3.4, Propositions 4.1, 4.2, Theorem 4.3, Lemma 5.2, Proposition 5.4, Theorems 5.5, 5.6 as statements about derived categories, the passage from graded pieces to `T̃_X`, the rows of Appendix A whose rules are not checked, and Section 6.
-
-## How this release was checked
-
-- `bash scripts/check.sh` exits with the three lines shown in [README.md](README.md).
-- For each of the 32 theorems, `#print axioms` reports only Lean's standard axioms (see [AUDIT.md](AUDIT.md); `PrintAxioms.lean` prints all 32).
+Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0; see `LICENSE`.

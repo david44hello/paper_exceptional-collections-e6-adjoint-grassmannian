@@ -3,7 +3,11 @@
 set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
 
-for file in lean-toolchain lakefile.toml lake-manifest.json E6P2.lean CLAIM_MAP.tsv; do
+if [[ ${1:-} == --test ]]; then
+    exec python3 -B scripts/audit.py --test
+fi
+
+for file in lean-toolchain lakefile.toml lake-manifest.json E6Adjoint.lean CLAIM_MAP.tsv; do
     if [[ ! -s "$file" ]]; then
         echo "Missing or empty release input: $file" >&2
         exit 1
@@ -14,7 +18,7 @@ if [[ ! -s FROZEN_STATEMENTS_SHA256SUMS ]]; then
     echo "Missing or empty release input: FROZEN_STATEMENTS_SHA256SUMS" >&2
     exit 1
 fi
-(cd .. && sha256sum -c lean/FROZEN_STATEMENTS_SHA256SUMS)
+sha256sum -c FROZEN_STATEMENTS_SHA256SUMS
 
 python3 -B scripts/audit.py --scan
 

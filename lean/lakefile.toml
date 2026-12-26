@@ -1,17 +1,17 @@
-# Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
-name = "exceptional_collections_e6_adjoint"
-version = "0.1.0"
-defaultTargets = ["E6P2"]
-
-[leanOptions]
-pp.unicode.fun = true
-autoImplicit = false
-relaxedAutoImplicit = false
+name = "e6adjoint"
+version = "0.2.0"
+defaultTargets = ["E6Adjoint", "RegistrySolution"]
 
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4.git"
-rev = "v4.35.0"
+rev = "v4.37.1"
 
 [[lean_lib]]
-name = "E6P2"
+name = "E6Adjoint"
+
+[[lean_lib]]
+name = "RegistryChallenge"
+
+[[lean_lib]]
+name = "RegistrySolution"
