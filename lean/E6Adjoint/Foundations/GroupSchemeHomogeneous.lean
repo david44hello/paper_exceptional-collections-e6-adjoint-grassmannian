@@ -1,15 +1,21 @@
-import Mathlib.AlgebraicGeometry.Scheme
-import Mathlib.AlgebraicGeometry.Modules.Sheaf
-import Mathlib.AlgebraicGeometry.Gluing
-import Mathlib.AlgebraicGeometry.Pullbacks
-import Mathlib.RingTheory.HopfAlgebra.Basic
-import Mathlib.RingTheory.HopfAlgebra.MonoidAlgebra
-import Mathlib.RingTheory.Bialgebra.Hom
-import Mathlib.RingTheory.Bialgebra.Convolution
-import Mathlib.RingTheory.HopfAlgebra.Convolution
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.Data.Rat.Defs
-import E6Adjoint.Foundations.GluedVectorBundle
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Revised for version 2. Earlier material retains its original terms.
+module
+
+public import Mathlib.AlgebraicGeometry.Scheme
+public import Mathlib.AlgebraicGeometry.Modules.Sheaf
+public import Mathlib.AlgebraicGeometry.Gluing
+public import Mathlib.AlgebraicGeometry.Pullbacks
+public import Mathlib.RingTheory.HopfAlgebra.Basic
+public import Mathlib.RingTheory.HopfAlgebra.MonoidAlgebra
+public import Mathlib.RingTheory.Bialgebra.Hom
+public import Mathlib.RingTheory.Bialgebra.Convolution
+public import Mathlib.RingTheory.HopfAlgebra.Convolution
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.Data.Rat.Defs
+public import E6Adjoint.Foundations.GluedVectorBundle
+
+@[expose] public section
 
 /-!
 # Shared Algebraic-Geometry Foundation: Affine Group Schemes, Equivariant Modules `Coh_G(X)`,

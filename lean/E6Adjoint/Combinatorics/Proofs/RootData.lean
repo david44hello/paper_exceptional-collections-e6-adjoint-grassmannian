@@ -1,8 +1,13 @@
--- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
-import E6Adjoint.Combinatorics.Defs.Roots
-import E6Adjoint.Combinatorics.Defs.BBW
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.Ring
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Revised for version 2. Earlier material retains its original terms.
+module
+
+public import E6Adjoint.Combinatorics.Defs.Roots
+public import E6Adjoint.Combinatorics.Defs.BBW
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 /-!
 # Root data of `E₆` and `X = E₆/P₂`: root counts, Fano index, ranks and dimensions

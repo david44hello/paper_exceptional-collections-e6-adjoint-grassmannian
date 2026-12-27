@@ -1,17 +1,23 @@
-import Mathlib.CategoryTheory.Triangulated.Orthogonal
-import Mathlib.CategoryTheory.Triangulated.Subcategory
-import Mathlib.CategoryTheory.Triangulated.Adjunction
-import Mathlib.CategoryTheory.Triangulated.Yoneda
-import Mathlib.CategoryTheory.Linear.Basic
-import Mathlib.Algebra.Homology.DerivedCategory.Basic
-import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
-import Mathlib.Algebra.Homology.DerivedCategory.Linear
-import Mathlib.Algebra.Homology.DerivedCategory.TStructure
-import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughProjectives
-import Mathlib.Algebra.Category.ModuleCat.Basic
-import Mathlib.Algebra.Category.ModuleCat.Projective
-import Mathlib.LinearAlgebra.Dual.Defs
-import Mathlib.Data.Rat.Defs
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Revised for version 2. Earlier material retains its original terms.
+module
+
+public import Mathlib.CategoryTheory.Triangulated.Orthogonal
+public import Mathlib.CategoryTheory.Triangulated.Subcategory
+public import Mathlib.CategoryTheory.Triangulated.Adjunction
+public import Mathlib.CategoryTheory.Triangulated.Yoneda
+public import Mathlib.CategoryTheory.Linear.Basic
+public import Mathlib.Algebra.Homology.DerivedCategory.Basic
+public import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
+public import Mathlib.Algebra.Homology.DerivedCategory.Linear
+public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
+public import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughProjectives
+public import Mathlib.Algebra.Category.ModuleCat.Basic
+public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Mathlib.LinearAlgebra.Dual.Defs
+public import Mathlib.Data.Rat.Defs
+
+@[expose] public section
 
 /-!
 # Shared Triangulated Foundation: Semiorthogonal Decompositions, Admissible Subcategories,

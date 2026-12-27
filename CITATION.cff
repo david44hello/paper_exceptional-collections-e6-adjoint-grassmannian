@@ -9,7 +9,6 @@ authors:
 version: "v2"
 date-released: 2026-12-27
 repository-code: "https://github.com/david44hello/paper_exceptional-collections-e6-adjoint-grassmannian"
-license: "Apache-2.0"
 preferred-citation:
   type: article
   title: "Kuznetsov and Smirnov's (2021) Conjecture Proven for the E6 Adjoint Variety"

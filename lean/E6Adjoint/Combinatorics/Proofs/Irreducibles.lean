@@ -1,6 +1,11 @@
--- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
-import E6Adjoint.Combinatorics.Defs.Collection
-import E6Adjoint.Combinatorics.Defs.Tables
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Revised for version 2. Earlier material retains its original terms.
+module
+
+public import E6Adjoint.Combinatorics.Defs.Collection
+public import E6Adjoint.Combinatorics.Defs.Tables
+
+@[expose] public section
 
 /-!
 # The cohomology profiles in Lemma 3.1

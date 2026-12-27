@@ -1,5 +1,8 @@
-/- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE. -/
-import E6Adjoint
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Revised for version 2. Earlier material retains its original terms.
+module
+
+public import E6Adjoint
 
 /-!
 # Solution module

@@ -1,25 +1,29 @@
-import E6Adjoint.Geometry.E6AdjointPinning
-import E6Adjoint.Combinatorics.Proofs.Section5Helpers
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Revised for version 2. Earlier material retains its original terms.
+module
+
+public import E6Adjoint.Geometry.E6AdjointPinning
+public import E6Adjoint.Derived.Composition
+public import E6Adjoint.Combinatorics.Proofs.Section5Helpers
+
+@[expose] public section
 
 /-!
 # Section 5 (`Theorem 1.2`) Pure Biproduct Endomorphism Algebra & External-Theorem Interface
 
 ## 1. Pure Category-Theory Theorem (`end_biproduct_iso_pathAlgebra_E6`)
-Proves with ZERO assumptions that for ANY 6-object family `T : Fin 6 → 𝒞` in a `k`-linear
+Proves the following for a 6-object family `T : Fin 6 → 𝒞` in a `k`-linear
 category with finite biproducts whose `Hom(T i, T j)` is 1-dimensional over `k` on the 6
 diagonals and the 5 bipartite `E₆` arrows (`0 → 1`, `0 → 4`, `2 → 4`, `3 → 4`, `3 → 5`) and
 zero on the other 25 pairs:
   `Nonempty (End (⨁ T) ≃ₐ[k] PathAlgebra k E6Bipartite)`.
 
 ## 2. External Printed-Theorem Interface (`PrintedInputsThm12`)
-Extends `PrintedInputsThm11` with ONLY external printed theorems of others (ZERO claims proved by
-the paper itself — Lemmas 5.1–5.2, Equation (5.4), Propositions 5.3–5.4, Theorem 5.5,
-Theorem 5.6, and Theorem 1.2(1)–(3) are all proved in `E6Adjoint/Proofs/Section5_ResidualE6.lean`):
+Extends `PrintedInputsThm11` with the following hypotheses.
 - `[Ver96]` Verdier's theorem: `IsTriangulated (BoundedCoherentDerived D.X.X)` (octahedral property);
 - `[Gab72]` / `[Bon89]` Gabriel's theorem for `D^b(A₂)` on `ℛ.FullSubcategory`;
-- `[Bot57]` / `[Wey03]` / `[FH91]` Schur's lemma + global generation surjectivity of the
-  `E₆`-equivariant composition `Hom(E, Hom(𝒮^{2ω₁}, 𝒮^{3ω₁}) ⊗ 𝒮^{2ω₁}) → Hom(E, 𝒮^{3ω₁})`
-  (wired directly to `prop_5_4_bbw_proof` and `prop_5_4_euler_sl6_check`);
+- Degree-zero BBW and the base-point identifications for the section spaces in Proposition 5.4.
+  The evaluation triangle and the surjectivity of its first map on Hom are proved from them.
 - `[Bon89, Thm 6.2]` / `[BK90]` / `[Kel94]` Bondal–Keller tilting equivalence from a full strong
   exceptional collection with `End(⨁ T_col) ≃ₐ[k] k Q_{E_6}` to `DbE6 k`;
 - `[RZ03]` / `[Yek99]` / `[Kel94]` two-sided tilting bimodule rigidity for dg-enhanced
@@ -525,10 +529,9 @@ inductive IsDGEnhancedAutoequiv
   `[Gab72]`/`[Bon89]` Gabriel's theorem for `D^b(A₂)` on `ℛ` (`gabriel_A2_R`), `[Bon89, Thm 6.2]`/`[Kel94]`
   tilting equivalence (`bondal_keller_tilting_E6`), and `[RZ03]`/`[Yek99]`/`[Kel94]` two-sided tilting
   bimodule rigidity (`dg_autoequiv_inner_rigidity`).
-- **Transparent Section 5 geometric bridge:** `bbw_euler_composition_surj` packages the Prop 5.4 single-object
-  left mutation `W → 𝒮^{3ω₁} → K₁` (`dim Hom(E, W) = 729`, `dim Hom(E, 𝒮^{3ω₁}) = 728`, higher Ext
-  vanishing, and Schur-lemma surjectivity of `(E ⟶ W) → (E ⟶ 𝒮^{3ω₁})`), wired to the kernel-verified
-  `E₆` dimension check `27·27 = 650 + 78 + 1` (`prop_5_4_euler_sl6_check`).
+- **Section 5 inputs:** `bbw_degree_zero` and the geometric data `section_at_point`.
+  The cone, its orthogonality, and the rank and surjectivity of the evaluation map
+  follow from these in `evaluation_and_composition`.
 - All remaining Section 5 proofs — Lemma 5.1, Lemma 5.2 (`τ_ℛ^m` & `𝕊_ℛ`), Eq. (5.4), Prop 5.3 Ext table,
   Prop 5.4 rank-nullity + LES (`729 - 728 = 1`), Theorem 5.5 periodicity (`τ_ℛ⁶(F) ≅ E[11]`),
   `End_ℛ(⨁ T_col) ≃ₐ[k] k Q_{E_6}`, `e6PathAlgebra_aut_inner`, all 4 derived mutations & 5 exact functor
@@ -566,29 +569,23 @@ structure PrintedInputsThm12
   /-- **Generic `[Gab72]` / `[Bon89]` Gabriel's Theorem for `D^b(A₂)` on `ℛ.FullSubcategory`**
   (used in Theorem 5.5). -/
   gabriel_A2_R : GabrielA2Property k ℛ.FullSubcategory
-  /-- **`[Bot57]` / `[Wey03]` / `[FH91]` Schur's lemma + global generation of `𝒮^{ω₁}`, `𝒮^{ω₆}`
-  for the single-object left mutation `W ⟶ 𝒮^{3ω₁} ⟶ K₁ ⟶ W[1]` across `𝒮^{2ω₁}`
-  (wired directly to `prop_5_4_bbw_proof` and `prop_5_4_euler_sl6_check`):**
-  gives `dim Hom(E, W) = 729`, `dim Hom(E, 𝒮^{3ω₁}) = 728`, higher Ext vanishing, and surjectivity
-  of the `E₆`-equivariant composition map `(E ⟶ W) → (E ⟶ 𝒮^{3ω₁})`.
-  (Proposition 5.4 `Ext^•_ℛ(E, τ_ℛ E) = k[+1]` is then PROVED by rank-nullity `729 - 728 = 1` + LES!) -/
-  bbw_euler_composition_surj :
-    (dimE6 (mk 1 0 0 0 0 0) * dimE6 (mk 0 0 0 0 0 1) =
-      dimE6 (mk 1 0 0 0 0 1) + dimE6 (mk 0 1 0 0 0 0) + 1 ∧
-     dimE6 (mk 1 0 0 0 0 1) = 650 ∧ dimE6 (mk 0 1 0 0 0 0) = 78) →
-    let S2w1 := pureCohObj (D.S_bundle (2 • fundWeight 0) (isLP2Dominant_nsmul_omega1 2)) hCore.cohS2w1
-    let S3w1 := pureCohObj (D.S_bundle (3 • fundWeight 0) (isLP2Dominant_nsmul_omega1 3)) hCore.cohS3w1
-    let E := T.inverse.obj S3w1
-    ∃ (W K1 : BoundedCoherentDerived D.X.X) (tri : Triangle (BoundedCoherentDerived D.X.X))
-      (h1 : tri.obj₁ = W) (h2 : tri.obj₂ = S3w1) (h3 : tri.obj₃ = K1),
-      tri ∈ distTriang (BoundedCoherentDerived D.X.X) ∧
-      triangulatedSpan (fun Y => Y = S2w1) W ∧
-      ExtVanish S2w1 K1 ∧
-      (∀ p : ℤ, p ≠ 0 → Subsingleton (E ⟶ W⟦p⟧)) ∧
-      (∀ p : ℤ, p ≠ 0 → Subsingleton (E ⟶ S3w1⟦p⟧)) ∧
-      Module.Finite k (E ⟶ W) ∧ Module.Finite k (E ⟶ S3w1) ∧
-      Module.finrank k (E ⟶ W) = 729 ∧ Module.finrank k (E ⟶ S3w1) = 728 ∧
-      Function.Surjective (fun f : E ⟶ W => f ≫ eqToHom h1.symm ≫ tri.mor₁ ≫ eqToHom h2)
+  /-- Degree-zero part of absolute BBW and the Weyl dimension formula,
+  for the irreducible pairs computed by `extIrr`. -/
+  bbw_degree_zero : ∀ (X Y : Obj) (ws : List Wt),
+    extIrr X Y = some (ws.map fun w => (0, w)) →
+    let A := namedObj D hCore P11.cohAll T X
+    let B := namedObj D hCore P11.cohAll T Y
+    Module.Finite k (A ⟶ B) ∧ (Module.finrank k (A ⟶ B) : ℚ) = (ws.map dimE6).sum ∧
+      ∀ p : ℤ, p ≠ 0 → Subsingleton (A ⟶ B⟦p⟧)
+  /-- The homogeneous-bundle identifications at the base point of §5.4.
+  The three restrictions are contraction, multiplication, and the infinitesimal
+  action on cubics. They respect composition. The two 27-dimensional systems
+  are globally generated and the two target factors irreducible.
+  The global composition is proved surjective in `Composition.lean`. -/
+  section_at_point :
+    let A := pureCohObj (D.S_bundle (2 • fundWeight 0) (isLP2Dominant_nsmul_omega1 2)) hCore.cohS2w1
+    let B := pureCohObj (D.S_bundle (3 • fundWeight 0) (isLP2Dominant_nsmul_omega1 3)) hCore.cohS3w1
+    Nonempty (EulerFiber.SectionData k (T.inverse.obj B) A B)
   /-- **`[Bon89, Thm 6.2]` / `[BK90]` / `[Kel94]` Bondal–Keller Tilting Equivalence:**
   any full strong exceptional collection `T_col : Fin 6 → ℛ` with `End_ℛ(⨁ T_col) ≃ₐ[k] k Q_{E_6}`
   induces an exact `k`-linear triangulated equivalence `Φ : ℛ.FullSubcategory ≌ DbE6 k`. -/

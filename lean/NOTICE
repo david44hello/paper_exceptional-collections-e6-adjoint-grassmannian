@@ -1,0 +1,24 @@
+Copyright (C) Dave Goel 2026--now.
+
+All rights reserved for new material, subject to the following prior grants.
+
+The earlier Lean source, configuration, scripts and documentation at
+https://github.com/david44hello/paper_exceptional-collections-e6-adjoint-grassmannian/tree/96651dc41eb8dc9d06fbda5a65ee42ee4f9d66aa/lean
+retain the Apache License, Version 2.0. The revised Lean files use the module
+system. Additional proofs and changes to the hypotheses, documentation and
+verification manifest appear in this revision.
+
+E6Adjoint/Foundations/BundleExtension.lean adapts the following sources
+under the Apache License, Version 2.0.
+
+* Dave Goel, KPOrth/Purity/Stage2PurityFoundations.lean and
+  KPOrth/Purity/BundleOpsAndSubgroups.lean at revision
+  a56f0a541c1a6becf0981c7c3ce2fd5e69749bbd.
+* The Stacks Project in Lean / axiom_stacks, Axiom Math,
+  https://stacks.axiommath.ai/
+  StacksFrontier/Algebra/Category/ModuleCat/Sheaf/EpiLocallySurjective.lean
+  as included in that revision. The local lifting proof has been specialized
+  to opens and rewritten using Mathlib's sheafification results.
+
+The Apache License text is in licenses/Apache-2.0.txt.
+The external Mathlib dependency is pinned in lake-manifest.json.

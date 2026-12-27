@@ -1,1 +1,13 @@
 Copyright (C) Dave Goel 2026--now.
+
+Earlier material in the lean/ tree at public revision
+96651dc41eb8dc9d06fbda5a65ee42ee4f9d66aa retains its Apache License,
+Version 2.0 terms.
+
+lean/E6Adjoint/Foundations/BundleExtension.lean adapts material under the
+Apache License, Version 2.0 from Dave Goel (KPOrth at revision
+a56f0a541c1a6becf0981c7c3ce2fd5e69749bbd) and The Stacks Project in Lean /
+axiom_stacks (Axiom Math, https://stacks.axiommath.ai/).
+
+See lean/NOTICE for full file-level details and LICENSE-APACHE or
+lean/licenses/Apache-2.0.txt for the Apache License, Version 2.0 text.

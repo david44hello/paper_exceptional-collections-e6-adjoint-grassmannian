@@ -1,15 +1,21 @@
-import E6Adjoint.Foundations.TriangulatedSOD
-import E6Adjoint.Foundations.GluedVectorBundle
-import E6Adjoint.Foundations.GroupSchemeHomogeneous
-import E6Adjoint.Geometry.E6RootAndHomogeneous
-import E6Adjoint.Derived.DGAndQuiverE6
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Revised for version 2. Earlier material retains its original terms.
+module
+
+public import E6Adjoint.Foundations.TriangulatedSOD
+public import E6Adjoint.Foundations.GluedVectorBundle
+public import E6Adjoint.Foundations.GroupSchemeHomogeneous
+public import E6Adjoint.Geometry.E6RootAndHomogeneous
+public import E6Adjoint.Derived.DGAndQuiverE6
+
+@[expose] public section
 
 /-!
-# Exact Typed Statements of Theorems 1.1 and 1.2 of the paper on Real Geometric Objects
+# Conditional conclusions for Theorems 1.1 and 1.2
 
-Every single object, index, twist, support partition, mutation, residual category, induced
-polarization, Serre functor, and derived equivalence `ℛ ≃ D^b(E₆)` matches
-`exceptional_collections_e6_adjoint_grassmannian.tex` verbatim.
+The statements use the supplied geometric data. The invariance is for the
+diagram involution, and minimality compares decompositions of length 11.
+The natural isomorphisms below do not impose additional shift equations.
 
 - **Theorem 1.1(1):** `ℬ₀` is `σ^*`-invariant and extends to a `σ^*`-invariant rectangular
   Lefschetz exceptional collection `𝒩 = ⟨ℬ₀(0), ..., ℬ₀(10)⟩` of length `66` in `D^b(X)`.
@@ -24,7 +30,7 @@ polarization, Serre functor, and derived equivalence `ℛ ≃ D^b(E₆)` matches
 - **Theorem 1.2(1):** `E := 𝒮^{3ω₁}(-1)` and `F := 𝒮^{3ω₆}(-1)` lie directly in `ℛ = 𝒩^⊥`,
   are mutually orthogonal, and `τ_ℛ^m(E) ≅ L_𝒩(𝒮^{3ω₁}(m-1))`,
   `τ_ℛ^m(F) ≅ L_𝒩(𝒮^{3ω₆}(m-1))` for all `0 ≤ m ≤ 11`.
-- **Theorem 1.2(2):** Exact functor isomorphisms on `ℛ`:
+- **Theorem 1.2(2):** Natural isomorphisms of the given functors on `ℛ`:
   `τ_ℛ ≅ 𝕊_ℛ[1]`, `τ_ℛ^6 ≅ σ^*[11]`, `τ_ℛ^{12} ≅ [22]`, `𝕊_ℛ^6 ≅ σ^*[5]`, `𝕊_ℛ^{12} ≅ [10]`,
   and `τ_ℛ^6(F) ≅ E[11]`, `τ_ℛ^6(E) ≅ F[11]`.
 - **Theorem 1.2(3):** `𝒞₆ = (τ_ℛ² F, τ_ℛ³ F, τ_ℛ E, τ_ℛ⁴ F, τ_ℛ² E, τ_ℛ³ E)` is a full
@@ -272,7 +278,7 @@ def IsGeometricTwistAndSigma
       pureCohObj (D.S_bundle (sigmaWeight lam) (isLP2Dominant_sigma lam hlam)) h2))
 
 /-- **Statement of Theorem 1.1(1)–(3) of the paper on real geometric objects in `D^b(X)`:**
-all three parts (`Aut(X)`-invariant rectangular Lefschetz collection `𝒩` of length 66,
+all three parts (`σ^*`-invariant rectangular Lefschetz collection `𝒩` of length 66,
 full 72-object pure-bundle exceptional collection `𝒞₁` of ranks `≤ 56`, and minimal full
 Lefschetz decomposition `ℒ_min` + right-mutated literal prefix-truncated minimal full Lefschetz
 exceptional collection of support partition `(8, 8, 8, 6^8)`), wired directly to the homogeneous
@@ -333,7 +339,7 @@ def Theorem_1_1_Statement
 and [KS21, Conjecture 1.8] for `E₆`), wired directly to `D : E6AdjointObjects k`:**
 - (1) `E = 𝒮^{3ω₁}(-1)` and `F = 𝒮^{3ω₆}(-1)` lie directly in `ℛ = 𝒩^⊥`, are mutually
   orthogonal, and `τ_ℛ^m(E) ≅ L_𝒩(𝒮^{3ω₁}(m-1))`, `τ_ℛ^m(F) ≅ L_𝒩(𝒮^{3ω₆}(m-1))` (`0 ≤ m ≤ 11`).
-- (2) Exact functor isomorphisms `τ_ℛ ≅ 𝕊_ℛ[1]`, `τ_ℛ^6 ≅ σ^*[11]`, `τ_ℛ^{12} ≅ [22]`,
+- (2) Natural isomorphisms of the given functors `τ_ℛ ≅ 𝕊_ℛ[1]`, `τ_ℛ^6 ≅ σ^*[11]`, `τ_ℛ^{12} ≅ [22]`,
   `𝕊_ℛ^6 ≅ σ^*[5]`, `𝕊_ℛ^{12} ≅ [10]`, and `τ_ℛ^6(F) ≅ E[11]`, `τ_ℛ^6(E) ≅ F[11]`.
 - (3) Full 6-object exceptional collection `𝒞₆`, strong bipartite tilting collection
   `(T₁, ..., T₆)` with `End_ℛ(⨁ T_i) ≃ₐ[k] k Q_{E_6}`, and exact triangulated equivalence
@@ -435,7 +441,7 @@ def Theorem_1_2_Statement
          leftMutationObj hN (twistByInt D T ((m : ℤ) - 1) S3w1_obj)) ∧
        Nonempty (((functorPow tauR.functor m).obj FR).obj ≅
          leftMutationObj hN (twistByInt D T ((m : ℤ) - 1) S3w6_obj))) ∧
-    -- (2) Exact functor isomorphisms on ℛ
+    -- (2) Natural isomorphisms of the given functors on ℛ
     (Nonempty (tauR.functor ≅ serreR.equiv.functor ⋙ shiftFunctor ℛ.FullSubcategory (1 : ℤ)) ∧
      Nonempty (functorPow tauR.functor 6 ≅ sigmaR.functor ⋙ shiftFunctor ℛ.FullSubcategory (11 : ℤ)) ∧
      Nonempty (functorPow tauR.functor 12 ≅ shiftFunctor ℛ.FullSubcategory (22 : ℤ)) ∧

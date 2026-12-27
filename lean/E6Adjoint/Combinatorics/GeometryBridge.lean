@@ -1,5 +1,11 @@
-import E6Adjoint.Geometry.E6RootAndHomogeneous
-import E6Adjoint.Combinatorics.Proofs.CayleyAndMonadEnd
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Revised for version 2. Earlier material retains its original terms.
+module
+
+public import E6Adjoint.Geometry.E6RootAndHomogeneous
+public import E6Adjoint.Combinatorics.Proofs.CayleyAndMonadEnd
+
+@[expose] public section
 
 /-!
 # Bridge Between Geometric `E6Weight` (`E6RootAndHomogeneous`) and Combinatorial `Wt` (`E6Adjoint.Combinatorics`)

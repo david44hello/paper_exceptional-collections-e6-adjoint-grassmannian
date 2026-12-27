@@ -1,11 +1,16 @@
--- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Data.List.Dedup
-import Mathlib.Data.List.FinRange
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Revised for version 2. Earlier material retains its original terms.
+module
+
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.List.Dedup
+public import Mathlib.Data.List.FinRange
+
+@[expose] public section
 
 /-!
 # The root system of `E₆` in fundamental-weight coordinates

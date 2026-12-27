@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-# Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
-"""Check the kernel dependencies of declarations in CLAIM_MAP.tsv."""
+# Copyright (C) Dave Goel 2026--now. See LICENSE.
+# Version 2. Audit the compared statements and their supporting declarations separately.
+"""Check the kernel dependencies of both tables of Lean declarations."""
 
 import argparse
 import csv
@@ -61,20 +62,19 @@ def scan_sources():
         raise ValueError("Forbidden Lean source constructs:\n" + "\n".join(violations))
 
 
-def read_claims():
-    locations = {}
+def read_table(path, locations):
     mapped = unmapped = 0
-    with (ROOT / "CLAIM_MAP.tsv").open(encoding="utf-8-sig", newline="") as stream:
+    with path.open(encoding="utf-8-sig", newline="") as stream:
         rows = csv.reader(stream, delimiter="\t", strict=True)
         header = next(rows, [])
         if header.count("lean_declaration") != 1:
-            raise ValueError("CLAIM_MAP.tsv must have exactly one lean_declaration column")
+            raise ValueError(f"{path.name} must have exactly one lean_declaration column")
         column = header.index("lean_declaration")
         for row in rows:
             if not row:
                 continue
             if len(row) != len(header):
-                raise ValueError(f"CLAIM_MAP.tsv:{rows.line_num}: expected {len(header)} fields")
+                raise ValueError(f"{path.name}:{rows.line_num}: expected {len(header)} fields")
             cell = row[column].strip()
             if not cell:
                 unmapped += 1
@@ -82,12 +82,21 @@ def read_claims():
             for item in cell.split(";"):
                 name = item.strip()
                 if not NAME.fullmatch(name):
-                    raise ValueError(f"CLAIM_MAP.tsv:{rows.line_num}: invalid declaration {name!r}")
-                locations.setdefault(name, set()).add(rows.line_num)
+                    raise ValueError(f"{path.name}:{rows.line_num}: invalid declaration {name!r}")
+                locations.setdefault(name, set()).add(f"{path.name}:{rows.line_num}")
             mapped += 1
-    if not locations:
-        raise ValueError("CLAIM_MAP.tsv contains no mapped declarations")
-    return locations, mapped, unmapped
+    if not mapped:
+        raise ValueError(f"{path.name} contains no mapped declarations")
+    return mapped, unmapped
+
+
+def read_claims():
+    locations = {}
+    mapped, unmapped = read_table(ROOT / "CLAIM_MAP.tsv", locations)
+    if set(locations) != set(json.loads((ROOT / "comparator.json").read_text())["theorem_names"]):
+        raise ValueError("CLAIM_MAP.tsv and comparator.json must name the same targets")
+    more, empty = read_table(ROOT / "SUPPORTING_RESULTS.tsv", locations)
+    return locations, mapped + more, unmapped + empty
 
 
 def library_modules():
@@ -131,7 +140,7 @@ def parse_reports(names, output):
         reports[name] = sorted(axioms)
     expected = set(names)
     if reports.keys() != expected:
-        raise ValueError(f"Axiom reports differ from CLAIM_MAP.tsv: missing {sorted(expected - reports.keys())}, "
+        raise ValueError(f"Axiom reports differ from the result tables: missing {sorted(expected - reports.keys())}, "
                          f"unexpected {sorted(reports.keys() - expected)}")
     return reports
 
@@ -139,10 +148,10 @@ def parse_reports(names, output):
 def markdown(reports, locations, mapped, unmapped):
     lines = ["# Kernel axiom audit", "",
              f"Lean reported dependencies for {len(reports)} distinct declarations in "
-             f"{mapped} mapped rows of CLAIM_MAP.tsv. Rows without a declaration: {unmapped}.", "",
+             f"{mapped} mapped rows. {unmapped} rows lack a declaration.", "",
              "The permitted kernel axioms are `propext`, `Classical.choice` and `Quot.sound`. "
-             "CLAIM_MAP.tsv describes the scope of each statement.", "",
-             "| Lean declaration | CLAIM_MAP.tsv lines | Kernel axioms |", "| --- | --- | --- |"]
+             "The two tables describe the scope of each statement.", "",
+             "| Lean declaration | Table and line | Kernel axioms |", "| --- | --- | --- |"]
     for name, axioms in sorted(reports.items()):
         uses = ", ".join(f"`{a}`" for a in axioms) or "None"
         references = ", ".join(str(n) for n in sorted(locations[name]))

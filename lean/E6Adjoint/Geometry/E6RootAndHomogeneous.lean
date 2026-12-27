@@ -1,17 +1,23 @@
-import Mathlib.LinearAlgebra.Matrix.Adjugate
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Algebra.MvPolynomial.Basic
-import Mathlib.Algebra.MvPolynomial.CommRing
-import Mathlib.RingTheory.HopfAlgebra.Basic
-import Mathlib.RingTheory.HopfAlgebra.Quotient
-import Mathlib.RingTheory.Bialgebra.Quotient
-import Mathlib.RingTheory.TensorProduct.Basic
-import Mathlib.RingTheory.Ideal.Quotient.Operations
-import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
-import Mathlib.Data.Rat.Defs
-import Mathlib.Tactic
-import E6Adjoint.Foundations.GroupSchemeHomogeneous
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Revised for version 2. Earlier material retains its original terms.
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Adjugate
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Algebra.MvPolynomial.Basic
+public import Mathlib.Algebra.MvPolynomial.CommRing
+public import Mathlib.RingTheory.HopfAlgebra.Basic
+public import Mathlib.RingTheory.HopfAlgebra.Quotient
+public import Mathlib.RingTheory.Bialgebra.Quotient
+public import Mathlib.RingTheory.TensorProduct.Basic
+public import Mathlib.RingTheory.Ideal.Quotient.Operations
+public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
+public import Mathlib.Data.Rat.Defs
+public import Mathlib.Tactic
+public import E6Adjoint.Foundations.GroupSchemeHomogeneous
+
+@[expose] public section
 
 /-!
 # the paper Geometry Foundation: `E₆` Root Datum, Cartan Cubic `I₃`, Affine Group Schemes
@@ -40,14 +46,14 @@ of the paper (*Kuznetsov and Smirnov's (2021) Conjecture Proved for the `E₆` A
      and **`vecStabIdeal_isHopfIdeal`** (pointwise vector stabilizer in ANY `AffineGroupScheme`),
    - **`E6GroupScheme k : AffineGroupScheme k`** with 27-dim minuscule rep `e6MinusculeRep`,
    - **`F4GroupScheme k : AffineGroupScheme k`** with inclusion `f4ToE6 : GroupSchemeHom F4 E6`,
-   - Concrete compiled nontrivial `ℚ`-points `e6SamplePoint` (preserving `I₃` for all `v`) and
-     `f4SamplePoint` (preserving `I₃` and fixing `s₀`).
+   - A rational matrix example preserving the cubic and fixing the reference vector,
+     checked by `f4Sample_preserves_cartanCubic` and `f4Sample_fixes_s0`.
 4. **Homogeneous Varieties, Irreducible Bundles `𝒮^λ`, Contact Extension `T̃_X`, and Zero Locus:**
-   - `E6GeometryObjects` (strictly data-only; zero theorems in structure fields),
+   - `E6AdjointObjects` supplies the geometric data. The declarations do not classify the subgroups or the representations,
    - `S_bundle` (genuine `X.Modules` via `homogeneousVectorBundle`, proved `IsLocallyFreeOfRank`),
-   - `IsContactExtension` (non-split SES `0 → 𝒪_X → T̃_X → 𝒯_X → 0`),
-   - `IsZeroLocusOfSection` (scheme-theoretic zero locus `Z(s)` via ideal image of `s^∨`),
-   - `cayleyFMTransfer` (`Rp_{1*}(q₁^* ℱ) ⊗ 𝒪_X(a)` via `derivedPushforwardPlus` & `exactDerivedPullback`).
+   - `IsNonSplitExtension` (non-split SES `0 → 𝒪_X → T̃_X → 𝒯_X → 0`),
+   - `IsZeroLocusOfCosection` (scheme-theoretic zero locus `Z(s)` via ideal image of `s^∨`),
+   - `cayleyPullback` and `cayleyPushforwardPlus` give separate legs for suitable scheme maps.
 -/
 
 noncomputable section
@@ -971,8 +977,9 @@ theorem vecStabIdeal_isHopfIdeal {G : AffineGroupScheme k} {d : ℕ}
                 · intro hi; exact absurd (Finset.mem_univ i) hi
     rw [hstep, sub_self]
 
-/-- **Genuine Affine Group Scheme `E₆` over `k`** (simply connected Chevalley group scheme of
-type `E₆`, realized as the closed subgroup scheme of `SL₂₇` preserving the Cartan cubic `I₃`). -/
+/-- The stabilizer of the Cartan cubic inside SL₂₇. The designation
+E₆ is the intended interpretation. This definition supplies no comparison
+with a Chevalley construction over arbitrary commutative rings. -/
 def E6GroupScheme (k : Type u) [CommRing k] : AffineGroupScheme k :=
   letI := polyInvIdeal_isHopfIdeal (slStdRep k 27) (cartanCubicPoly k)
   ClosedSubgroupScheme (SLGroupScheme k 27) (polyInvIdeal (slStdRep k 27) (cartanCubicPoly k))
@@ -982,7 +989,7 @@ def e6ToSL27 (k : Type u) [CommRing k] : GroupSchemeHom (E6GroupScheme k) (SLGro
   letI := polyInvIdeal_isHopfIdeal (slStdRep k 27) (cartanCubicPoly k)
   closedSubgroupIncl (SLGroupScheme k 27) (polyInvIdeal (slStdRep k 27) (cartanCubicPoly k))
 
-/-- The 27-dimensional minuscule representation `V(ω₁)` of `E₆` as a genuine `AlgebraicRep`. -/
+/-- The restriction of the standard 27-dimensional representation to the stabilizer. -/
 def e6MinusculeRep (k : Type u) [CommRing k] : AlgebraicRep (E6GroupScheme k) 27 :=
   (slStdRep k 27).restrict (e6ToSL27 k)
 
@@ -1089,7 +1096,7 @@ every geometric/derived property is stated externally as a `Prop`):
 - Homogeneous quotients `X = E₆/P₂`, `E₆/P₁`, `E₆/P₆`, `E₆/P₁₂`, `E₆/P₂₆`, `F₄/P₁`,
 - Correspondence morphisms `E₆/P₁ ←^{q₁} E₆/P₁₂ →^{p₁} X` and `E₆/P₆ ←^{q₆} E₆/P₂₆ →^{p₆} X`,
 - Outer diagram involution `σ : X ≅ X`,
-- Irreducible `P₂`-representations `irredP2Rep λ hλ` of exact Weyl dimension `lp2Rank λ`,
+- Representations `irredP2Rep λ hλ` with the prescribed Weyl dimension `lp2Rank λ`,
 - Tangent bundle `𝒯_X` and rank-22 extension candidate `T̃_X` on `X`. -/
 structure E6AdjointObjects (k : Type u) [Field k] where
   P2 : AffineGroupScheme k
@@ -1117,7 +1124,7 @@ namespace E6AdjointObjects
 
 variable {k : Type u} [Field k] (D : E6AdjointObjects k)
 
-/-- The irreducible homogeneous vector bundle `𝒮^λ := E₆ ×^{P₂} V_{L_{P_2}}(λ)` on `X = E₆/P₂`,
+/-- The associated bundle for the representation supplied at weight λ,
 constructed via the proved `homogeneousVectorBundle` functor! -/
 def S_bundle (lam : E6Weight) (hlam : IsLP2Dominant lam) : D.X.X.Modules :=
   homogeneousVectorBundle D.X (D.irredP2Rep lam hlam)

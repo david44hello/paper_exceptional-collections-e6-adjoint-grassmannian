@@ -1,5 +1,10 @@
--- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
-import E6Adjoint.Combinatorics.Defs.Roots
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Revised for version 2. Earlier material retains its original terms.
+module
+
+public import E6Adjoint.Combinatorics.Defs.Roots
+
+@[expose] public section
 
 /-!
 # The verification table of Appendix A

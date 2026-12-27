@@ -1,33 +1,27 @@
 version: v0.4
 project:
   name: >-
-    Kuznetsov and Smirnov's (2021) Conjecture Proved for the E6 Adjoint Variety
+    Kuznetsov and Smirnov's (2021) Conjecture Proven for the E6 Adjoint Variety
   description: >-
-    Partial Lean 4 repository (revision 4146c213) for "Kuznetsov and Smirnov's (2021) Conjecture
-    Proved for the E6 Adjoint Variety" (version 1). This revision does NOT establish Theorem 1.1
-    or Theorem 1.2 on E6/P2: independent audit confirmed that PrintedInputsThm11 and
-    PrintedInputsThm12 are unsatisfiable on D^b(E6/P2) and unconditionally inconsistent
-    (PrintedInputsThm11 -> False), rendering both compared headline declarations (theorem_1_1,
-    theorem_1_2) and 14 of 26 CLAIM_MAP.tsv rows vacuous in this revision. Twelve of 26
-    CLAIM_MAP.tsv rows do not depend on PrintedInputsThm11 or PrintedInputsThm12 and remain
-    non-vacuously proved using only Lean's three standard axioms (propext, Classical.choice,
-    Quot.sound) and no custom axioms. The paper's own mathematics (version 2) is unaffected; a
-    repaired formalization is in progress.
+    Partial formalization of Theorems 1.1 and 1.2 of version 2. The two compared
+    theorems are implications from supplied data, cited results and geometric
+    steps of the paper. The package does not construct all these inputs on the
+    intended variety.
   authors: [Dave Goel]
-  license: Apache-2.0
+  license: LicenseRef-All-Rights-Reserved
   responsible_maintainers: [Dave Goel]
 classification:
   arxiv: [math.AG, math.RT]
   msc2020: [14F08, 14M15, 18G80]
 sources:
-- title: "Kuznetsov and Smirnov's (2021) Conjecture Proved for the E6 Adjoint Variety"
+- title: "Kuznetsov and Smirnov's (2021) Conjecture Proven for the E6 Adjoint Variety"
   authors: [Dave Goel]
-  id: paper_exceptional-collections-e6-adjoint-grassmannian-v1
+  id: 10.5281/zenodo.25328339
   type: paper
   location: https://github.com/david44hello/paper_exceptional-collections-e6-adjoint-grassmannian
   relationship: formalizes
   note: >-
-    Version 1 (December 17, 2026). Theorem numbers match version 1.
+    Version 2 (December 27, 2026), DOI 10.5281/zenodo.25680587.
 lean:
   version: v4.37.1
   mathlib_version: v4.37.1
@@ -38,38 +32,26 @@ lean:
   frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
 summary:
   title: >-
-    Kuznetsov and Smirnov's (2021) Conjecture Proved for the E6 Adjoint Variety
+    Kuznetsov and Smirnov's (2021) Conjecture Proven for the E6 Adjoint Variety
   abstract: >-
-    Partial Lean 4 repository (revision 4146c213). This revision does NOT establish Theorem 1.1
-    or Theorem 1.2 on E6/P2: 14 of 26 CLAIM_MAP.tsv rows (including theorem_1_1 and theorem_1_2)
-    are vacuously proved because PrintedInputsThm11 and PrintedInputsThm12 are unsatisfiable on
-    D^b(E6/P2) and unconditionally inconsistent (PrintedInputsThm11 -> False). Twelve of 26
-    CLAIM_MAP.tsv rows (combinatorial weight/root/F4 calculations, glued homogeneous bundles,
-    monad K0 rank conservation, abstract triangulated SOD/filtration calculus, Prop 3.4 backward
-    pairs, 352-node Appendix A DAG verification, Prop 4.1 Koszul acyclicity, lemma_5_2_tauR_powers,
-    and End(bigoplus T_col) = k Q_{E6} / inner-automorphism algebra proofs) are independent of
-    PrintedInputsThm11/PrintedInputsThm12 and remain genuinely proved. The paper's own mathematics
-    is unaffected; a repaired formalization is in progress.
+    Lean verifies 352 finite certificate rows and derives the collection and
+    residual-category conclusions under explicit hypotheses. The critical
+    twists follow from the adjoint monad. The global composition in Proposition
+    5.4 is proved surjective from the representation and restriction data.
 status:
   completeness: partial
   scope: >-
-    Revision 4146c213 does NOT establish either headline theorem (theorem_1_1 or theorem_1_2) on
-    E6/P2. Out of 26 CLAIM_MAP.tsv rows (all compiled with only propext, Classical.choice,
-    Quot.sound and no custom axioms), 12 rows are independent of PrintedInputsThm11/PrintedInputsThm12
-    and remain non-vacuously proved (Rows 1-7, 11-13, 20, 25), whereas 14 rows (Rows 8-10, 14-19,
-    21-24, 26, including both compared headline declarations theorem_1_1 and theorem_1_2) take
-    PrintedInputsThm11 or PrintedInputsThm12 and are vacuously proved in this revision. Four
-    verified interface-defect classes invalidate PrintedInputsThm11/PrintedInputsThm12 on
-    D^b(E6/P2): (1) schur_root_nonlifting quantifies over arbitrary distinguished triangles
-    including split triangles (mor3 = 0); (2) bbw_pair_vanish, bbw_single_trivial_ext, and
-    bbw_single_deg_ext omit Levi-minusculeness guards on tensorMinuscule, fail on D^b(E6/P2),
-    imply PrintedInputsThm11 -> False unconditionally, and contradict P12.bbw_euler_composition_surj;
-    (3) bk89_codim1_orth_generated_by_nonzero omits exceptionality/Karoubian closure; and
-    (4) filt_Vn reverses HasFiniteFiltration.cons quotient-first order. Remaining assumed
-    external-theorem and paper-specific geometric fields are listed in README.md and
-    fidelity.divergences. Preserved .lean docstrings in RegistryChallenge.lean,
-    E6AdjointPinning.lean, Section5Pinning.lean, and Section3-5 proof headers are superseded by
-    README.md.
+    Both compared statements are conditional. They take the objects, geometric
+    twist and involution, admissibility and category structures as parameters.
+    PrintedInputsThm11 includes the contact short exact sequence, the weight-zero
+    action, the exact inclusion, adjoint evaluation and graded data, exterior
+    complexes with the stated terms and cohomology, slice and orbit embeddings,
+    Koszul complexes, projection formulas, restriction triangles, point coverage,
+    and pullback filtrations on the flag correspondences. PrintedInputsThm12
+    adds degree-zero BBW and base-point data for the section representations.
+    Further inputs include absolute and relative Borel-Bott-Weil, tensor rules,
+    Serre duality, admissibility, source generation and point tests,
+    the octahedral property, A2 classification, tilting and rigidity.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -80,37 +62,27 @@ automation:
     tool_setup: "Written with the help of AI."
 fidelity:
   divergences: >-
-    CRITICAL SCOPE DEFECT IN REVISION 4146c213: PrintedInputsThm11 and PrintedInputsThm12 are
-    unsatisfiable on D^b(E6/P2) and unconditionally inconsistent (PrintedInputsThm11 -> False) due
-    to four verified interface defects: (a) schur_root_nonlifting (E6AdjointPinning.lean:367-382)
-    quantifies over all distinguished triangles including split triangles (mor3 = 0); (b)
-    bbw_pair_vanish (410-414), bbw_single_trivial_ext (418-423), and bbw_single_deg_ext (424-430)
-    omit Levi-minusculeness guards on tensorMinuscule (failing on D^b(E6/P2), implying
-    PrintedInputsThm11 -> False at (1,0,0,0,0,1)/(0,-1,0,1,0,0), and contradicting
-    P12.bbw_euler_composition_surj at (2w1, 3w1)); (c) bk89_codim1_orth_generated_by_nonzero
-    (584-592) omits IsExceptional/Karoubian closure (counterexample R = E0' + E0'[1]); and (d)
-    filt_Vn (445-454) reverses HasFiniteFiltration.cons quotient-first order. Consequently, both
-    compared headline declarations (theorem_1_1, theorem_1_2) and 14 of 26 CLAIM_MAP.tsv rows are
-    vacuous in revision 4146c213; 12 of 26 rows do not depend on PrintedInputsThm11/PrintedInputsThm12
-    and remain genuinely proved. Independently of those defects, the repository is a partial
-    formalization packaging cited external theorems and six paper-specific sheaf-level steps as
-    typed fields rather than deriving them from scheme cohomology. The paper's own mathematics is
-    unaffected; a repaired formalization is in progress.
+    No simultaneous realization of the geometric input structures is supplied.
+    The categorical data and weight labels do not by themselves identify the
+    intended parabolics, their highest-weight representations or all the
+    geometric functors. Lemma 3.3 uses the adjoint monad in place of the
+    root-vector argument. The five functor identities are natural isomorphisms
+    without additional shift-coherence equations. Invariance concerns the given
+    diagram involution and minimality compares eleven-block decompositions.
+    DbE6 uses left modules. The specific right-module Hom functor and the
+    passage between conventions are outside the equivalence claim.
+    See WHAT_TO_READ.md.
 review:
-  status: unreviewed
+  status: machine-checked
   reviewers: []
-  notes: >-
-    Scope-corrected documentation for revision 4146c213: 14 of 26 CLAIM_MAP.tsv rows (including
-    both compared headline declarations) are vacuous due to unsatisfiable/inconsistent
-    PrintedInputsThm11/PrintedInputsThm12; 12 of 26 rows remain genuinely proved.
 alignment:
   namespace: E6Adjoint.Proofs
   statements:
-  - source: "Theorem 1.1(1)-(3): NOT ESTABLISHED in revision 4146c213 (vacuously proved because PrintedInputsThm11 is unsatisfiable on E6/P2 and implies False; intended target: length-66 rectangular Lefschetz collection N, fullness of C1, minimal Lefschetz L_min, mutated A_mut)."
+  - source: "Theorem 1.1(1)-(3): sigma*-invariant length-66 rectangular Lefschetz collection N, fullness of the 72-object pure-bundle collection C1 of ranks <= 56 via all 352 Appendix A rows, minimal full eleven-block Lefschetz decomposition L_min, M7 = S^{3w6}, and mutated prefix-truncated collection A_mut of support (8,8,8,6^8), conditional on PrintedInputsThm11."
     lean: E6Adjoint.Proofs.Section4.theorem_1_1
     module: RegistryChallenge
-    status: vacuous_in_4146c213
-  - source: "Theorem 1.2(1)-(3): NOT ESTABLISHED in revision 4146c213 (vacuously proved because PrintedInputsThm12 contains unsatisfiable/inconsistent PrintedInputsThm11; intended target: residual objects E, F, functor isomorphisms, C6, tilting collection T_col, R ~ D^b(E6))."
+    status: proved
+  - source: "Theorem 1.2(1)-(3): direct residual membership and orthogonality of E, F in R = N^perp, tau_R^m(E) and tau_R^m(F) for 0 <= m <= 11, natural isomorphisms tau_R = S_R[1], tau_R^6 = sigma_R[11], tau_R^12 = [22], S_R^6 = sigma_R[5], S_R^12 = [10], full 6-object collection C6, strong bipartite tilting collection T_col with End(bigoplus T_col) = k Q_{E6}, and exact equivalence R = D^b(E6), conditional on PrintedInputsThm12."
     lean: E6Adjoint.Proofs.Section5.theorem_1_2
     module: RegistryChallenge
-    status: vacuous_in_4146c213
+    status: proved

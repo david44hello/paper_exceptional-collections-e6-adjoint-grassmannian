@@ -1,16 +1,22 @@
-import Mathlib.AlgebraicGeometry.Scheme
-import Mathlib.AlgebraicGeometry.Modules.Sheaf
-import Mathlib.Algebra.Homology.DerivedCategory.Basic
-import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
-import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
-import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
-import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
-import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.RingTheory.Noetherian.Basic
-import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
-import Mathlib.Data.Rat.Defs
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Revised for version 2. Earlier material retains its original terms.
+module
+
+public import Mathlib.AlgebraicGeometry.Scheme
+public import Mathlib.AlgebraicGeometry.Modules.Sheaf
+public import Mathlib.Algebra.Homology.DerivedCategory.Basic
+public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
+public import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
+public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
+public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
+public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.RingTheory.Noetherian.Basic
+public import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
+public import Mathlib.Data.Rat.Defs
+
+@[expose] public section
 
 /-!
 # Shared Algebraic-Geometry Foundation: Coherent & Locally Free Sheaves, Glued Vector Bundles
@@ -33,7 +39,7 @@ and the paper (homogeneous vector bundles `G ×^P W` on `G/P` and `D^b_{Coh}(X)`
      (`IsLocallyFreeOfRank (gluedVectorBundle C) r`).
    - Functorial cocycle constructions (all cocycle laws proved):
      `CocycleData.trivial`, `CocycleData.dual`, `CocycleData.det`, `CocycleData.tensor`,
-     `CocycleData.pullback`, and global bundle morphisms `CocycleData.homMor`.
+     `CocycleData.pullback`, and bundle morphisms on a common cover `CocycleData.homMorSameCover`.
 3. **Bounded coherent derived category `D^b_{Coh}(X)` and genuine derived functors:**
    - `BoundedCoherentDerived X`, `IsPureVectorBundle`,
    - `derivedPushforwardPlus f` (`Rf_*` via Mathlib `Functor.rightDerivedFunctorPlus`),

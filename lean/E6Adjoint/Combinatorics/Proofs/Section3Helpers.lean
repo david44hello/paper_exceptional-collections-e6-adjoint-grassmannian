@@ -1,9 +1,15 @@
-import E6Adjoint.Combinatorics.Proofs.Graded
-import E6Adjoint.Combinatorics.Proofs.Backward
-import E6Adjoint.Combinatorics.Proofs.Blocks
-import E6Adjoint.Combinatorics.Proofs.Koszul
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FinCases
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Revised for version 2. Earlier material retains its original terms.
+module
+
+public import E6Adjoint.Combinatorics.Proofs.Graded
+public import E6Adjoint.Combinatorics.Proofs.Backward
+public import E6Adjoint.Combinatorics.Proofs.Blocks
+public import E6Adjoint.Combinatorics.Proofs.Koszul
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.FinCases
+
+@[expose] public section
 
 /-!
 # Pure Combinatorial Helper Lemmas for Sections 3 & 4 (Zero Category/Scheme Variables in Scope)

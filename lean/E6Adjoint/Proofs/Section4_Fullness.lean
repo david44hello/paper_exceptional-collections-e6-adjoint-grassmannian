@@ -1,28 +1,34 @@
-import E6Adjoint.Proofs.Section3_Exceptionality
-import E6Adjoint.Combinatorics.Proofs.Koszul
-import E6Adjoint.Combinatorics.Proofs.Rows
-import E6Adjoint.Combinatorics.Proofs.Identities
-import E6Adjoint.Combinatorics.Proofs.Section5Helpers
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Revised for version 2. Earlier material retains its original terms.
+module
+
+public import E6Adjoint.Proofs.Section3_Exceptionality
+public import E6Adjoint.Combinatorics.Proofs.Koszul
+public import E6Adjoint.Combinatorics.Proofs.Rows
+public import E6Adjoint.Combinatorics.Proofs.Identities
+public import E6Adjoint.Combinatorics.Proofs.Section5Helpers
+
+@[expose] public section
 
 /-!
 # Section 4 of the paper: Fullness via `F₄/P₁` Zero Loci, Unmutated Cayley Transfers, and the 352-Node DAG
 
-Proves **Proposition 4.1**, **Proposition 4.2**, **Theorem 4.3**, and assembles the complete
-headline **Theorem 1.1(1)–(3)** (`theorem_1_1 : Theorem_1_1_Statement ...`) on real geometric
-objects in `BoundedCoherentDerived D.X.X` (complete proofs using only Lean's standard kernel foundations):
+These deductions use `PrintedInputsThm11`. The orbit embedding, zero locus,
+complex descriptions, restriction triangles and representations are inputs.
+The conclusion of Theorem 1.1 depends on these inputs.
 
 1. `dag_352_all_in_T`: strong induction over all `352 / 352` kernel-verified rows of Appendix A
    (`appA_all_352_verified`), discharging every single rule (`Seed`, `T_tilde`, `M2`, `Filt`,
    `Monad`, `Monad(L2)`, `MonadEnd(L3/L4)`, `Cayley-P1/P6` with all `10` activations) via
    `TriangulatedCalculus` (`mem_of_hasFiniteFiltration`, `mem_of_single_missing_piece`,
    `mem_of_retract_of_rightAdmissible`).
-2. `C1_isFullExceptionalCollection`: all `153` Koszul targets (`KO ++ KU ++ KT`) lie in `certTable`
+2. `theorem_1_1_part2`: all `153` Koszul targets (`KO ++ KU ++ KT`) lie in `certTable`
    (`prop_4_1_targets_proof`), hence in `𝒯 = ⟨𝒞₁⟩`; combined with Koszul acyclicity
    (`prop_4_1_koszul_acyclic_proof`), `[Smi26, Thm 1.1]`, and `mem_of_rightOrthogonal_isZero`,
-   `𝒯 = D^b(X)` (**Theorem 1.1(2)** complete!).
-3. `Lmin_full_and_minimal` & `A_mut_isFullPrefixTruncated`: 5-object cyclic `𝕊_X^{-1}`-rotation
-   + 71-of-72 orthogonal-complement transfer (`full_of_contains_sub_and_orth_gen`) + minimality
-   (`isMinimalLefschetz_of_block_bound` + `prop_3_4_pos_def_proof`) (**Theorem 1.1(3)** complete!).
+   `𝒯 = D^b(X)` (**Theorem 1.1(2)**).
+3. `theorem_1_1_part3`: 5-object cyclic `𝕊_X^{-1}`-rotation
+   + 71-of-72 orthogonal-complement transfer (`CodimensionOne.deletion`) + minimality
+   (`isMinimalLefschetz_of_block_bound` + the block calculation) (**Theorem 1.1(3)**).
 4. `theorem_1_1`: exact proof of `MainStatements.Theorem_1_1_Statement D hCore T sigmaStar hH`!
 -/
 
@@ -68,133 +74,40 @@ private lemma rightOrthogonal_diamond {P : ObjectProperty (BoundedCoherentDerive
     @ObjectProperty.rightOrthogonal (BoundedCoherentDerived D.X.X) _ z2 P := by
   cases Subsingleton.elim z1 z2; rfl
 
-/-! ### 1. List Single-Occurrence Helper for `mem_of_single_missing_piece` -/
+/-! ### 1. Exterior-power deductions from cochain complexes -/
 
-/-- If `w` occurs with `count w = 1` in `pieces`, there is a unique index `idx` with `pieces[idx] = w`,
-and every `j ≠ idx` satisfies `pieces[j] ≠ w`. -/
-lemma exists_unique_index_of_count_eq_one {α : Type*} [DecidableEq α]
-    {L : List α} {w : α} (hc : L.count w = 1) :
-    ∃ idx : Fin L.length, L[idx] = w ∧ ∀ j : Fin L.length, j ≠ idx → L[j] ≠ w := by
-  induction L with
-  | nil => simp at hc
-  | cons a as ih =>
-    by_cases haw : a = w
-    · subst haw
-      simp only [List.count_cons_self, Nat.add_eq_right] at hc
-      have hnot : a ∉ as := List.count_eq_zero.mp hc
-      refine ⟨⟨0, Nat.zero_lt_succ _⟩, rfl, fun j hne hjeq => ?_⟩
-      rcases j with ⟨_ | m, hm⟩
-      · exact hne rfl
-      · exact hnot (hjeq ▸ List.getElem_mem (Nat.lt_of_succ_lt_succ hm))
-    · rw [List.count_cons_of_ne haw] at hc
-      obtain ⟨idx, hget, huniq⟩ := ih hc
-      refine ⟨⟨idx.1 + 1, Nat.succ_lt_succ idx.2⟩, hget, fun j hne hjeq => ?_⟩
-      rcases j with ⟨_ | m, hm⟩
-      · exact haw hjeq
-      · exact huniq ⟨m, Nat.lt_of_succ_lt_succ hm⟩
-          (fun h => hne (Fin.ext (congrArg (fun x : Fin as.length => x.1 + 1) h))) hjeq
+/-- The forward deduction of Proposition 2.2. -/
+theorem exterior_forward (P : PrintedInputsThm11 D hCore T sigmaStar)
+    {𝒯 : ObjectProperty (BoundedCoherentDerived D.X.X)}
+    [𝒯.IsTriangulated] [𝒯.IsClosedUnderIsomorphisms] (h𝒯 : RightAdmissibleData 𝒯)
+    {terms coh : List Wt} {n : ℕ} (h : ExteriorPresentation D hCore n terms coh)
+    (known : ∀ q ∈ terms, ∃ hq, 𝒯 (irredObj D P.cohAll q hq))
+    {w : Wt} (hw : IsLP2Dominant w) (hm : w ∈ coh) : 𝒯 (irredObj D P.cohAll w hw) := by
+  let := schemeHasDerivedCategory D.X.X
+  obtain ⟨a, c, f⟩ := P.exact_inclusion
+  obtain ⟨S, hS, _, hK⟩ := h
+  rw [← hS w hw]
+  refine hK.forward h𝒯 ?_ hm
+  intro q hq
+  obtain ⟨hd, hT⟩ := known q hq
+  rwa [hS q hd]
 
-/-- Single-missing-piece deduction for a shifted filtration list `(pieces.attach.zip shifts).map ...`. -/
-lemma mem_irred_of_shifted_filtration {𝒯 : ObjectProperty (BoundedCoherentDerived D.X.X)}
-    [𝒯.IsTriangulated] [𝒯.IsClosedUnderIsomorphisms]
-    (P : PrintedInputsThm11 D hCore T sigmaStar)
-    {X : BoundedCoherentDerived D.X.X} (hX : 𝒯 X)
-    {pieces : List Wt} {hDom : ∀ q ∈ pieces, IsLP2Dominant q}
-    {shifts : List ℤ} (hLen : shifts.length = pieces.length)
-    (hFilt : HasFiniteFiltration X
-      ((pieces.attach.zip shifts).map fun ⟨⟨q, hq⟩, s⟩ => (irredObj D P.cohAll q (hDom q hq))⟦s⟧))
-    {w : Wt} (hwDom : IsLP2Dominant w)
-    (hCount : pieces.count w = 1)
-    (hOthers : ∀ q ∈ pieces, q ≠ w → ∃ hq : IsLP2Dominant q, 𝒯 (irredObj D P.cohAll q hq)) :
-    𝒯 (irredObj D P.cohAll w hwDom) := by
-  obtain ⟨idx, hget, huniq⟩ := exists_unique_index_of_count_eq_one hCount
-  set grs := (pieces.attach.zip shifts).map fun ⟨⟨q, hq⟩, s⟩ => (irredObj D P.cohAll q (hDom q hq))⟦s⟧
-  have hgrsLen : grs.length = pieces.length := by
-    simp [grs, List.length_zip, hLen]
-  have hmemGrs : 𝒯 (grs[idx.1]'(by omega)) := by
-    refine mem_of_single_missing_piece hFilt hX ⟨idx.1, by omega⟩ fun j hj => ?_
-    have hj_lt : j.1 < pieces.length := by omega
-    have hne : (⟨j.1, hj_lt⟩ : Fin pieces.length) ≠ idx := fun h => hj (Fin.ext (by simpa using congrArg Fin.val h))
-    have hqne : pieces[j.1]'hj_lt ≠ w := huniq ⟨j.1, hj_lt⟩ hne
-    obtain ⟨hqD, hTq⟩ := hOthers (pieces[j.1]'hj_lt) (List.getElem_mem hj_lt) hqne
-    have hgetJ : grs[j.1]'j.2 =
-        (irredObj D P.cohAll (pieces[j.1]'hj_lt) (hDom _ (List.getElem_mem hj_lt)))⟦shifts[j.1]'(by omega)⟧ := by
-      simp [grs]
-    change 𝒯 (grs[j.1]'j.2)
-    rw [hgetJ]
-    exact 𝒯.le_shift _ _ hTq
-  have hgetIdx : grs[idx.1]'(by omega) =
-      (irredObj D P.cohAll (pieces[idx.1]'idx.2) (hDom _ (List.getElem_mem idx.2)))⟦shifts[idx.1]'(by omega)⟧ := by
-    simp [grs]
-  rw [hgetIdx] at hmemGrs
-  have hUnshift := 𝒯.le_shift (-shifts[idx.1]'(by omega)) _ hmemGrs
-  have hIso := (shiftFunctorCompIsoId (BoundedCoherentDerived D.X.X) (shifts[idx.1]'(by omega))
-    (-shifts[idx.1]'(by omega)) (by omega)).app
-      (irredObj D P.cohAll (pieces[idx.1]'idx.2) (hDom _ (List.getElem_mem idx.2)))
-  have hMem1 : 𝒯 (irredObj D P.cohAll (pieces[idx.1]'idx.2) (hDom _ (List.getElem_mem idx.2))) :=
-    𝒯.prop_of_iso hIso hUnshift
-  have hEqObj : irredObj D P.cohAll (pieces[idx.1]'idx.2) (hDom _ (List.getElem_mem idx.2)) =
-      irredObj D P.cohAll w hwDom :=
-    pureCohObj_eq_of_eq (by
-      show D.S_bundle (pieces[idx.1]'idx.2) _ = D.S_bundle w _
-      congr 1) _ _
-  rwa [← hEqObj]
-
-/-- If every piece of a shifted filtration lies in `𝒯`, then the filtered object lies in `𝒯`
-(keeps `pieces` abstract so `whnf` never unfolds `tensorMinuscule`). -/
-lemma mem_of_shifted_filtration_all {𝒯 : ObjectProperty (BoundedCoherentDerived D.X.X)}
-    [𝒯.IsTriangulated] [𝒯.IsClosedUnderIsomorphisms]
-    (P : PrintedInputsThm11 D hCore T sigmaStar)
-    {X : BoundedCoherentDerived D.X.X}
-    {pieces : List Wt} {hDom : ∀ q ∈ pieces, IsLP2Dominant q}
-    {shifts : List ℤ}
-    (hFilt : HasFiniteFiltration X
-      ((pieces.attach.zip shifts).map fun ⟨⟨q, hq⟩, s⟩ => (irredObj D P.cohAll q (hDom q hq))⟦s⟧))
-    (hAll : ∀ q ∈ pieces, ∃ hq : IsLP2Dominant q, 𝒯 (irredObj D P.cohAll q hq)) :
-    𝒯 X := by
-  refine mem_of_hasFiniteFiltration hFilt fun g hg => ?_
-  rw [List.mem_map] at hg
-  rcases hg with ⟨⟨⟨w, hw⟩, s⟩, _, rfl⟩
-  obtain ⟨_, hTw⟩ := hAll w hw
-  exact 𝒯.le_shift s _ hTw
-
-/-- Single-missing-piece deduction for an unshifted filtration list `pieces.attach.map ...`
-(keeps `pieces` abstract so `whnf` never unfolds `grV`/`tensorMinuscule`). -/
-lemma mem_irred_of_unshifted_filtration {𝒯 : ObjectProperty (BoundedCoherentDerived D.X.X)}
-    [𝒯.IsTriangulated] [𝒯.IsClosedUnderIsomorphisms]
-    (P : PrintedInputsThm11 D hCore T sigmaStar)
-    {X : BoundedCoherentDerived D.X.X} (hX : 𝒯 X)
-    {pieces : List Wt} {hDom : ∀ q ∈ pieces, IsLP2Dominant q}
-    (hFilt : HasFiniteFiltration X
-      (pieces.attach.map fun ⟨q, hq⟩ => irredObj D P.cohAll q (hDom q hq)))
-    {w : Wt} (hwDom : IsLP2Dominant w)
-    (hCount : pieces.count w = 1)
-    (hOthers : ∀ q ∈ pieces, q ≠ w → ∃ hq : IsLP2Dominant q, 𝒯 (irredObj D P.cohAll q hq)) :
-    𝒯 (irredObj D P.cohAll w hwDom) := by
-  obtain ⟨idx, hget, huniq⟩ := exists_unique_index_of_count_eq_one hCount
-  set grs := pieces.attach.map fun ⟨q, hq⟩ => irredObj D P.cohAll q (hDom q hq)
-  have hgrsLen : grs.length = pieces.length := by simp [grs]
-  have hmemGrs : 𝒯 (grs[idx.1]'(by omega)) := by
-    refine mem_of_single_missing_piece hFilt hX ⟨idx.1, by omega⟩ fun j hj => ?_
-    have hj_lt : j.1 < pieces.length := by omega
-    have hne : (⟨j.1, hj_lt⟩ : Fin pieces.length) ≠ idx := fun h => hj (Fin.ext (by simpa using congrArg Fin.val h))
-    have hqne : pieces[j.1]'hj_lt ≠ w := huniq ⟨j.1, hj_lt⟩ hne
-    obtain ⟨hqD, hTq⟩ := hOthers (pieces[j.1]'hj_lt) (List.getElem_mem hj_lt) hqne
-    have hgetJ : grs[j.1]'j.2 = irredObj D P.cohAll (pieces[j.1]'hj_lt) (hDom _ (List.getElem_mem hj_lt)) := by
-      simp [grs]
-    change 𝒯 (grs[j.1]'j.2)
-    rw [hgetJ]
-    exact hTq
-  have hgetIdx : grs[idx.1]'(by omega) =
-      irredObj D P.cohAll (pieces[idx.1]'idx.2) (hDom _ (List.getElem_mem idx.2)) := by
-    simp [grs]
-  rw [hgetIdx] at hmemGrs
-  have hEqObj : irredObj D P.cohAll (pieces[idx.1]'idx.2) (hDom _ (List.getElem_mem idx.2)) =
-      irredObj D P.cohAll w hwDom :=
-    pureCohObj_eq_of_eq (by
-      show D.S_bundle (pieces[idx.1]'idx.2) _ = D.S_bundle w _
-      congr 1) _ _
-  rwa [← hEqObj]
+/-- The one-missing-term deduction of Proposition 2.2. -/
+theorem exterior_one_missing (P : PrintedInputsThm11 D hCore T sigmaStar)
+    {𝒯 : ObjectProperty (BoundedCoherentDerived D.X.X)}
+    [𝒯.IsTriangulated] [𝒯.IsClosedUnderIsomorphisms] (h𝒯 : RightAdmissibleData 𝒯)
+    {terms coh : List Wt} {n : ℕ} (h : ExteriorPresentation D hCore n terms coh)
+    {w : Wt} (hw : IsLP2Dominant w) (hc : (terms ++ coh).count w = 1)
+    (known : ∀ q ∈ terms ++ coh, q ≠ w → ∃ hq, 𝒯 (irredObj D P.cohAll q hq)) :
+    𝒯 (irredObj D P.cohAll w hw) := by
+  let := schemeHasDerivedCategory D.X.X
+  obtain ⟨a, c, f⟩ := P.exact_inclusion
+  obtain ⟨S, hS, _, hK⟩ := h
+  rw [← hS w hw]
+  refine hK.oneMissing h𝒯 hc ?_
+  intro q hq hne
+  obtain ⟨hd, hT⟩ := known q hq hne
+  rwa [hS q hd]
 
 /-! ### 2. Master 352-Node Topological DAG Induction (`Theorem 4.3` Core) -/
 
@@ -271,7 +184,7 @@ theorem dag_352_all_in_T (P : PrintedInputsThm11 D hCore T sigmaStar)
       have hTOt' : 𝒯 (namedObj D hCore P.cohAll T (.O, t)) := 𝒯.prop_of_iso eOt.symm hTOt
       have hTOt1' : 𝒯 (namedObj D hCore P.cohAll T (.O, t + 1)) := 𝒯.prop_of_iso eOt1.symm hTOt1
       obtain ⟨TX_t, triExt, triTan, hExt, hE1, hE2, hE3, hTan, hT1, hT2, hT3, _⟩ :=
-        P.contact_triangles t
+        contact_triangles D hCore T sigmaStar P hGeom t
       have hTX : 𝒯 TX_t := by
         have hrot := rot_of_distTriang triExt hExt
         have h1 : 𝒯 triExt.rotate.obj₁ := by change 𝒯 triExt.obj₂; rwa [hE2]
@@ -302,7 +215,7 @@ theorem dag_352_all_in_T (P : PrintedInputsThm11 D hCore T sigmaStar)
       have hTTprev : 𝒯 (namedObj D hCore P.cohAll T (.T, t - 1)) := hC1_mem _ hTprev
       have hTTcur : 𝒯 (namedObj D hCore P.cohAll T (.T, t)) := hC1_mem _ hTcur
       obtain ⟨Z2_t, Mid_t, tri1, tri2, hT1, h11, h12, h13, hMid, hT2, h21, h22, h23⟩ :=
-        P.monad_M2_triangles t
+        monad_M2_triangles D hCore T sigmaStar P hGeom t
       have hTMid : 𝒯 Mid_t := mem_of_hasFiniteFiltration hMid fun g hg => by
         rw [List.mem_replicate] at hg; rw [hg.2]; exact hTOt'
       have hTZ2 : 𝒯 Z2_t := by
@@ -332,24 +245,34 @@ theorem dag_352_all_in_T (P : PrintedInputsThm11 D hCore T sigmaStar)
           beq_iff_eq, List.all_eq_true, Bool.or_eq_true] at hCheck
         rcases hCheck with ⟨⟨hμEar, hCnt⟩, hAll⟩
         obtain ⟨hμDom, hTμ⟩ := hEarlier μ hμEar
-        obtain ⟨Vμ, hDomP, hF1, hF2⟩ := P.filt_Vn n μ hμDom (by rcases hn16 with rfl | rfl <;> simp)
-        have hTV : 𝒯 Vμ := mem_of_hasFiniteFiltration hF1 fun g hg => by
-          rw [List.mem_replicate] at hg; rw [hg.2]; exact hTμ
-        exact mem_irred_of_unshifted_filtration D hCore T sigmaStar P hTV hF2 hDom_r
-          (by simpa only [hn16, ↓reduceIte] using hCnt)
-          (fun q hq hqne => hEarlier q ((hAll q (by simpa only [hn16, ↓reduceIte] using hq)).resolve_left hqne))
+        obtain ⟨Vμ, S, hS, _, hF, hLayers⟩ :=
+          P.filt_Vn n μ hμDom (by rcases hn16 with rfl | rfl <;> simp)
+        have hTV : 𝒯 Vμ := mem_of_hasFiniteFiltration hF fun g hg => by
+          rw [(List.mem_replicate.mp hg).2]; exact hTμ
+        rw [← hS r.wt hDom_r]
+        simp only [hn16, ↓reduceIte] at hLayers
+        refine hLayers.mem_of_count_eq_one h𝒯 hTV (by rwa [← List.flatMap_def]) ?_
+        intro q hq hne
+        rw [← List.flatMap_def] at hq
+        obtain ⟨hd, hqT⟩ := hEarlier q ((hAll q hq).resolve_left hne)
+        rwa [hS q hd]
       · by_cases hn2 : n = 2
         · subst hn2
           simp only [hn16, ↓reduceIte, filt2OK, Bool.and_eq_true, decide_eq_true_eq,
             beq_iff_eq, List.all_eq_true, Bool.or_eq_true] at hCheck
           rcases hCheck with ⟨⟨hμEar, hCnt⟩, hAll⟩
           obtain ⟨hμDom, hTμ⟩ := hEarlier μ hμEar
-          obtain ⟨Vμ, hDomP, hF1, hF2⟩ := P.filt_Vn 2 μ hμDom (Or.inr (Or.inr rfl))
-          have hTV : 𝒯 Vμ := mem_of_hasFiniteFiltration hF1 fun g hg => by
-            rw [List.mem_replicate] at hg; rw [hg.2]; exact hTμ
-          exact mem_irred_of_unshifted_filtration D hCore T sigmaStar P hTV hF2 hDom_r
-            (by simpa only [hn16, ↓reduceIte] using hCnt)
-            (fun q hq hqne => hEarlier q ((hAll q (by simpa only [hn16, ↓reduceIte] using hq)).resolve_left hqne))
+          obtain ⟨Vμ, S, hS, _, hF, hLayers⟩ := P.filt_Vn 2 μ hμDom (Or.inr (Or.inr rfl))
+          have hTV : 𝒯 Vμ := mem_of_hasFiniteFiltration hF fun g hg => by
+            rw [(List.mem_replicate.mp hg).2]; exact hTμ
+          rw [← hS r.wt hDom_r]
+          simp only [hn16, ↓reduceIte] at hLayers
+          refine hLayers.mem_of_count_eq_one h𝒯 hTV
+            (by simpa only [← List.flatMap_def, List.flatMap_singleton'] using hCnt) ?_
+          intro q hq hne
+          simp only [← List.flatMap_def, List.flatMap_singleton'] at hq
+          obtain ⟨hd, hqT⟩ := hEarlier q ((hAll q hq).resolve_left hne)
+          rwa [hS q hd]
         · simp [hn16, hn2] at hCheck
     | monad n μ =>
       simp only [checkRow, hr] at hCheck
@@ -358,31 +281,20 @@ theorem dag_352_all_in_T (P : PrintedInputsThm11 D hCore T sigmaStar)
           List.all_eq_true] at hCheck
         rcases hCheck with ⟨⟨hμEar, hTermsEar⟩, hrInCoh⟩
         obtain ⟨hμDom, hTμ⟩ := hEarlier μ hμEar
+        obtain ⟨Vμ, S, hS, _, hF, hLayers⟩ :=
+          P.filt_Vn n μ hμDom (by rcases hn16 with rfl | rfl <;> simp)
+        have hTV : 𝒯 Vμ := mem_of_hasFiniteFiltration hF fun g hg => by
+          rw [(List.mem_replicate.mp hg).2]; exact hTμ
+        have known (q : Wt) (hq : q ∈ earlier i) : 𝒯 (S q) := by
+          obtain ⟨hd, hqT⟩ := hEarlier q hq
+          rwa [hS q hd]
+        rw [← hS r.wt hDom_r]
         rcases hn16 with rfl | rfl
-        · simp only [↓reduceIte] at hTermsEar hrInCoh
-          obtain ⟨H_obj, hTermsD, hCohD, shifts, hLen, hFilt, hRet⟩ := P.monad_Mn_filt 1 μ hμDom (Or.inl rfl)
-          have hTH : 𝒯 H_obj := mem_of_shifted_filtration_all D hCore T sigmaStar P hFilt fun w hw => by
-            have hwEar : w ∈ earlier i := by
-              rcases List.mem_append.mp hw with hw12 | hw3
-              · rcases List.mem_append.mp hw12 with hw1 | hw2
-                · rw [List.mem_replicate] at hw1; rw [hw1.2]; exact hμEar
-                · exact hTermsEar w (List.mem_append_left _ hw2)
-              · exact hTermsEar w (List.mem_append_right _ hw3)
-            exact hEarlier w hwEar
-          obtain ⟨s, ret, hsr⟩ := hRet r.wt hrInCoh
-          exact mem_of_retract_of_rightAdmissible h𝒯 s ret hsr hTH
-        · simp only [OfNat.ofNat_ne_one, ↓reduceIte] at hTermsEar hrInCoh
-          obtain ⟨H_obj, hTermsD, hCohD, shifts, hLen, hFilt, hRet⟩ := P.monad_Mn_filt 6 μ hμDom (Or.inr rfl)
-          have hTH : 𝒯 H_obj := mem_of_shifted_filtration_all D hCore T sigmaStar P hFilt fun w hw => by
-            have hwEar : w ∈ earlier i := by
-              rcases List.mem_append.mp hw with hw12 | hw3
-              · rcases List.mem_append.mp hw12 with hw1 | hw2
-                · rw [List.mem_replicate] at hw1; rw [hw1.2]; exact hμEar
-                · exact hTermsEar w (List.mem_append_left _ hw2)
-              · exact hTermsEar w (List.mem_append_right _ hw3)
-            exact hEarlier w hwEar
-          obtain ⟨s, ret, hsr⟩ := hRet r.wt hrInCoh
-          exact mem_of_retract_of_rightAdmissible h𝒯 s ret hsr hTH
+        · simp only [grV, ↓reduceIte, List.map_cons, List.map_nil] at hLayers hTermsEar hrInCoh
+          exact hLayers.mem_middle h𝒯 hTV (fun q hq => known q (hTermsEar q hq)) hrInCoh
+        · simp only [grV, OfNat.ofNat_ne_one, or_true, ↓reduceIte, List.map_cons,
+            List.map_nil] at hLayers hTermsEar hrInCoh
+          exact hLayers.mem_middle h𝒯 hTV (fun q hq => known q (hTermsEar q hq)) hrInCoh
       · simp [hn16] at hCheck
     | monadL k_deg n μ =>
       simp only [checkRow, hr] at hCheck
@@ -397,11 +309,10 @@ theorem dag_352_all_in_T (P : PrintedInputsThm11 D hCore T sigmaStar)
             List.all_eq_true] at hCheck
           have hμEar : μ ∈ earlier i := hCheck.1 μ (hMemLam2 μ)
           obtain ⟨hμDom, _⟩ := hEarlier μ hμEar
-          obtain ⟨H_obj, _, _, shifts, _, hFilt, hRet⟩ := P.monad_L2_filt 1 μ hμDom (Or.inl rfl)
-          have hTH : 𝒯 H_obj := mem_of_shifted_filtration_all D hCore T sigmaStar P hFilt fun w hw =>
-            hEarlier w (hCheck.1 w (mem_lam2M1Terms_of_mem_withMult μ w (by simpa only [↓reduceIte] using hw)))
-          obtain ⟨s, ret, hsr⟩ := hRet r.wt (by simpa only [↓reduceIte] using hCheck.2)
-          exact mem_of_retract_of_rightAdmissible h𝒯 s ret hsr hTH
+          refine exterior_forward D hCore T sigmaStar P h𝒯 (P.monad_L2_complex 1 μ hμDom (Or.inl rfl))
+            ?_ hDom_r (by simpa only [↓reduceIte] using hCheck.2)
+          exact fun w hw => hEarlier w (hCheck.1 w (mem_lam2M1Terms_of_mem_withMult μ w
+            (by simpa only [↓reduceIte] using hw)))
         · simp only [true_and, or_true, ↓reduceIte, monadL2OK, OfNat.ofNat_ne_one, Bool.and_eq_true,
             decide_eq_true_eq, List.all_eq_true] at hCheck
           have hsig : sigma (sigma μ) = μ := by funext j; fin_cases j <;> rfl
@@ -409,14 +320,13 @@ theorem dag_352_all_in_T (P : PrintedInputsThm11 D hCore T sigmaStar)
             have h1 := hCheck.1 (sigma (sigma μ)) (List.mem_map.mpr ⟨sigma μ, hMemLam2 (sigma μ), rfl⟩)
             rwa [hsig] at h1
           obtain ⟨hμDom, _⟩ := hEarlier μ hμEar
-          obtain ⟨H_obj, _, _, shifts, _, hFilt, hRet⟩ := P.monad_L2_filt 6 μ hμDom (Or.inr rfl)
-          have hTH : 𝒯 H_obj := mem_of_shifted_filtration_all D hCore T sigmaStar P hFilt fun w hw => by
-            have hw' : w ∈ (lam2M1TermsWithMult (sigma μ)).map sigma := by
-              simpa only [OfNat.ofNat_ne_one, ↓reduceIte] using hw
-            rcases List.mem_map.mp hw' with ⟨u, hu, rfl⟩
-            exact hEarlier _ (hCheck.1 _ (List.mem_map.mpr ⟨u, mem_lam2M1Terms_of_mem_withMult (sigma μ) u hu, rfl⟩))
-          obtain ⟨s, ret, hsr⟩ := hRet r.wt (by simpa only [OfNat.ofNat_ne_one, ↓reduceIte] using hCheck.2)
-          exact mem_of_retract_of_rightAdmissible h𝒯 s ret hsr hTH
+          refine exterior_forward D hCore T sigmaStar P h𝒯 (P.monad_L2_complex 6 μ hμDom (Or.inr rfl))
+            ?_ hDom_r (by simpa only [OfNat.ofNat_ne_one, ↓reduceIte] using hCheck.2)
+          intro w hw
+          have hw' : w ∈ (lam2M1TermsWithMult (sigma μ)).map sigma := by
+            simpa only [OfNat.ofNat_ne_one, ↓reduceIte] using hw
+          rcases List.mem_map.mp hw' with ⟨u, hu, rfl⟩
+          exact hEarlier _ (hCheck.1 _ (List.mem_map.mpr ⟨u, mem_lam2M1Terms_of_mem_withMult (sigma μ) u hu, rfl⟩))
       · simp [hkn] at hCheck
     | monadEnd k_deg n t =>
       simp only [checkRow, hr, monadEndOK, Bool.and_eq_true, decide_eq_true_eq,
@@ -436,65 +346,103 @@ theorem dag_352_all_in_T (P : PrintedInputsThm11 D hCore T sigmaStar)
         · exact monadEndWithMult_count_one.1
         · exact monadEndWithMult_count_one.2.1
         · exact monadEndWithMult_count_one.2.2
-      obtain ⟨Z, hZ, hDomP, shifts, hLen, hFilt⟩ := P.monad_end_filt k_deg n t hkn.1 hkn.2
-      exact mem_irred_of_shifted_filtration D hCore T sigmaStar P (𝒯.prop_of_isZero hZ)
-        hLen hFilt hDom_r hCnt fun q hq hqne =>
-          hEarlier q ((hCheck.2 q (mem_monadEndPieces_of_mem_withMult k_deg n t q hq)).resolve_left hqne)
+      obtain ⟨terms, coh, hEq, _, hK⟩ := P.monad_end_complex k_deg n t hkn.1 hkn.2
+      refine exterior_one_missing D hCore T sigmaStar P h𝒯 hK hDom_r (by rwa [hEq]) ?_
+      intro q hq hqne
+      rw [hEq] at hq
+      exact hEarlier q ((hCheck.2 q (mem_monadEndPieces_of_mem_withMult k_deg n t q hq)).resolve_left hqne)
     | cayley p_tag a_tag =>
       simp only [checkRow, hr] at hCheck
-      unfold cayleyRowOK at hCheck
-      cases hspec : cayleyRowSpec i with
-      | none => rw [hspec] at hCheck; cases hCheck
-      | some tup =>
-        rcases tup with ⟨p, b, m, a⟩
-        rw [hspec] at hCheck
-        simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, Bool.or_eq_true,
-          decide_eq_true_eq] at hCheck
-        rcases hCheck with ⟨⟨hAct, hCnt⟩, hAll⟩
-        have hp16 : p = 1 ∨ p = 6 := by
-          have hj := cayleyRowSpec_p16 ⟨i, hi⟩
-          rw [hspec] at hj
-          exact of_decide_eq_true hj
-        have hActT : ∀ w ∈ cayleyActivationPrereqs p a,
-            ∃ hw : IsLP2Dominant w, 𝒯 (irredObj D P.cohAll w hw) := by
-          intro w hw
-          unfold cayleyActivatedOK at hAct
-          exact hEarlier w (of_decide_eq_true (List.all_eq_true.mp hAct w hw))
-        -- PROVED Proposition 4.2(1): pull back `𝒯` along exact `Φ : D^b(E₆/P_p) ⥤ D^b(X)`
-        -- and apply `[BKS21, Thm 3.1]` generation on `D^b(E₆/P_p)`!
-        obtain ⟨𝒞p, _, _, _, _, _, _, Φ, _, _, _, bundle, hBKS_gen, hRelBBW⟩ :=
-          P.cayley_bks21_fm p a hp16
-        haveI := preimageProp_isClosedUnderIsomorphisms Φ 𝒯
-        haveI := preimageProp_isTriangulated Φ 𝒯
-        have hGenIn : ∀ Y : 𝒞p,
-            ((∃ s : ℕ, s < 12 ∧ (Y = bundle .O (cayleyK0 a + s) ∨ Y = bundle .W10 (cayleyK0 a + s))) ∨
-             (∃ s : ℕ, s < 3 ∧ Y = bundle .U_2w6 (cayleyK0 a + s))) →
-            preimageProp Φ 𝒯 Y := by
-          rintro Y (⟨s, hs, rfl | rfl⟩ | ⟨s, hs, rfl⟩)
-          · obtain ⟨hDomG, shG, hLenG, hFiltG⟩ := hRelBBW .O (cayleyK0 a + s)
-            exact mem_of_shifted_filtration_all D hCore T sigmaStar P hFiltG fun w hw =>
-              hActT w (by
-                simp only [cayleyActivationPrereqs, List.mem_append, List.mem_flatMap]
-                exact Or.inl ⟨cayleyK0 a + (s : ℤ), by simp [hs], Or.inl hw⟩)
-          · obtain ⟨hDomG, shG, hLenG, hFiltG⟩ := hRelBBW .W10 (cayleyK0 a + s)
-            exact mem_of_shifted_filtration_all D hCore T sigmaStar P hFiltG fun w hw =>
-              hActT w (by
-                simp only [cayleyActivationPrereqs, List.mem_append, List.mem_flatMap]
-                exact Or.inl ⟨cayleyK0 a + (s : ℤ), by simp [hs], Or.inr hw⟩)
-          · obtain ⟨hDomG, shG, hLenG, hFiltG⟩ := hRelBBW .U_2w6 (cayleyK0 a + s)
-            exact mem_of_shifted_filtration_all D hCore T sigmaStar P hFiltG fun w hw =>
-              hActT w (by
-                simp only [cayleyActivationPrereqs, List.mem_append, List.mem_flatMap]
-                exact Or.inr ⟨cayleyK0 a + (s : ℤ), by simp [hs], hw⟩)
-        have hTPhi : 𝒯 (Φ.obj (bundle b m)) :=
-          ((triangulatedSpan_le_iff (T := preimageProp Φ 𝒯)).mpr hGenIn) (bundle b m) (hBKS_gen (bundle b m))
-        obtain ⟨hDomP, shifts, hLen, hFilt⟩ := hRelBBW b m
-        exact mem_irred_of_shifted_filtration D hCore T sigmaStar P hTPhi
-          hLen hFilt hDom_r hCnt fun q hq hqne => hEarlier q ((hAll q hq).resolve_left hqne)
+      exact E6Adjoint.CayleyTransfer.checkedRow (𝒯 := 𝒯) (i := i)
+        (S := irredObj D P.cohAll) P.cayley_bks21_fm
+        (cayleyRowSpec_p16 ⟨i, hi⟩) hCheck hDom_r hEarlier
 
 /-! ### 3. Fullness of `𝒞₁` (Theorem 1.1(2)) and `ℒ_min` / `A_mut` (Theorem 1.1(3)) -/
 
-/-- **Theorem 1.1(2) Complete:** `𝒞₁` is a full exceptional collection of `72` pure vector bundles
+/-- Proposition 4.1(3). Serre duality turns right orthogonality to the
+closed-point objects into vanishing against them for the eleventh twist.
+Apply the skyscraper test there, then undo the equivalence. -/
+theorem closed_point_spanning (P : PrintedInputsThm11 D hCore T sigmaStar)
+    (𝒯 : ObjectProperty (BoundedCoherentDerived D.X.X))
+    [𝒯.IsTriangulated] [𝒯.IsClosedUnderIsomorphisms]
+    {I : Type*} (sky : I → BoundedCoherentDerived D.X.X)
+    (hTest : ∀ Z, (∀ x, ExtVanish Z (sky x)) → IsZero Z)
+    (Y : BoundedCoherentDerived D.X.X) (hY : 𝒯.rightOrthogonal Y)
+    (hSky : ∀ x, 𝒯 (sky x)) : IsZero Y := by
+  have hTwist : IsZero (Nat.iterate T.functor.obj 11 Y) := by
+    apply hTest
+    intro x
+    apply extVanish_serre_X D hCore T sigmaStar P
+    intro n
+    refine subsingleton_of_forall_eq 0 fun f => ?_
+    let g : (sky x)⟦(-n)⟧ ⟶ Y :=
+      (shiftFunctor _ (-n)).map f ≫ (shiftFunctorCompIsoId _ n (-n) (by omega)).hom.app Y
+    have hg : g = 0 := (hY g (𝒯.le_shift (-n) _ (hSky x))).trans (zero_eq_zero_hom D)
+    have hf : (shiftFunctor _ (-n)).map f = 0 :=
+      (cancel_mono ((shiftFunctorCompIsoId _ n (-n) (by omega)).hom.app Y)).mp (by simpa [g] using hg)
+    exact (shiftFunctor _ (-n)).map_injective (by simpa using hf)
+  have undo : ∀ m : ℕ, IsZero (Nat.iterate T.functor.obj m Y) → IsZero Y := by
+    intro m
+    induction m with
+    | zero => exact id
+    | succ m ih =>
+      rw [Function.iterate_succ_apply']
+      intro h
+      exact ih (IsZero.of_iso (T.inverse.map_isZero h) (T.unitIso.app _))
+  exact undo 11 hTwist
+
+private theorem lambda_profile (w : Wt) (hd : IsLP2Dominant w) (hw : w ∈ lamDual.drop 1) :
+    extProfile (tensorMinuscule w (dualL (mk 0 0 0 0 0 0))) = some [] := by
+  have hz : leviOrbit (dualL (mk 0 0 0 0 0 0)) = [0] := by decide +kernel
+  rw [tensorMinuscule, hz]
+  have h : LDom w = true := (LDom_iff_isLP2Dominant _).mpr hd
+  simp only [List.map_cons, List.map_nil, add_zero, List.filter_cons, h, ↓reduceIte,
+    List.filter_nil]
+  exact (extProfile_eq_some_nil_iff _).mpr fun u hu => by
+    rw [List.mem_singleton.mp hu]; exact prop_4_1_koszul_acyclic_proof w hw
+
+/-- Proposition 4.1(1). The vanishing of the six positive exterior powers
+leaves only the constants in the global sections of the zero locus. -/
+theorem slice_sections (P : PrintedInputsThm11 D hCore T sigmaStar)
+    {Z : BoundedCoherentDerived D.X.X} (hd : ∀ j, IsLP2Dominant (KoszulTransfer.lamWeight j))
+    (h : SliceComplex D (KoszulTransfer.exterior (irredObj D P.cohAll) hd) Z) :
+    Nonempty ((pureCohObj (structureSheaf D.X.X) hCore.cohO ⟶ Z) ≃ₗ[k] k) := by
+  let := schemeHasDerivedCategory D.X.X
+  obtain ⟨ha, hc, ht⟩ := P.exact_inclusion
+  let O := pureCohObj (structureSheaf D.X.X) hCore.cohO
+  let Λ := KoszulTransfer.exterior (irredObj D P.cohAll) hd
+  have hZ : SliceResolution.Resolved (isBoundedCoherent D.X.X).ι Λ Z := h
+  have hO : IsExceptional k O := by
+    simpa only [namedObj, twistByInt_zero] using P.bbw_irr_exceptional (.O, 0) (Or.inl rfl)
+  obtain ⟨e⟩ := structure_sheaf_zero_weight D hCore T sigmaStar P
+  have e0 : O ≅ Λ 0 := e
+  have van : ∀ j, j ≠ 0 → ExtVanish O (Λ j) := by
+    intro j hj
+    have hp := lambda_profile _ (hd j) (KoszulTransfer.positive_mem hj)
+    exact extVanish_of_iso_left e.symm (P.bbw_pair_vanish _ _ _ (hd j)
+      (tensorMinuscule _ (dualL (mk 0 0 0 0 0 0)))
+      (Or.inl (Or.inr ⟨by unfold LeviMinuscule; decide, rfl⟩)) hp)
+  obtain ⟨eZ⟩ := hZ.sections k O van
+  obtain ⟨eO⟩ := hO.1
+  exact ⟨eZ.trans ((CategoryTheory.Linear.homCongr k (Iso.refl O) e0.symm).trans eO)⟩
+
+/-- For every regular slice with the stated orbit embedding and identification
+of global sections, the embedding is an isomorphism of schemes. -/
+theorem slice_orbit_iso (P : PrintedInputsThm11 D hCore T sigmaStar)
+    {Z : BoundedCoherentDerived D.X.X} {cosec : SliceDual D ⟶ structureSheaf D.X.X}
+    (s : SliceGeometry D hCore cosec Z) (hd : ∀ j, IsLP2Dominant (KoszulTransfer.lamWeight j))
+    (h : SliceComplex D (KoszulTransfer.exterior (irredObj D P.cohAll) hd) Z) :
+    IsIso s.orbit := by
+  let := s.base
+  have := s.occupied
+  have := s.orbit_open
+  obtain ⟨i⟩ := s.sections
+  obtain ⟨e⟩ := slice_sections D hCore T sigmaStar P hd h
+  obtain ⟨u⟩ := s.push_unit
+  exact orbit_isIso s.orbit s.orbit_closed
+    (i.trans ((CategoryTheory.Linear.homCongr k (Iso.refl _) u).trans e))
+
+/-- **Theorem 1.1(2):** `𝒞₁` is a full exceptional collection of `72` pure vector bundles
 of ranks `≤ 56` in `D^b(X)`! -/
 theorem theorem_1_1_part2 (P : PrintedInputsThm11 D hCore T sigmaStar)
     (hGeom : IsGeometricTwistAndSigma D T sigmaStar) :
@@ -540,8 +488,22 @@ theorem theorem_1_1_part2 (P : PrintedInputsThm11 D hCore T sigmaStar)
     exact le_triangulatedSpan _ _ ⟨⟨j, by omega⟩, rfl⟩
   -- PROVED Proposition 4.1(3): from `KO ++ KU ++ KT ⊆ 𝒯` and `T̃_X(3..10) ∈ 𝒯`, prove every
   -- `i_{s*}(𝒪_Y(t), 𝒰_Y(t), T̃_Y(t)) ∈ 𝒯`, apply `[Smi26, Thm 1.1]` on `D^b(Y_s)` and `[Smi26, Prop 4.11]`!
-  obtain ⟨Idx, 𝒞s, _, _, _, _, _, _, iPush, _, _, _, OY, UY, TtildeY, TtildeX_res,
-    hSmiGen, hSmiSpan, hKosz⟩ := P.f4_smirnov_koszul_data prop_4_1_koszul_acyclic_proof
+  obtain ⟨𝒞s, _, _, _, _, _, _, iPush, _, _, _, OY, UY, TtildeY, TtildeX_res,
+    dual, slice, hSmiGen, hSmiSpan, hRaw, hRestriction⟩ := P.f4_smirnov_koszul_data
+  obtain ⟨M, hd, hProd, hExact, hRes, hProj⟩ := hRaw
+  have hOrbit (s : RegularSection k) : IsIso (slice s).orbit :=
+    slice_orbit_iso D hCore T sigmaStar P (slice s) hd (hRes s)
+  have hKosz : KoszulTransfer.Inputs KoszulTransfer.Resolution (irredObj D P.cohAll)
+      (fun r => namedObj D hCore P.cohAll T (.O, r))
+      (fun r => namedObj D hCore P.cohAll T (.S1 1, r))
+      (fun r => namedObj D hCore P.cohAll T (.T, r))
+      (fun s t => (iPush s).obj (OY s t))
+      (fun s t => (iPush s).obj (UY s t))
+      (fun s t => (iPush s).obj (TtildeX_res s t)) := by
+    let := schemeHasDerivedCategory D.X.X
+    obtain ⟨ha, hc, ht⟩ := P.exact_inclusion
+    exact ⟨M, hd, hProd, hExact, fun s =>
+      SliceResolution.Resolved.filtration (F := (isBoundedCoherent D.X.X).ι) (hRes s), hProj⟩
   have hPushAll : ∀ s (E : 𝒞s s), 𝒯 ((iPush s).obj E) := by
     intro s E
     haveI := preimageProp_isClosedUnderIsomorphisms (iPush s) 𝒯
@@ -549,44 +511,350 @@ theorem theorem_1_1_part2 (P : PrintedInputsThm11 D hCore T sigmaStar)
     have hGen24 : ∀ Z : 𝒞s s,
         (∃ t : ℕ, 3 ≤ t ∧ t ≤ 10 ∧ (Z = OY s t ∨ Z = UY s t ∨ Z = TtildeY s t)) →
         preimageProp (iPush s) 𝒯 Z := by
+      have hIso := namedObj_iso_irredObj D hCore T sigmaStar P hGeom
+      have hContact := contact_triangles D hCore T sigmaStar P hGeom
       rintro Z ⟨t, ht3, ht10, hZ⟩
-      obtain ⟨⟨wsO, hwsO, _, shO, _, hFO⟩, ⟨wsU, hwsU, _, shU, _, hFU⟩,
-        ⟨wsT, hwsT, _, shT, tsT, htsT, shTT, _, _, hFT⟩, ⟨triR, hTriR, hR1, hR2, hR3⟩⟩ :=
-        hKosz s t ht3 ht10
-      have hOY : 𝒯 ((iPush s).obj (OY s t)) :=
-        mem_of_shifted_filtration_all D hCore T sigmaStar P hFO fun w hw =>
-          hTargetsInT w (List.mem_append_left _ (List.mem_append_left _ (hwsO w hw)))
-      have hUY : 𝒯 ((iPush s).obj (UY s t)) :=
-        mem_of_shifted_filtration_all D hCore T sigmaStar P hFU fun w hw =>
-          hTargetsInT w (List.mem_append_left _ (List.mem_append_right _ (hwsU w hw)))
-      have hTXres : 𝒯 ((iPush s).obj (TtildeX_res s t)) :=
-        mem_of_hasFiniteFiltration hFT fun g hg => by
-          rcases List.mem_append.mp hg with hg1 | hg2
-          · rcases List.mem_map.mp hg1 with ⟨⟨⟨w, hw⟩, d⟩, _, rfl⟩
-            obtain ⟨hDomW, hTW⟩ := hTargetsInT w (List.mem_append_right _ (hwsT w hw))
-            have hEq : irredObj D P.cohAll w _ = irredObj D P.cohAll w hDomW :=
-              pureCohObj_eq_of_eq rfl _ _
-            dsimp only; rw [hEq]; exact 𝒯.le_shift d _ hTW
-          · rcases List.mem_map.mp hg2 with ⟨⟨m, d⟩, hmd, rfl⟩
-            have hm : m ∈ tsT := (List.of_mem_zip hmd).1
-            exact 𝒯.le_shift d _ (hTtildeInT m (htsT m hm).1 (htsT m hm).2)
+      obtain ⟨hOY, hUY, hTXres⟩ :=
+        E6Adjoint.KoszulTransfer.Inputs.mem (𝒯 := 𝒯) hKosz s t ht3 ht10
+          (fun r => by
+            have hd := isLP2Dominant_mk 0 r 0 0 0 0
+              (by omega) (by omega) (by omega) (by omega) (by omega)
+            exact ⟨hd, hIso (.O, r) _ rfl hd⟩)
+          (by
+            have hd := isLP2Dominant_mk 1 t 0 0 0 0
+              (by omega) (by omega) (by omega) (by omega) (by omega)
+            exact ⟨hd, hIso (.S1 1, t) _ rfl hd⟩)
+          (by
+            obtain ⟨TX, ext, tan, he, he₁, he₂, he₃, ht, ht₁, ht₂, ht₃, _⟩ :=
+              hContact (t : ℤ)
+            exact ⟨TX, ext, tan, he, he₁, he₂, he₃, ht,
+              ⟨_, ⟨eqToIso ht₁⟩⟩, ht₂, ht₃⟩)
+          hTargetsInT (hTtildeInT t ht3 ht10)
       rcases hZ with rfl | rfl | rfl
       · exact hOY
       · exact hUY
-      · have hPushTri : (iPush s).mapTriangle.obj triR ∈ distTriang (BoundedCoherentDerived D.X.X) :=
-          (iPush s).map_distinguished triR hTriR
-        have hinv := inv_rot_of_distTriang _ hPushTri
-        have h1 : 𝒯 ((iPush s).mapTriangle.obj triR).invRotate.obj₁ := by
-          change 𝒯 (((iPush s).obj triR.obj₃)⟦(-1 : ℤ)⟧); rw [hR3]; exact 𝒯.le_shift (-1) _ hUY
-        have h3 : 𝒯 ((iPush s).mapTriangle.obj triR).invRotate.obj₃ := by
-          change 𝒯 ((iPush s).obj triR.obj₂); rw [hR2]; exact hTXres
-        have h2 := prop_of_distTriang _ hinv h1 h3
-        change 𝒯 ((iPush s).obj triR.obj₁) at h2; rwa [hR1] at h2
-    exact ((triangulatedSpan_le_iff (T := preimageProp (iPush s) 𝒯)).mpr hGen24) E (hSmiGen s E)
-  have hOrthZero := hSmiSpan 𝒯 h𝒯 hPushAll
+      · exact E6Adjoint.KoszulTransfer.mem_of_restriction (𝒯 := 𝒯) (iPush s)
+          (hRestriction s t ht3 ht10) hTXres hUY
+    exact ((triangulatedSpan_le_iff (T := preimageProp (iPush s) 𝒯)).mpr hGen24) E (hSmiGen s (hOrbit s) E)
+  obtain ⟨sky, hCover, hPoint, hTest⟩ := hSmiSpan
+  have hOrthZero : ∀ Y, 𝒯.rightOrthogonal Y → IsZero Y := by
+    intro Y hY
+    apply closed_point_spanning D hCore T sigmaStar P 𝒯 sky hTest _ hY
+    intro x
+    obtain ⟨s, hx⟩ := hCover x
+    obtain ⟨E, ⟨e⟩⟩ := hPoint x s hx
+    exact 𝒯.prop_of_iso e (hPushAll s E)
   exact ⟨⟨hExcPure.1, mem_of_rightOrthogonal_isZero h𝒯 (by rw [rightOrthogonal_diamond D]; exact hOrthZero)⟩, hExcPure.2⟩
 
-/-- **Theorem 1.1(3) Complete:** Minimal full Lefschetz decomposition `ℒ_min` + `M₇ ≅ 𝒮^{3ω₆}` +
+/-! ### Step 1 of Theorem 1.1(3). Deleting one member of a full exceptional collection -/
+
+namespace CodimensionOne
+
+variable {K : Type*} [Field K] {C : Type*} [Category C] [HasZeroObject C] [HasShift C ℤ] [Preadditive C]
+  [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] [Linear K C]
+
+/-- The trace morphism from the inverse Serre image of an exceptional object F to F
+induces an isomorphism on maps into F. Its cone is left orthogonal to F. -/
+theorem trace_cone {F S : C} (hF : IsExceptional K F)
+    (e : ∀ Y : C, (S ⟶ Y) ≃ₗ[K] Module.Dual K (Y ⟶ F))
+    (nat : ∀ {Y Y' : C} (v : Y ⟶ Y') (f : S ⟶ Y) (g : Y' ⟶ F),
+      e Y' (f ≫ v) g = e Y f (v ≫ g))
+    (a : (F ⟶ F) ≃ₗ[K] K) (t : S ⟶ F) (ht : e F t = a.toLinearMap)
+    {Q : C} {u : F ⟶ Q} {v : Q ⟶ S⟦(1 : ℤ)⟧}
+    (hT : Triangle.mk t u v ∈ distTriang C) : ExtVanish Q F := by
+  have eval (g : F ⟶ F) : e F (t ≫ g) (𝟙 F) = a g := by
+    rw [nat, ht, Category.comp_id]; rfl
+  have hbij : Function.Bijective (fun g : F ⟶ F => t ≫ g) := by
+    constructor
+    · intro g g' heq
+      apply a.injective
+      change t ≫ g = t ≫ g' at heq
+      rw [← eval, ← eval, heq]
+    · intro b
+      let g := a.symm (e F b (𝟙 F))
+      refine ⟨g, (e F).injective (LinearMap.ext fun x => ?_)⟩
+      have hx : ∃ c : K, x = c • 𝟙 F := by
+        have hn : a (𝟙 F) ≠ 0 := by
+          intro h
+          have hid := a.injective (h.trans (map_zero a).symm)
+          have hz : a.symm 1 = 0 := by rw [← Category.id_comp (a.symm 1), hid, zero_comp]
+          exact one_ne_zero (a.symm.injective (hz.trans (map_zero _).symm))
+        refine ⟨a x * (a (𝟙 F))⁻¹, a.injective ?_⟩
+        rw [map_smul, smul_eq_mul, mul_assoc, inv_mul_cancel₀ hn, mul_one]
+      obtain ⟨c, rfl⟩ := hx
+      simp only [map_smul, eval, g, LinearEquiv.apply_symm_apply]
+  have hS (q : ℤ) (hq : q ≠ 0) : Subsingleton (S ⟶ F⟦q⟧) := by
+    have h : Subsingleton (F⟦q⟧ ⟶ F) :=
+      ((shiftEquiv C q).toAdjunction.homEquiv F F).subsingleton_congr.mpr
+        (hF.2 (-q) (by omega))
+    apply (e _).toEquiv.subsingleton_congr.mpr
+    exact ⟨fun f g => LinearMap.ext fun x => by
+      rw [h.allEq x 0, map_zero, map_zero]⟩
+  refine extVanish_left_of_connecting_bijective
+    (rot_of_distTriang _ hT) hF.2 ?_ ?_
+  · intro p hp
+    apply ((shiftEquiv C (1 : ℤ)).toAdjunction.homEquiv S (F⟦p⟧)).subsingleton_congr.mpr
+    exact ((shiftFunctorAdd C p (-1)).app F).homToEquiv.subsingleton_congr.mp
+      (hS (p + (-1)) (by omega))
+  · dsimp only [Triangle.rotate, Triangle.mk]
+    simp only [Preadditive.neg_comp, ← Functor.map_comp]
+    let φ := Functor.FullyFaithful.ofFullyFaithful (shiftFunctor C (1 : ℤ))
+    exact (neg_bijective.comp (φ.homEquiv (X := S) (Y := F)).bijective).comp hbij
+
+/-- In the triangulated span of one exceptional object, a nonzero object generates
+the whole span inside any right-admissible target. Admissibility is what allows
+passing from a shifted object to a retract. -/
+theorem single_generator {F S R : C} (hF : IsExceptional K F)
+    (e : ∀ Y : C, (S ⟶ Y) ≃ₗ[K] Module.Dual K (Y ⟶ F))
+    (nat : ∀ {Y Y' : C} (v : Y ⟶ Y') (f : S ⟶ Y) (g : Y' ⟶ F),
+      e Y' (f ≫ v) g = e Y f (v ≫ g))
+    {L : ObjectProperty C} [L.IsTriangulated] [L.IsClosedUnderIsomorphisms]
+    (hL : RightAdmissibleData L) (hR : triangulatedSpan (fun Y => Y = F) R)
+    (hne : ¬ IsZero R) (hLR : L R) : L F := by
+  obtain ⟨a⟩ := hF.1
+  let t := (e F).symm a.toLinearMap
+  obtain ⟨Q, u, v, hT⟩ := distinguished_cocone_triangle t
+  have hQ : ExtVanish Q F := trace_cone hF e nat a t ((e F).apply_symm_apply _) hT
+  have hQR : ExtVanish Q R :=
+    ((triangulatedSpan_le_iff (P := fun Y => Y = F) (T := rightOrthAllShifts Q)).mpr
+      (fun Y hY => hY ▸ hQ)) R hR
+  have hn : ¬ ExtVanish F R := by
+    intro h
+    have hRR : ExtVanish R R :=
+      ((triangulatedSpan_le_iff (P := fun Y => Y = F) (T := leftOrthAllShifts R)).mpr
+        (fun Y hY => hY ▸ h)) R hR
+    apply hne
+    rw [IsZero.iff_id_eq_zero]
+    exact (cancel_mono ((shiftFunctorZero C ℤ).inv.app R)).mp ((hRR 0).elim _ _)
+  rw [extVanish_iff_forall_eq_zero] at hn
+  obtain ⟨p, hp⟩ := not_forall.mp hn
+  obtain ⟨f, hf⟩ := not_forall.mp hp
+  have htf : t ≫ f ≠ 0 := by
+    intro hz
+    obtain ⟨b, hb⟩ := Triangle.yoneda_exact₂ _ hT f hz
+    exact hf (by rw [hb, (hQR p).elim b 0, comp_zero])
+  have hex : ∃ r : R⟦p⟧ ⟶ F, a (f ≫ r) ≠ 0 := by
+    by_contra! h
+    apply htf
+    apply (e _).injective
+    refine LinearMap.ext fun r => ?_
+    rw [nat, map_zero, LinearMap.zero_apply]
+    simpa [t] using h r
+  obtain ⟨r, hr⟩ := hex
+  refine mem_of_retract_of_rightAdmissible hL f ((a (𝟙 F) * (a (f ≫ r))⁻¹) • r)
+    ?_ (L.le_shift p R hLR)
+  apply a.injective
+  rw [Linear.comp_smul, map_smul, smul_eq_mul, mul_assoc, inv_mul_cancel₀ hr, mul_one]
+
+/-- Turning right orthogonality to a triangulated span into vanishing in all degrees. -/
+theorem orth_ext {A : ObjectProperty C} [A.IsTriangulated] {X Y : C}
+    (hX : A X) (hY : A.rightOrthogonal Y) : ExtVanish X Y :=
+  extVanish_iff_forall_eq_zero.mpr fun p f => A.rightOrthogonal.le_shift p Y hY f hX
+
+/-- Moving an exceptional object E past an earlier admissible block preserves
+exceptionality. Compute both variables of its self-Ext using the mutation triangle. -/
+theorem exceptional_projection {A : ObjectProperty C} [A.IsTriangulated]
+    [A.IsClosedUnderIsomorphisms] (hA : RightAdmissibleData A) {E : C}
+    (he : IsExceptional K E) (hEA : A ≤ rightOrthAllShifts E) :
+    IsExceptional K (leftMutationObj hA E) := by
+  let F := leftMutationObj hA E
+  let tr := leftMutationTriangle hA E
+  have ht := leftMutationTriangle_distinguished hA E
+  have ha : A tr.obj₁ := (hA.rightAdj.obj E).property
+  have h₁ : ExtVanish tr.obj₁ F := orth_ext ha (leftMutationObj_mem_rightOrthogonal hA E)
+  have h₂ : ExtVanish E tr.obj₁ := hEA _ ha
+  let es (p : ℤ) : (F ⟶ F⟦p⟧) ≃ₗ[K] (E ⟶ E⟦p⟧) :=
+    (extIsoLeft_of_first_zero K ht h₁ p).trans (extIsoRight_of_first_zero K ht h₂ p).symm
+  let z (X : C) : (X ⟶ X⟦(0 : ℤ)⟧) ≃ₗ[K] (X ⟶ X) :=
+    { ((shiftFunctorZero C ℤ).app X).homToEquiv with
+      map_add' := fun f g => Preadditive.add_comp _ _ _ _ _ _
+      map_smul' := fun c f => Linear.smul_comp _ _ _ c f _ }
+  exact ⟨⟨(z F).symm.trans ((es 0).trans ((z E).trans he.1.some))⟩,
+    fun p hp => (es p).toEquiv.subsingleton_congr.mpr (he.2 p hp)⟩
+
+/-- Project a chosen member through its predecessors. The projected object
+belongs to the original span, is exceptional, and is right orthogonal to
+every retained member. Putting it back recovers the original span. -/
+theorem project {n : ℕ} (E : Fin n → C) (i : Fin n)
+    (he : IsExceptionalCollection K E)
+    (adm : ∀ {m : ℕ} (G : Fin m → C), IsExceptionalCollection K G →
+      Nonempty (RightAdmissibleData (triangulatedSpan (fun Y => ∃ j, Y = G j)))) :
+    let U := triangulatedSpan (fun Y => ∃ j, j ≠ i ∧ Y = E j)
+    let L := triangulatedSpan (fun Y => ∃ j, Y = E j)
+    ∃ F : C, IsExceptional K F ∧ L F ∧
+      let B := triangulatedSpan (fun Y => Y = F)
+      (∀ X Y, B X → U Y → ExtVanish Y X) ∧
+      L ≤ triangulatedSpan (fun Y => B Y ∨ U Y) := by
+  intro U L
+  let pre : Fin i.val → C := fun j => E ⟨j.val, by omega⟩
+  let A := triangulatedSpan (fun Y => ∃ j, Y = pre j)
+  have hp : IsExceptionalCollection K pre :=
+    ⟨fun j => he.1 ⟨j.val, by omega⟩, fun j l hjl =>
+      he.2 ⟨j.val, by omega⟩ ⟨l.val, by omega⟩ hjl⟩
+  obtain ⟨hA⟩ := adm pre hp
+  have hEarly (j : Fin n) (hj : i ≤ j) : A ≤ rightOrthAllShifts (E j) := by
+    refine triangulatedSpan_le_iff.mpr ?_
+    rintro _ ⟨l, rfl⟩
+    exact he.2 ⟨l.val, by omega⟩ j (lt_of_lt_of_le l.isLt hj)
+  let F := leftMutationObj hA (E i)
+  let tr := leftMutationTriangle hA (E i)
+  have ht := leftMutationTriangle_distinguished hA (E i)
+  have ha : A tr.obj₁ := (hA.rightAdj.obj (E i)).property
+  have hf : IsExceptional K F := exceptional_projection hA (he.1 i) (hEarly i le_rfl)
+  let B := triangulatedSpan (fun Y => Y = F)
+  have horth : ∀ X Y : C, B X → U Y → ExtVanish Y X := by
+    intro X Y hx hy
+    refine extVanish_triangulatedSpan ?_ hx hy
+    rintro _ _ rfl ⟨j, hj, rfl⟩
+    rcases lt_or_gt_of_ne hj with h | h
+    · have hjA : A (E j) := le_triangulatedSpan _ _ ⟨⟨j.val, h⟩, rfl⟩
+      exact orth_ext hjA (leftMutationObj_mem_rightOrthogonal hA _)
+    · exact extVanish_third_right_of_distTriangle ht (hEarly j h.le _ ha) (he.2 i j h)
+  have hau : A ≤ U := by
+    refine triangulatedSpan_le_iff.mpr ?_
+    rintro _ ⟨j, rfl⟩
+    exact le_triangulatedSpan _ _ ⟨⟨j.val, by omega⟩, by simp [Fin.ext_iff]; omega, rfl⟩
+  have hul : U ≤ L := by
+    refine triangulatedSpan_mono ?_
+    rintro _ ⟨j, _, rfl⟩
+    exact ⟨j, rfl⟩
+  have hlf : L F := prop_of_distTriang tr.rotate (rot_of_distTriang tr ht)
+    (le_triangulatedSpan _ _ ⟨i, rfl⟩) (L.le_shift 1 _ (hul _ (hau _ ha)))
+  refine ⟨F, hf, hlf, horth, ?_⟩
+  let V := triangulatedSpan (fun Y => B Y ∨ U Y)
+  have huv : U ≤ V := fun Y h => le_triangulatedSpan _ Y (Or.inr h)
+  refine (triangulatedSpan_le_iff (T := V)).mpr ?_
+  rintro _ ⟨j, rfl⟩
+  by_cases hj : j = i
+  · subst j
+    exact prop_of_distTriang tr ht (huv _ (hau _ ha))
+      (le_triangulatedSpan _ _ (Or.inl (le_triangulatedSpan _ F rfl)))
+  · exact huv _ (le_triangulatedSpan _ _ ⟨j, hj, rfl⟩)
+
+/-- Transfer fullness when deleting one term from each exceptional collection
+gives an inclusion of spans. The two projections supply respectively an
+exceptional generator F and a nonzero object R in the same one-object span. -/
+theorem deletion {n m : ℕ} (E : Fin n → C) (i : Fin n) (G : Fin m → C) (j : Fin m)
+    (he : IsFullExceptionalCollection K E) (hg : IsExceptionalCollection K G)
+    (adm : ∀ {r : ℕ} (H : Fin r → C), IsExceptionalCollection K H →
+      Nonempty (RightAdmissibleData (triangulatedSpan (fun Y => ∃ l, Y = H l))))
+    (S : C → C) (e : ∀ X Y : C, (S X ⟶ Y) ≃ₗ[K] Module.Dual K (Y ⟶ X))
+    (nat : ∀ {X Y Y' : C} (v : Y ⟶ Y') (f : S X ⟶ Y) (g : Y' ⟶ X),
+      e X Y' (f ≫ v) g = e X Y f (v ≫ g))
+    (hdel : triangulatedSpan (fun Y => ∃ a, a ≠ i ∧ Y = E a) ≤
+      triangulatedSpan (fun Y => ∃ b, b ≠ j ∧ Y = G b)) :
+    ∀ X, triangulatedSpan (fun Y => ∃ b, Y = G b) X := by
+  let U := triangulatedSpan (fun Y => ∃ a, a ≠ i ∧ Y = E a)
+  let V := triangulatedSpan (fun Y => ∃ b, b ≠ j ∧ Y = G b)
+  let L := triangulatedSpan (fun Y => ∃ b, Y = G b)
+  obtain ⟨F, hf, _, horth, hgen⟩ := project E i he.1 adm
+  obtain ⟨R, hr, hlr, hrorth, _⟩ := project G j hg adm
+  have hne : ¬ IsZero R := by
+    intro hz
+    obtain ⟨a⟩ := hr.1
+    exact one_ne_zero (a.symm.injective (hz.eq_of_src _ _))
+  have hmem : V.rightOrthogonal R := by
+    intro Y f hy
+    have h := hrorth R Y (le_triangulatedSpan _ R rfl) hy
+    exact (cancel_mono ((shiftFunctorZero C ℤ).inv.app R)).mp ((h 0).elim _ _)
+  have hsub : V.rightOrthogonal ≤ U.rightOrthogonal :=
+    fun _ hz _ f hw => hz f (hdel _ hw)
+  let B := triangulatedSpan (fun Y => Y = F)
+  have hB : Nonempty (RightAdmissibleData B) := by
+    have hs : IsExceptionalCollection K (fun _ : Fin 1 => F) :=
+      ⟨fun _ => hf, fun j l hjl => by omega⟩
+    simpa [B] using adm _ hs
+  have hfull : ∀ X, triangulatedSpan (fun Y => B Y ∨ U Y) X :=
+    fun X => hgen X (he.2 X)
+  have hle : U.rightOrthogonal ≤ B := rightOrth_eq_leftBlock_of_sod hB.some horth hfull
+  obtain ⟨hL⟩ := adm G hg
+  have hLF : L F := single_generator hf (e F) (fun v f g => nat v f g) hL
+    (hle _ (hsub _ hmem)) hne hlr
+  have hBL : B ≤ L := triangulatedSpan_le_iff.mpr (by rintro _ rfl; exact hLF)
+  have hVL : V ≤ L := by
+    refine triangulatedSpan_mono ?_
+    rintro _ ⟨b, _, rfl⟩
+    exact ⟨b, rfl⟩
+  intro X
+  exact (triangulatedSpan_le_iff (T := L)).mpr
+    (fun Y h => Or.elim h (hBL Y) (fun hY => hVL Y (hdel Y hY))) X (hfull X)
+
+/-- Rotate a prefix by an inverse Serre functor up to a common shift. Only
+exceptionality, vanishing and the generated span matter here, so we use the
+unshifted twist by 11 in the application. -/
+theorem rotate_prefix {n : ℕ} (E : Fin n → C) (p : ℕ) (hp : p ≤ n)
+    (he : IsFullExceptionalCollection K E)
+    (adm : ∀ {m : ℕ} (G : Fin m → C), IsExceptionalCollection K G →
+      Nonempty (RightAdmissibleData (triangulatedSpan (fun Y => ∃ j, Y = G j))))
+    (W : C → C) (exc : ∀ X, IsExceptional K X → IsExceptional K (W X))
+    (dual : ∀ X Y, ExtVanish (W X) Y ↔ ExtVanish Y X) :
+    IsFullExceptionalCollection K (fun i : Fin n =>
+      if h : i.val < n - p then E ⟨i.val + p, by omega⟩
+      else W (E ⟨i.val - (n - p), by omega⟩)) := by
+  let rot : Fin n → C := fun i =>
+    if h : i.val < n - p then E ⟨i.val + p, by omega⟩
+    else W (E ⟨i.val - (n - p), by omega⟩)
+  let V := triangulatedSpan (fun Y => ∃ j, Y = rot j)
+  have hr : IsExceptionalCollection K rot := by
+    constructor
+    · intro i
+      unfold rot
+      split
+      · exact he.1.1 _
+      · exact exc _ (he.1.1 _)
+    · intro i j hij
+      change ExtVanish (rot j) (rot i)
+      unfold rot
+      split_ifs
+      · exact he.1.2 _ _ (by simp only [Fin.lt_def]; omega)
+      · omega
+      · exact (dual _ _).mpr (he.1.2 _ _ (by simp only [Fin.lt_def]; omega))
+      · exact (dual _ _).mpr ((dual _ _).mpr (he.1.2 _ _ (by simp only [Fin.lt_def]; omega)))
+  obtain ⟨hv⟩ := adm rot hr
+  refine ⟨hr, mem_of_rightOrthogonal_isZero hv ?_⟩
+  intro Y hy
+  let pre : Fin p → C := fun i => E ⟨i.val, by omega⟩
+  let A := triangulatedSpan (fun Z => ∃ i, Z = pre i)
+  let B := triangulatedSpan (fun Z => ∃ i, p ≤ i.val ∧ Z = E i)
+  have hpre : IsExceptionalCollection K pre :=
+    ⟨fun i => he.1.1 ⟨i.val, by omega⟩, fun i j hij =>
+      he.1.2 ⟨i.val, by omega⟩ ⟨j.val, by omega⟩ hij⟩
+  obtain ⟨ha⟩ := adm pre hpre
+  have hab : ∀ X Z, A X → B Z → ExtVanish Z X := by
+    intro X Z hx hz
+    refine extVanish_triangulatedSpan ?_ hx hz
+    rintro _ _ ⟨i, rfl⟩ ⟨j, hj, rfl⟩
+    exact he.1.2 ⟨i.val, by omega⟩ j (by simp only [Fin.lt_def]; omega)
+  have hfull : ∀ Z, triangulatedSpan (fun X => A X ∨ B X) Z := by
+    intro Z
+    refine triangulatedSpan_mono ?_ Z (he.2 Z)
+    rintro _ ⟨i, rfl⟩
+    by_cases hi : i.val < p
+    · exact Or.inl (le_triangulatedSpan _ _ ⟨⟨i.val, hi⟩, rfl⟩)
+    · exact Or.inr (le_triangulatedSpan _ _ ⟨i, le_of_not_gt hi, rfl⟩)
+  have hbv : B ≤ V := by
+    refine triangulatedSpan_le_iff.mpr ?_
+    rintro _ ⟨i, hi, rfl⟩
+    refine le_triangulatedSpan _ _ ⟨⟨i.val - p, by omega⟩, ?_⟩
+    simp only [rot, show i.val - p < n - p by omega, ↓reduceDIte, Nat.sub_add_cancel hi]
+  have hYA : A Y := rightOrth_eq_leftBlock_of_sod ha hab hfull _
+    (fun {_} f hz => hy f (hbv _ hz))
+  have hvan : A ≤ rightOrthAllShifts Y := by
+    refine triangulatedSpan_le_iff.mpr ?_
+    rintro _ ⟨i, rfl⟩
+    apply (dual (pre i) Y).mp
+    have hw : V (W (pre i)) := by
+      refine le_triangulatedSpan _ _ ⟨⟨n - p + i.val, by omega⟩, ?_⟩
+      simp only [rot, pre, show ¬ n - p + i.val < n - p by omega, ↓reduceDIte,
+        Nat.add_sub_cancel_left]
+    exact orth_ext hw hy
+  have hz : ExtVanish Y Y := hvan Y hYA
+  rw [IsZero.iff_id_eq_zero]
+  exact (cancel_mono ((shiftFunctorZero C ℤ).inv.app Y)).mp ((hz 0).elim _ _)
+
+end CodimensionOne
+
+/-- **Theorem 1.1(3):** Minimal full Lefschetz decomposition `ℒ_min` + `M₇ ≅ 𝒮^{3ω₆}` +
 literal prefix-truncated full Lefschetz exceptional collection `A_mut` of support `(8, 8, 8, 6^8)`! -/
 theorem theorem_1_1_part3 (P : PrintedInputsThm11 D hCore T sigmaStar)
     (hGeom : IsGeometricTwistAndSigma D T sigmaStar)
@@ -625,14 +893,12 @@ theorem theorem_1_1_part3 (P : PrintedInputsThm11 D hCore T sigmaStar)
   -- Define Lmin1 = Lmin1List = twistBlock 1 (Lmin.flatten), length 72, with V = (.S1 3, -1) at index 5!
   let Lmin1 : List Obj := Lmin1List
   have hLenL1 : Lmin1.length = 72 := Lmin1List_length_eq
-  let U71_list : List Obj := U71List
-  have hLenU71 : U71_list.length = 71 := U71List_length_eq
-  let U71_gens : Fin 71 → BoundedCoherentDerived D.X.X :=
-    fun i => namedObj D hCore P.cohAll T (U71_list[i.1]'(by omega))
-  let U71 := triangulatedSpan (fun Y => ∃ i : Fin 71, Y = U71_gens i)
-  -- Every object in Lmin1 is exceptional and Lmin1 is an exceptional collection (twist of Lmin.flatten):
-  have hLmin1_exc : IsExceptionalCollection k
-      (fun idx : Fin 72 => namedObj D hCore P.cohAll T (Lmin1[idx.1]'(by omega))) := by
+  let G : Fin 72 → BoundedCoherentDerived D.X.X :=
+    fun i => namedObj D hCore P.cohAll T (Lmin1[i.val]'(by omega))
+  let Lmin1Span := triangulatedSpan (fun Y => ∃ i, Y = G i)
+  -- Remove index 5 from Lmin1, corresponding to S^{3ω₁}(-1).
+  let U71 := triangulatedSpan (fun Y => ∃ j : Fin 72, j ≠ 5 ∧ Y = G j)
+  have hLmin1_exc : IsExceptionalCollection k G := by
     have hVal : ∀ i : Fin 72,
         match (Lmin1[i.1]'(by omega)).1 with
         | .O | .T => True
@@ -644,10 +910,10 @@ theorem theorem_1_1_part3 (P : PrintedInputsThm11 D hCore T sigmaStar)
       fun i j hij n => ?_⟩
     have hLenL : Lmin.flatten.length = 72 := Lmin_flatten_length_eq
     have hEqI : Lmin1[i.1]'(by omega) = ((Lmin.flatten[i.1]'(by omega)).1, (Lmin.flatten[i.1]'(by omega)).2 + 1) := by
-      simp only [Lmin1, Lmin1List, twistBlock, List.getElem_map]
+      simp only [Lmin1, twistBlock, List.getElem_map]
     have hEqJ : Lmin1[j.1]'(by omega) = ((Lmin.flatten[j.1]'(by omega)).1, (Lmin.flatten[j.1]'(by omega)).2 + 1) := by
-      simp only [Lmin1, Lmin1List, twistBlock, List.getElem_map]
-    dsimp only
+      simp only [Lmin1, twistBlock, List.getElem_map]
+    dsimp only [G]
     rw [hEqI, hEqJ]
     have hIrr := prop_3_4_irreducible_pairs_proof.2 ⟨i.1, by omega⟩ ⟨j.1, by omega⟩ hij
     have hT := backward_tTilde_pairs_ok.2.2 ⟨i.1, by omega⟩ ⟨j.1, by omega⟩ hij
@@ -659,170 +925,76 @@ theorem theorem_1_1_part3 (P : PrintedInputsThm11 D hCore T sigmaStar)
     have hAddJ : 1 + (Lmin.flatten[j.1]'(by omega)).2 = (Lmin.flatten[j.1]'(by omega)).2 + 1 := by omega
     rw [hAddI] at eI; rw [hAddJ] at eJ
     exact extVanish_of_iso_right eI (extVanish_of_iso_left eJ hTw) n
-  -- U71_gens is a 71-object exceptional collection (sublist of Lmin1), hence right-admissible!
-  have hU71_exc : IsExceptionalCollection k U71_gens := by
-    let emb : Fin 71 → Fin 72 := fun i =>
-      if h : i.1 < 5 then ⟨i.1, by omega⟩ else ⟨i.1 + 1, by omega⟩
-    have hEmbEq : ∀ i : Fin 71, U71_list[i.1]'(by omega) = Lmin1[(emb i).1]'(by omega) := by
-      intro i
-      have h := U71List_emb_eq i
-      by_cases hi : i.1 < 5 <;> simp only [emb, hi, ↓reduceDIte, ↓reduceIte] at h ⊢ <;> exact h
-    have hEmbMono : ∀ i j : Fin 71, i < j → emb i < emb j := by
-      intro i j hij; simp only [emb, Fin.lt_def] at hij ⊢; split_ifs <;> dsimp only <;> omega
-    refine ⟨fun i => ?_, fun i j hij => ?_⟩
-    · simp only [U71_gens, hEmbEq]; exact hLmin1_exc.1 (emb i)
-    · simp only [U71_gens, hEmbEq]; exact hLmin1_exc.2 (emb i) (emb j) (hEmbMono i j hij)
-  rcases P.bondal_rightAdmissible_of_exceptional U71_gens hU71_exc with ⟨hU71⟩
-  -- 5-object cyclic Serre rotation of C1 shares ALL 71 objects of U71 (only differing at (.S1 3, 2))!
+  -- The inverse Serre functor is the eleventh twist shifted by -21.
+  -- Ignore that common shift on the rotated prefix, since all spans are shift closed.
   let C1_col := collectionC1 D T O_obj Ttilde_obj Sw1_obj Sw6_obj S2w1_obj S2w6_obj S3w1_obj S3w6_obj
-  have hRotFull := P.bk89_serre_prefix_rotation_full 5 (by omega) C1_col hPart2.1
-  let extraC1 := namedObj D hCore P.cohAll T (.S1 3, 2)
-  have hU71_extra_full : ∀ X : BoundedCoherentDerived D.X.X,
-      triangulatedSpan (fun Y => U71 Y ∨ Y = extraC1) X := by
-    have hC1_len : C1.length = 72 := C1_length_eq
-    have hMatch : ∀ idx : Fin 72,
-        (if h : idx.1 < 67 then C1[idx.1 + 5]'(by omega)
-         else let o := C1[idx.1 - 67]'(by omega); (o.1, o.2 + 11)) ∈
-          (Kind.S1 3, (2 : ℤ)) :: U71_list := C1_rot5_subset_U71
-    let E_rot : Fin 72 → BoundedCoherentDerived D.X.X := fun i =>
-      if h : i.1 < 72 - 5 then C1_col ⟨i.1 + 5, by omega⟩
-      else (Nat.iterate T.functor.obj 11 (C1_col ⟨i.1 - (72 - 5), by omega⟩))⟦(-21 : ℤ)⟧
-    have hSub : (fun Y => ∃ i : Fin 72, Y = E_rot i) ≤
-        triangulatedSpan (fun Y => U71 Y ∨ Y = extraC1) := by
-      rintro Y ⟨idx, rfl⟩
-      have hm := hMatch idx
-      by_cases hlt : idx.1 < 67
-      · simp only [hlt, ↓reduceDIte] at hm
-        have hE : E_rot idx = namedObj D hCore P.cohAll T (C1[idx.1 + 5]'(by omega)) := by
-          simp only [E_rot, show idx.1 < 72 - 5 by omega, ↓reduceDIte]
-          exact collectionC1_eq_namedObj D hCore T sigmaStar P ⟨idx.1 + 5, by omega⟩
-        rw [hE]
-        rcases List.mem_cons.mp hm with hEq | hMemU
-        · rw [hEq]; exact le_triangulatedSpan _ _ (Or.inr rfl)
-        · obtain ⟨k, hk, hget⟩ := List.getElem_of_mem hMemU
-          rw [← hget]
-          exact le_triangulatedSpan _ _ (Or.inl (le_triangulatedSpan _ _ ⟨⟨k, by omega⟩, rfl⟩))
-      · simp only [hlt, ↓reduceDIte] at hm
-        have hE : E_rot idx = (Nat.iterate T.functor.obj 11
-            (namedObj D hCore P.cohAll T (C1[idx.1 - 67]'(by omega))))⟦(-21 : ℤ)⟧ := by
-          simp only [E_rot, show ¬ (idx.1 < 72 - 5) by omega, ↓reduceDIte]
-          congr 2
-          exact collectionC1_eq_namedObj D hCore T sigmaStar P ⟨idx.1 - 67, by omega⟩
-        rw [hE]
-        apply (triangulatedSpan _).le_shift (-21)
-        set o := C1[idx.1 - 67]'(by omega)
-        have eTw : Nat.iterate T.functor.obj 11 (namedObj D hCore P.cohAll T o) ≅
-            namedObj D hCore P.cohAll T (o.1, o.2 + 11) := by
-          have h1 := namedObj_twist_iso D hCore T sigmaStar P o.1 ((11 : ℕ) : ℤ) o.2
-          have hadd : ((11 : ℕ) : ℤ) + o.2 = o.2 + 11 := by omega
-          rw [hadd] at h1
-          simpa only [twistByInt_ofNat] using h1
-        apply (triangulatedSpan _).prop_of_iso eTw.symm
-        rcases List.mem_cons.mp hm with hEq | hMemU
-        · rw [hEq]; exact le_triangulatedSpan _ _ (Or.inr rfl)
-        · obtain ⟨k, hk, hget⟩ := List.getElem_of_mem hMemU
-          rw [← hget]
-          exact le_triangulatedSpan _ _ (Or.inl (le_triangulatedSpan _ _ ⟨⟨k, by omega⟩, rfl⟩))
-    intro X
-    exact ((triangulatedSpan_le_iff (T := triangulatedSpan (fun Y => U71 Y ∨ Y = extraC1))).mpr hSub)
-      X (hRotFull X)
-  -- Construct nonzero `R ∈ U71^⊥ ∩ ⟨Lmin1⟩` by left-mutating `V = Lmin1[5]` past `U_before = ⟨Lmin1[0..4]⟩`!
-  let Lmin1Span := triangulatedSpan (fun Y => ∃ i : Fin 72, Y = namedObj D hCore P.cohAll T (Lmin1[i.1]'(by omega)))
-  let Ubefore_gens : Fin 5 → BoundedCoherentDerived D.X.X :=
-    fun i => namedObj D hCore P.cohAll T (Lmin1[i.1]'(by omega))
-  let Ubefore := triangulatedSpan (fun Y => ∃ i : Fin 5, Y = Ubefore_gens i)
-  have hUbefore_exc : IsExceptionalCollection k Ubefore_gens :=
-    ⟨fun i => hLmin1_exc.1 ⟨i.1, by omega⟩,
-     fun i j hij => hLmin1_exc.2 ⟨i.1, by omega⟩ ⟨j.1, by omega⟩ hij⟩
-  rcases P.bondal_rightAdmissible_of_exceptional Ubefore_gens hUbefore_exc with ⟨hUb⟩
-  let V_obj := namedObj D hCore P.cohAll T (Lmin1[5]'(by omega))
-  let R := leftMutationObj hUb V_obj
-  set triR := leftMutationTriangle hUb V_obj
-  have hTriR : triR ∈ distTriang (BoundedCoherentDerived D.X.X) :=
-    leftMutationTriangle_distinguished hUb V_obj
-  have hUbefore_le_Lmin1 : Ubefore ≤ Lmin1Span :=
-    (triangulatedSpan_le_iff (T := Lmin1Span)).mpr fun Y ⟨i, hY⟩ =>
-      hY ▸ le_triangulatedSpan _ _ ⟨⟨i.1, by omega⟩, rfl⟩
-  have hU71_le_Lmin1 : U71 ≤ Lmin1Span := by
-    refine (triangulatedSpan_le_iff (T := Lmin1Span)).mpr fun Y ⟨i, hY⟩ => ?_
-    rw [hY]
-    let emb : Fin 71 → Fin 72 := fun j => if j.1 < 5 then ⟨j.1, by omega⟩ else ⟨j.1 + 1, by omega⟩
-    have hEmbEq : U71_list[i.1]'(by omega) = Lmin1[(emb i).1]'(by omega) := by
-      have h := U71List_emb_eq i
-      by_cases hi : i.1 < 5 <;> simp only [emb, hi, ↓reduceIte] at h ⊢ <;> exact h
-    simp only [U71_gens, hEmbEq]
-    exact le_triangulatedSpan _ _ ⟨emb i, rfl⟩
-  have hR_in_Lmin1 : Lmin1Span R := by
-    have h1 : Lmin1Span triR.obj₁ := hUbefore_le_Lmin1 _ (hUb.rightAdj.obj V_obj).property
-    have h2 : Lmin1Span triR.obj₂ := le_triangulatedSpan _ _ ⟨⟨5, by omega⟩, rfl⟩
-    have hrot := rot_of_distTriang triR hTriR
-    exact prop_of_distTriang triR.rotate hrot h2 (Lmin1Span.le_shift 1 _ h1)
-  -- R ∈ U71^⊥: orthogonal to Ubefore (by leftMutationObj_mem_rightOrthogonal) AND to Lmin1[6..71]!
-  have hR_in_U71_orth : U71.rightOrthogonal R := by
-    have hGenOrth : ∀ i : Fin 71, ExtVanish (U71_gens i) R := by
-      intro i
-      by_cases hi : i.1 < 5
-      · have hEq : U71_list[i.1]'(by omega) = Lmin1[i.1]'(by omega) := by
-          have h := U71List_emb_eq i; simpa only [hi, ↓reduceIte] using h
-        have hMemUb : Ubefore (U71_gens i) := by
-          simp only [U71_gens, hEq]
-          exact le_triangulatedSpan _ _ ⟨⟨i.1, hi⟩, rfl⟩
-        intro n
-        refine subsingleton_of_forall_eq 0 fun f => ?_
-        have hShift : Ubefore ((U71_gens i)⟦(-n)⟧) := Ubefore.le_shift (-n) _ hMemUb
-        let g : (U71_gens i)⟦(-n)⟧ ⟶ R :=
-          (shiftFunctor _ (-n)).map f ≫ (shiftFunctorCompIsoId _ n (-n) (by omega)).hom.app R
-        have hg : g = 0 := (leftMutationObj_mem_rightOrthogonal hUb V_obj g hShift).trans (zero_eq_zero_hom D)
-        have h1 : (shiftFunctor _ (-n)).map f = 0 :=
-          (cancel_mono ((shiftFunctorCompIsoId _ n (-n) (by omega)).hom.app R)).mp (by simpa [g] using hg)
-        exact (shiftFunctor _ (-n)).map_injective (by simpa using h1)
-      · have hEq : U71_list[i.1]'(by omega) = Lmin1[i.1 + 1]'(by omega) := by
-          have h := U71List_emb_eq i; simpa only [hi, ↓reduceIte] using h
-        have hExt1 : ExtVanish (U71_gens i) triR.obj₁ := by
-          have hSub : Ubefore ≤ rightOrthAllShifts (U71_gens i) :=
-            (triangulatedSpan_le_iff (T := rightOrthAllShifts (U71_gens i))).mpr (by
-              rintro _ ⟨m, rfl⟩
-              simp only [U71_gens, hEq]
-              exact hLmin1_exc.2 ⟨m.1, by omega⟩ ⟨i.1 + 1, by omega⟩ (by simp [Fin.lt_def]; omega))
-          exact hSub _ (hUb.rightAdj.obj V_obj).property
-        have hExt2 : ExtVanish (U71_gens i) triR.obj₂ := by
-          simp only [U71_gens, hEq]
-          exact hLmin1_exc.2 ⟨5, by omega⟩ ⟨i.1 + 1, by omega⟩ (by simp [Fin.lt_def]; omega)
-        exact extVanish_third_right_of_distTriangle hTriR hExt1 hExt2
-    intro Y f hY
-    have hV : ExtVanish Y R :=
-      ((triangulatedSpan_le_iff (T := leftOrthAllShifts R)).mpr (by rintro _ ⟨i, rfl⟩; exact hGenOrth i)) Y hY
-    have hf0 : f ≫ (shiftFunctorZero _ ℤ).inv.app R = 0 :=
-      ((extVanish_iff_forall_eq_zero.mp hV) 0 _).trans (zero_eq_zero_hom D)
-    exact (cancel_mono ((shiftFunctorZero _ ℤ).inv.app R)).mp (by simpa using hf0)
-  -- R is nonzero: Hom(V_obj, triR.obj₁) = 0 and Hom(V_obj, triR.obj₁[1]) = 0 ⇒ Hom(V_obj, V_obj) ≃ Hom(V_obj, R)!
-  have hR_nonzero : ¬ IsZero R := by
-    intro hZero
-    have hV_orth_Ub : ExtVanish V_obj triR.obj₁ := by
-      have hSub : Ubefore ≤ rightOrthAllShifts V_obj :=
-        (triangulatedSpan_le_iff (T := rightOrthAllShifts V_obj)).mpr (by
-          rintro _ ⟨m, rfl⟩
-          exact hLmin1_exc.2 ⟨m.1, by omega⟩ ⟨5, by omega⟩ m.2)
-      exact hSub _ (hUb.rightAdj.obj V_obj).property
-    obtain ⟨g, hg⟩ := Triangle.coyoneda_exact₂ triR hTriR (𝟙 V_obj) (hZero.eq_of_tgt _ _)
-    have hg0 : g ≫ (shiftFunctorZero _ ℤ).inv.app triR.obj₁ = 0 :=
-      ((extVanish_iff_forall_eq_zero.mp hV_orth_Ub) 0 _).trans (zero_eq_zero_hom D)
-    have hg0' : g = 0 := (cancel_mono ((shiftFunctorZero _ ℤ).inv.app triR.obj₁)).mp (by simpa using hg0)
-    have hid0 : 𝟙 V_obj = 0 := hg.trans (by rw [hg0', Limits.zero_comp]; exact zero_eq_zero_hom D)
-    rcases (hLmin1_exc.1 ⟨5, by omega⟩).1 with ⟨eEnd⟩
-    have hEndSub : Subsingleton (V_obj ⟶ V_obj) :=
-      subsingleton_of_forall_eq 0 fun f => by rw [← Category.id_comp f, hid0, zero_comp]
-    have h10 : (1 : k) = 0 := by
-      have hpre : eEnd.symm (1 : k) = eEnd.symm (0 : k) := @Subsingleton.elim _ hEndSub _ _
-      exact eEnd.symm.injective hpre
-    exact one_ne_zero h10
-  -- Combine via bk89_codim1_orth_generated_by_nonzero + full_of_contains_sub_and_orth_gen ⇒ Lmin1Span is FULL!
-  have hOrthLe : U71.rightOrthogonal ≤ Lmin1Span := by
-    have h1 := P.bk89_codim1_orth_generated_by_nonzero U71_gens extraC1 hU71_extra_full R
-      hR_in_U71_orth hR_nonzero
-    exact h1.trans ((triangulatedSpan_le_iff (T := Lmin1Span)).mpr fun Y hY => hY ▸ hR_in_Lmin1)
-  have hLmin1_full : ∀ X : BoundedCoherentDerived D.X.X, Lmin1Span X :=
-    full_of_contains_sub_and_orth_gen hU71 hU71_le_Lmin1 (by rw [rightOrthogonal_diamond D]; exact hOrthLe)
+  let W := Nat.iterate T.functor.obj 11
+  have hWExc (X : BoundedCoherentDerived D.X.X) (hx : IsExceptional k X) :
+      IsExceptional k (W X) := by
+    simpa only [W, twistByInt_ofNat] using isExceptional_twistByInt D T ((11 : ℕ) : ℤ) hx
+  have hDual (X Y : BoundedCoherentDerived D.X.X) : ExtVanish (W X) Y ↔ ExtVanish Y X := by
+    refine ⟨fun h => ?_, extVanish_serre_X D hCore T sigmaStar P⟩
+    have hcancel (Z : BoundedCoherentDerived D.X.X) :
+        twistByInt D T (-11) (W Z) ≅ Z := by
+      change twistByInt D T (-11) (Nat.iterate T.functor.obj 11 Z) ≅ Z
+      rw [← twistByInt_ofNat]
+      exact twistByInt_add_iso D T _ _ Z ≪≫ eqToIso (twistByInt_zero D T Z)
+    have hcancel' : W (twistByInt D T (-11) Y) ≅ Y := by
+      unfold W
+      rw [← twistByInt_ofNat]
+      exact twistByInt_add_iso D T _ _ Y ≪≫ eqToIso (twistByInt_zero D T Y)
+    have h' := extVanish_of_iso_left (hcancel X) (extVanish_twistByInt D T (-11) h)
+    exact extVanish_of_iso_left hcancel' (extVanish_serre_X D hCore T sigmaStar P h')
+  let E_rot : Fin 72 → BoundedCoherentDerived D.X.X := fun i =>
+    if h : i.val < 72 - 5 then C1_col ⟨i.val + 5, by omega⟩
+    else W (C1_col ⟨i.val - (72 - 5), by omega⟩)
+  have hRotFull : IsFullExceptionalCollection k E_rot :=
+    CodimensionOne.rotate_prefix C1_col 5 (by omega) hPart2.1
+      P.bondal_rightAdmissible_of_exceptional W hWExc hDual
+  -- C1[27] = S^{3ω₁}(2) moves to index 22. Every other term is in U71.
+  let Udel := triangulatedSpan (fun Y => ∃ j : Fin 72, j ≠ 22 ∧ Y = E_rot j)
+  have hDel : Udel ≤ U71 := by
+    have hMatch : ∀ idx : Fin 72, idx ≠ 22 →
+        (if h : idx.val < 67 then C1[idx.val + 5]'(by rw [C1_length_eq]; omega)
+         else let o := C1[idx.val - 67]'(by rw [C1_length_eq]; omega); (o.1, o.2 + 11)) ∈
+          U71List := by decide +kernel
+    have hMem (o : Obj) (ho : o ∈ U71List) : U71 (namedObj D hCore P.cohAll T o) := by
+      obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem ho
+      have hlen := U71List_length_eq
+      have hemb := U71List_emb_eq ⟨j, by omega⟩
+      by_cases hj5 : j < 5
+      · simp only [hj5, ↓reduceIte] at hemb
+        exact le_triangulatedSpan _ _ ⟨⟨j, by omega⟩, fun h => (ne_of_lt hj5) (congrArg Fin.val h),
+          congrArg (namedObj D hCore P.cohAll T) hemb⟩
+      · simp only [hj5, ↓reduceIte] at hemb
+        exact le_triangulatedSpan _ _ ⟨⟨j + 1, by omega⟩,
+          fun h => (show j + 1 ≠ 5 by omega) (congrArg Fin.val h),
+          congrArg (namedObj D hCore P.cohAll T) hemb⟩
+    refine triangulatedSpan_le_iff.mpr ?_
+    rintro _ ⟨idx, hi, rfl⟩
+    have hm := hMatch idx hi
+    by_cases hlt : idx.val < 67
+    · simp only [hlt, ↓reduceDIte] at hm
+      simp only [E_rot, show idx.val < 72 - 5 by omega, ↓reduceDIte]
+      rw [show C1_col ⟨idx.val + 5, by omega⟩ = _ from
+        collectionC1_eq_namedObj D hCore T sigmaStar P ⟨idx.val + 5, by omega⟩]
+      exact hMem _ hm
+    · simp only [hlt, ↓reduceDIte] at hm
+      simp only [E_rot, show ¬ idx.val < 72 - 5 by omega, ↓reduceDIte]
+      rw [show C1_col ⟨idx.val - (72 - 5), by omega⟩ = _ from
+        collectionC1_eq_namedObj D hCore T sigmaStar P ⟨idx.val - (72 - 5), by omega⟩]
+      let o := C1[idx.val - 67]'(by rw [C1_length_eq]; omega)
+      have eTw : W (namedObj D hCore P.cohAll T o) ≅
+          namedObj D hCore P.cohAll T (o.1, o.2 + 11) := by
+        have e := namedObj_twist_iso D hCore T sigmaStar P o.1 ((11 : ℕ) : ℤ) o.2
+        rw [show ((11 : ℕ) : ℤ) + o.2 = o.2 + 11 by omega] at e
+        simpa only [W, twistByInt_ofNat] using e
+      exact U71.prop_of_iso eTw.symm (hMem _ hm)
+  have hLmin1_full : ∀ X : BoundedCoherentDerived D.X.X, Lmin1Span X := by
+    obtain ⟨e, nat⟩ := P.serre_X_inv_duality
+    exact CodimensionOne.deletion E_rot 22 G 5 hRotFull hLmin1_exc
+      P.bondal_rightAdmissible_of_exceptional (fun X => (W X)⟦(-21 : ℤ)⟧)
+      e (fun v f g => nat v f g) hDel
   -- Untwist Lmin1Span by T.inverse to get fullness of Lmin_dec!
   set LminSpan := triangulatedSpan (fun Y => ∃ i : Fin 11, Nat.iterate (twistProp T) i.1 (Lmin_dec i) Y)
   have hLmin_full : ∀ X : BoundedCoherentDerived D.X.X, LminSpan X := by
@@ -1463,7 +1635,7 @@ theorem theorem_1_1_part3 (P : PrintedInputsThm11 D hCore T sigmaStar)
 
 /-! ### 4. Complete Headline Theorem 1.1 of the paper -/
 
-/-- **HEADLINE THEOREM 1.1 OF THE PAPER (PROVED COMPLETE ON REAL GEOMETRIC OBJECTS):**
+/-- **Theorem 1.1 under the hypotheses of `PrintedInputsThm11`:**
 Discharges `MainStatements.Theorem_1_1_Statement D hCore T sigmaStar hH` verbatim:
 - **(1)** `ℬ₀` and `𝒩` are `σ^*`-invariant; `𝒩` is a rectangular Lefschetz exceptional collection of length `66`;
 - **(2)** `𝒞₁` is a full exceptional collection of `72` pure vector bundles of ranks `≤ 56`;

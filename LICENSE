@@ -1,13 +1,19 @@
-Dual-Scope Repository License
+Mixed-Scope Repository License
 
 1. Manuscript (`paper/`):
    Copyright (C) Dave Goel 2026–now. All rights reserved.
    The manuscript PDF and LaTeX source under `paper/` are provided for reading,
    review, and verification; all other rights are reserved.
 
-2. Lean 4 Formalization Companion, Comparator Configuration, and Repository
-   Documentation (`lean/`, `comparator/`, and root documentation):
-   Copyright (C) Dave Goel 2026–now.
-   Licensed under the Apache License, Version 2.0 (the "License"); you may not
-   use these files except in compliance with the License. You may obtain a copy
-   of the License in `LICENSE-APACHE` or at http://www.apache.org/licenses/LICENSE-2.0.
+2. New Lean 4 Formalization Material and Repository Documentation (`lean/` and
+   root documentation):
+   Copyright (C) Dave Goel 2026–now. All rights reserved for new material in
+   this revision.
+
+3. Preserved Apache-2.0 Material:
+   Earlier material in the `lean/` tree of the public repository at revision
+   96651dc41eb8dc9d06fbda5a65ee42ee4f9d66aa retains its Apache License,
+   Version 2.0 terms. The Apache License, Version 2.0 also applies to the
+   adapted portions of `lean/E6Adjoint/Foundations/BundleExtension.lean`
+   identified in `NOTICE` and `lean/NOTICE`. See `LICENSE-APACHE` and
+   `lean/licenses/Apache-2.0.txt` for the complete license text.

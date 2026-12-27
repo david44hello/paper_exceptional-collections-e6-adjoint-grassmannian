@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+# Copyright (C) Dave Goel 2026--now. See LICENSE.
+# Version 2. Check the two comparison targets and the supporting results.
 set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
 
@@ -7,7 +8,7 @@ if [[ ${1:-} == --test ]]; then
     exec python3 -B scripts/audit.py --test
 fi
 
-for file in lean-toolchain lakefile.toml lake-manifest.json E6Adjoint.lean CLAIM_MAP.tsv; do
+for file in lean-toolchain lakefile.toml lake-manifest.json E6Adjoint.lean CLAIM_MAP.tsv SUPPORTING_RESULTS.tsv; do
     if [[ ! -s "$file" ]]; then
         echo "Missing or empty release input: $file" >&2
         exit 1

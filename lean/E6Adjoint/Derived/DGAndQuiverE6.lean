@@ -1,20 +1,26 @@
-import Mathlib.Combinatorics.Quiver.Path
-import Mathlib.Data.Finsupp.Basic
-import Mathlib.Data.Finsupp.Defs
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.Algebra.Category.ModuleCat.Basic
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-import Mathlib.Algebra.Homology.DerivedCategory.Basic
-import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
-import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
-import Mathlib.Algebra.Homology.DerivedCategory.Linear
-import Mathlib.RingTheory.Noetherian.Basic
-import Mathlib.RingTheory.TensorProduct.Basic
-import Mathlib.Algebra.Ring.Opposite
-import Mathlib.Data.Rat.Defs
-import Mathlib.Tactic
-import E6Adjoint.Foundations.TriangulatedSOD
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Revised for version 2. Earlier material retains its original terms.
+module
+
+public import Mathlib.Combinatorics.Quiver.Path
+public import Mathlib.Data.Finsupp.Basic
+public import Mathlib.Data.Finsupp.Defs
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import Mathlib.Algebra.Category.ModuleCat.Basic
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.Algebra.Homology.DerivedCategory.Basic
+public import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
+public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
+public import Mathlib.Algebra.Homology.DerivedCategory.Linear
+public import Mathlib.RingTheory.Noetherian.Basic
+public import Mathlib.RingTheory.TensorProduct.Basic
+public import Mathlib.Algebra.Ring.Opposite
+public import Mathlib.Data.Rat.Defs
+public import Mathlib.Tactic
+public import E6Adjoint.Foundations.TriangulatedSOD
+
+@[expose] public section
 
 /-!
 # the paper Derived Foundation: Bipartite `E₆` Quiver, Path Algebra `k Q_{E_6}`,

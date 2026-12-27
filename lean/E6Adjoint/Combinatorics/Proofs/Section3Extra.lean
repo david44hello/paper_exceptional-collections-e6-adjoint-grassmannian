@@ -1,7 +1,13 @@
-import E6Adjoint.Combinatorics.Defs.Checks
-import E6Adjoint.Combinatorics.Defs.Collection
-import E6Adjoint.Combinatorics.Proofs.Section3Helpers
-import E6Adjoint.Combinatorics.Proofs.CayleyAndMonadEnd
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Revised for version 2. Earlier material retains its original terms.
+module
+
+public import E6Adjoint.Combinatorics.Defs.Checks
+public import E6Adjoint.Combinatorics.Defs.Collection
+public import E6Adjoint.Combinatorics.Proofs.Section3Helpers
+public import E6Adjoint.Combinatorics.Proofs.CayleyAndMonadEnd
+
+@[expose] public section
 
 /-! Pure combinatorial helpers for Sections 3 & 4 (zero category/scheme variables in scope):
 - `extProfile_fromGrT_mem`, `bbw_fromGrT_S16_1`, `N66_irreducible_pairs_proof`,

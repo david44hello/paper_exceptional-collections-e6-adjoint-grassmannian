@@ -1,20 +1,23 @@
-/- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE. -/
-import E6Adjoint.MainStatements
-import E6Adjoint.Geometry.E6AdjointPinning
-import E6Adjoint.Geometry.Section5Pinning
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Revised for version 2. Earlier material retains its original terms.
+module
+
+public import E6Adjoint.MainStatements
+public import E6Adjoint.Geometry.E6AdjointPinning
+public import E6Adjoint.Geometry.Section5Pinning
+
+@[expose] public section
 
 /-!
-# Compared Statements for Version 1
+# Compared statements for version 2
 
-Target statements of the two compared flagship theorems (`theorem_1_1` and `theorem_1_2`)
-for *Kuznetsov and Smirnov's (2021) Conjecture Proved for the E6 Adjoint Variety* (version 1).
-
-Both theorems take explicit typed hypothesis bundles (`PrintedInputsThm11`, `PrintedInputsThm12`)
-encoding cited printed theorems together with the paper's geometric-pinning and sheaf-level
-steps (Propositions 2.1–2.2 monad/exterior-power Postnikov filtrations, Lemma 3.3 critical-twist
-Schur non-lifting, Proposition 4.1(1)–(2) F₄/P₁ restriction triangle and Koszul filtrations,
-Proposition 4.2 relative-BBW Fourier–Mukai filtrations, and Proposition 5.4 Euler-operator
-surjectivity) rather than deriving those sheaf-level steps from scheme cohomology.
+The conclusions of Theorems 1.1 and 1.2 are conditional on the displayed
+parameters and on `PrintedInputsThm11` and `PrintedInputsThm12`. These include
+results of other authors and assumptions about the intended geometry. They
+include the contact sequence, representation and monad data, the realization
+of exterior complexes, slice and correspondence data and, for Theorem 1.2,
+the identifications of sections and their base-point operators. This package
+does not construct an instance realizing all these data on the adjoint variety.
 -/
 
 noncomputable section
@@ -48,8 +51,7 @@ variable [sigmaStar.functor.Additive] [sigmaStar.functor.CommShift ℤ] [sigmaSt
 variable [sigmaStar.inverse.Additive] [sigmaStar.inverse.CommShift ℤ] [sigmaStar.inverse.IsTriangulated]
 
 /-- **Theorem 1.1(1)–(3):** conditional on `PrintedInputsThm11` (cited external theorems plus
-the geometric-pinning bridges of Sections 2.1–2.2, Lemma 3.3 critical twist, Proposition 4.1(1)–(2),
-and Proposition 4.2 relative-BBW filtrations). -/
+the bundle, monad and transfer data of Sections 2 and 4). -/
 theorem theorem_1_1
     (hH : LeftAdmissibleData (triangulatedSpan (fun Y =>
       Y = T.inverse.obj (pureCohObj (D.S_bundle (2 • fundWeight 0) (isLP2Dominant_nsmul_omega1 2)) hCore.cohS2w1) ∨
@@ -81,7 +83,7 @@ variable [sigmaStar.inverse.Additive] [sigmaStar.inverse.CommShift ℤ] [sigmaSt
 
 /-- **Theorem 1.2(1)–(3):** conditional on `PrintedInputsThm12` (Theorem 1.1 interface `P11`,
 cited external theorems `[Ver96]`, `[Gab72]`, `[Bon89, Thm 6.2]`/`[Kel94]`, `[RZ03]`/`[Yek99]`,
-and Proposition 5.4 geometric Schur-surjectivity interface `bbw_euler_composition_surj`). -/
+degree-zero BBW and the base-point identifications `section_at_point`). -/
 theorem theorem_1_2
     (hN : RightAdmissibleData (rectLefschetzSpan D T (B0_res D hCore)))
     [HasZeroObject (R_res D hCore T).FullSubcategory]

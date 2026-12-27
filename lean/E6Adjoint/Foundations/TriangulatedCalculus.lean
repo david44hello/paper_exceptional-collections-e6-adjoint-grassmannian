@@ -1,7 +1,13 @@
-import E6Adjoint.Foundations.TriangulatedSOD
-import Mathlib.CategoryTheory.Triangulated.Functor
-import Mathlib.CategoryTheory.Triangulated.Triangulated
-import Mathlib.LinearAlgebra.Dimension.Finrank
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Revised for version 2. Earlier material retains its original terms.
+module
+
+public import E6Adjoint.Foundations.TriangulatedSOD
+public import Mathlib.CategoryTheory.Triangulated.Functor
+public import Mathlib.CategoryTheory.Triangulated.Triangulated
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+
+@[expose] public section
 
 /-!
 # Shared Triangulated, Filtration, Ext-Vanishing, Mutation, and Fullness Calculus

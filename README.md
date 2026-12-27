@@ -12,7 +12,13 @@ Let X = E_6/P_2 be the adjoint homogeneous variety of type E_6, a Fano variety o
 
 ## Lean 4 Verification
 
-Lean source link (when available): https://github.com/david44hello/paper_exceptional-collections-e6-adjoint-grassmannian/tree/main/lean
+Lean 4 source: https://github.com/david44hello/paper_exceptional-collections-e6-adjoint-grassmannian/tree/main/lean
+
+**Partial formalization** checked by Lean 4 (`v4.37.1`), `lake comparator`, and `nanoda 0.4.32` (no custom axioms). Both compared statements in `lean/RegistryChallenge.lean` (Theorems 1.1 and 1.2) are conditional (0 unconditional, 2 conditional): their Lean proofs assume cited results and steps of this paper's own proof—including geometric realization of the complexes, functors, and pinning inputs listed in [`lean/README.md`](lean/README.md)—and neither gives an unconditional proof for the adjoint variety. Lean checks the 352 combinatorial rows of Appendix A; the assumed geometric and category-theoretic inputs are not formalized in Lean. See [`lean/README.md`](lean/README.md), [`lean/WHAT_TO_READ.md`](lean/WHAT_TO_READ.md), and [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv) for exact scope, assumptions, and verification instructions.
+
+Theorem numbers as in version 2 of the paper.
+
+Blog and proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_exceptional-collections-e6-adjoint-grassmannian/
 
 ## Contents
 
@@ -26,14 +32,16 @@ Earlier versions remain available at their tags.
 ## License
 
 - The paper (`paper/`): Copyright (C) Dave Goel 2026–now. All rights reserved.
-- The Lean 4 files and the documentation of this repository: Copyright (C) Dave Goel 2026–now. Apache License, Version 2.0.
+- New Lean 4 proofs and repository documentation in this revision: Copyright (C) Dave Goel 2026–now. All rights reserved. See [`LICENSE`](LICENSE).
+- Earlier public `lean/` material (`96651dc4`) and adapted portions of `lean/E6Adjoint/Foundations/BundleExtension.lean` (`KPOrth` and Stacks Project in Lean / Axiom Math): preserved under the Apache License, Version 2.0; see [`NOTICE`](NOTICE), [`lean/NOTICE`](lean/NOTICE), and [`LICENSE-APACHE`](LICENSE-APACHE).
 
 <!-- TIMESTAMP_PROOFS_START -->
 ## Cryptographic Timestamp Proofs
 
 Independent RFC 3161 and OpenTimestamps (Bitcoin blockchain) cryptographic timestamp proofs for each public release:
 
-- **`v2`** — [`timestamps/v2/TIMESTAMP_PROOF.md`](timestamps/v2/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/v2/SHA256SUMS.txt`](timestamps/v2/SHA256SUMS.txt) (3 files: PDF, TeX source, source archive) | RFC 3161 (DigiCert): `2026-12-27 09:35:25 UTC` (verified) | Bitcoin (OpenTimestamps): **Confirmed in Bitcoin block #981820** (`2026-12-27 09:37:34 UTC`)
+- **`v2-lean`** — [`timestamps/v2-lean/TIMESTAMP_PROOF.md`](https://github.com/david44hello/paper_exceptional-collections-e6-adjoint-grassmannian/blob/main/timestamps/v2-lean/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/v2-lean/SHA256SUMS.txt`](https://github.com/david44hello/paper_exceptional-collections-e6-adjoint-grassmannian/blob/main/timestamps/v2-lean/SHA256SUMS.txt) (73 files: lean/) | RFC 3161 (DigiCert): `2026-12-27 23:58:47 UTC` (verified) | Bitcoin (OpenTimestamps): Pending Bitcoin confirmation (submitted `2026-12-27 23:58 UTC`)
+- **`v2`** — [`timestamps/v2/TIMESTAMP_PROOF.md`](https://github.com/david44hello/paper_exceptional-collections-e6-adjoint-grassmannian/blob/main/timestamps/v2/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/v2/SHA256SUMS.txt`](https://github.com/david44hello/paper_exceptional-collections-e6-adjoint-grassmannian/blob/main/timestamps/v2/SHA256SUMS.txt) (3 files: PDF, TeX source, source archive) | RFC 3161 (DigiCert): `2026-12-27 09:35:25 UTC` (verified) | Bitcoin (OpenTimestamps): **Confirmed in Bitcoin block #981820** (`2026-12-27 09:37:34 UTC`)
 
 Each proof certifies its own signed `timestamps/<version>/SHA256SUMS.txt` manifest (distinct from any repository root `SHA256SUMS` file), listing the exact files covered by that release timestamp.
 

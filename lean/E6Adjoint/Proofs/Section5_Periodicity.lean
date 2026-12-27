@@ -1,11 +1,18 @@
-import E6Adjoint.Geometry.Section5Pinning
-import E6Adjoint.Proofs.Section4_Fullness
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Revised for version 2. Earlier material retains its original terms.
+module
+
+public import E6Adjoint.Geometry.Section5Pinning
+public import E6Adjoint.Proofs.Section4_Fullness
+
+@[expose] public section
 
 /-!
 # Section 5 (Part I) of the paper: Lemmas 5.1–5.2, Equation (5.4), Propositions 5.3–5.4, and Theorem 5.5
 
-Proves the complete first half of **Theorem 1.2** on real geometric objects in
-`ℛ = (rectLefschetzSpan D T B0)^⊥ ⊆ BoundedCoherentDerived D.X.X` (complete proofs using only Lean's standard kernel foundations):
+The proofs are conditional on the displayed hypotheses. Proposition 5.4 uses
+the base-point identifications in `PrintedInputsThm12.section_at_point` and
+the degree-zero BBW input. The global composition is proved surjective.
 
 1. **Lemma 5.1 (`lemma_5_1_direct_residual`):** `E := 𝒮^{3ω₁}(-1)` and `F := 𝒮^{3ω₆}(-1)` lie
    directly in `ℛ = 𝒩^⊥` and satisfy `Ext^•(E, F) = Ext^•(F, E) = 0`.
@@ -58,7 +65,7 @@ variable [T.functor.Linear k] [T.inverse.Linear k]
 variable [sigmaStar.functor.Additive] [sigmaStar.functor.CommShift ℤ] [sigmaStar.functor.IsTriangulated]
 variable [sigmaStar.inverse.Additive] [sigmaStar.inverse.CommShift ℤ] [sigmaStar.inverse.IsTriangulated]
 
-private abbrev B0_def := blockB0 D
+abbrev B0_def := blockB0 D
   (pureCohObj (structureSheaf D.X.X) hCore.cohO)
   (pureCohObj D.tildeTangent hCore.cohTtilde)
   (pureCohObj (D.S_bundle (1 • fundWeight 0) (isLP2Dominant_nsmul_omega1 1)) hCore.cohSw1)
@@ -66,8 +73,8 @@ private abbrev B0_def := blockB0 D
   (pureCohObj (D.S_bundle (2 • fundWeight 0) (isLP2Dominant_nsmul_omega1 2)) hCore.cohS2w1)
   (pureCohObj (D.S_bundle (2 • fundWeight 5) (isLP2Dominant_nsmul_omega6 2)) hCore.cohS2w6)
 
-private abbrev N_def := rectLefschetzSpan D T (B0_def D hCore)
-private abbrev R_def := residualCategory (N_def D hCore T)
+abbrev N_def := rectLefschetzSpan D T (B0_def D hCore)
+abbrev R_def := residualCategory (N_def D hCore T)
 
 private lemma zero_eq_zero_hom {X Y : BoundedCoherentDerived D.X.X}
     {z1 z2 : HasZeroMorphisms (BoundedCoherentDerived D.X.X)} :
@@ -1232,7 +1239,8 @@ theorem prop_5_3_ext_table
 
 /-- **Proposition 5.4 (Section 5 of the paper.2):**
 `Ext^{-1}_ℛ(E, τ_ℛ E) ≃ₗ[k] k` and `Ext^p_ℛ(E, τ_ℛ E) = 0` for all `p ≠ -1`!
-Proved cleanly via LES + rank-nullity `729 - 728 = 1` from `bbw_euler_composition_surj`! -/
+The evaluation triangle and surjectivity are derived from BBW and the base-point data.
+The long exact sequence and rank-nullity give the remaining one-dimensional group. -/
 theorem prop_5_4_adjacent_ext
     (hN : RightAdmissibleData (N_def D hCore T))
     (hB0 : RightAdmissibleData (triangulatedSpan (fun Y => ∃ i : Fin 6, Y = B0_def D hCore i)))
@@ -1264,10 +1272,39 @@ theorem prop_5_4_adjacent_ext
   let E := T.inverse.obj S3w1
   have hE_eq : E = namedObj D hCore P.cohAll T (.S1 3, -1) := by
     simp [E, S3w1, namedObj, irredObj, twistByInt_neg_one]
-  -- Step 1: Unpack single-object left mutation `W ⟶ S3w1 ⟶ K1 ⟶ W[1]` across `S2w1`!
+  -- BBW on the three original pairs. The two dimensions 27 come from
+  -- the fundamental weights, before forming any evaluation triangle.
+  have hA_eq : S2w1 = namedObj D hCore P.cohAll T (.S1 2, 0) := by
+    simp [S2w1, namedObj, irredObj, twistByInt_zero]
+  have hB_eq : S3w1 = namedObj D hCore P.cohAll T (.S1 3, 0) := by
+    simp [S3w1, namedObj, irredObj, twistByInt_zero]
+  have hA : IsExceptional k S2w1 := by
+    rw [hA_eq]
+    exact P.bbw_irr_exceptional _ (Or.inr ⟨2, by decide, by decide, Or.inl rfl⟩)
+  obtain ⟨_, hEA, _, hAB, hEB, hProd, hLarge, hSmall⟩ := prop_5_4_bbw_proof
+  have d6 : dimE6 (Combinatorics.mk 0 0 0 0 0 1) = 27 :=
+    prop_3_4_gram_proof.2.2.2.2.2.2
+  have d1 : dimE6 (Combinatorics.mk 1 0 0 0 0 0) = 27 := by
+    rw [d6, hLarge, hSmall] at hProd
+    linarith
+  have bbEA := P12.bbw_degree_zero (.S1 3, -1) (.S1 2, 0)
+    [Combinatorics.mk 0 0 0 0 0 1] hEA
+  have bbAB := P12.bbw_degree_zero (.S1 2, 0) (.S1 3, 0)
+    [Combinatorics.mk 1 0 0 0 0 0] hAB
+  have bbEB := P12.bbw_degree_zero (.S1 3, -1) (.S1 3, 0)
+    [Combinatorics.mk 1 0 0 0 0 1, Combinatorics.mk 0 1 0 0 0 0] hEB
+  dsimp only [List.map, List.sum_cons, List.sum_nil, add_zero] at bbEA bbAB bbEB
+  rw [← hE_eq, ← hA_eq, d6] at bbEA
+  rw [← hA_eq, ← hB_eq, d1] at bbAB
+  rw [← hE_eq, ← hB_eq] at bbEB
+  have dEA : Module.finrank k (E ⟶ S2w1) = 27 := by exact_mod_cast bbEA.2.1
+  have dAB : Module.finrank k (S2w1 ⟶ S3w1) = 27 := by exact_mod_cast bbAB.2.1
+  obtain ⟨s⟩ := P12.section_at_point
+  -- Construct the evaluation triangle and use the cubic fiber calculation.
   obtain ⟨W, K1, triK, hK1, hK2, hK3, hTriK, hW_in_S2w1, hS2w1_orth_K1,
     hEW_hi, hES3_hi, hFinW, hFinS3, hDimW, hDimS3, hSurj⟩ :=
-    P12.bbw_euler_composition_surj prop_5_4_bbw_proof.2.2.2.2.2
+    E6Adjoint.Derived.EulerFiber.evaluation_and_composition E S2w1 S3w1 s hA
+      bbAB.1 bbEA.1 dAB dEA bbAB.2.2 bbEA.2.2 bbEB.2.2
   haveI := hFinW
   haveI := hFinS3
   -- Step 2: Prove `Ext^p(E, K1) = k` for `p = -1` and `0` for `p ≠ -1` by LES + rank-nullity!

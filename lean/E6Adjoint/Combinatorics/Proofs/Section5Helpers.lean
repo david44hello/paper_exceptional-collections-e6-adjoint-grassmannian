@@ -1,19 +1,24 @@
-import E6Adjoint.Combinatorics.Proofs.Section3Helpers
-import E6Adjoint.Combinatorics.Proofs.Section3Extra
-import E6Adjoint.Combinatorics.Proofs.Profiles
-import E6Adjoint.Derived.DGAndQuiverE6
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Revised for version 2. Earlier material retains its original terms.
+module
+
+public import E6Adjoint.Combinatorics.Proofs.Section3Helpers
+public import E6Adjoint.Combinatorics.Proofs.Section3Extra
+public import E6Adjoint.Combinatorics.Proofs.Profiles
+public import E6Adjoint.Derived.DGAndQuiverE6
+
+@[expose] public section
 
 /-!
 # Pure Combinatorics & Path-Algebra Helpers for Section 3–4 Prop 3.4 & Section 5 Theorem 1.2 (§5)
 
 Zero-category pure-combinatorics and pure-algebra module:
-1. **Proposition 3.4 `T³` orthogonality & Gram checks** (`prop_3_4_B3_A_pairs`,
-   `prop_3_4_A3_B_pairs`, `prop_3_4_H_pairs`): verifies every irreducible and `T̃` pairing needed
+1. **Proposition 3.4 `T³` orthogonality & Gram checks** (`prop_3_4_all_T3_bbw`): verifies every irreducible and `T̃` pairing needed
    for `Ext^•(ℬ(3), 𝒜) = 0`, `Ext^•(𝒜(3), ℬ) = 0`, `Ext^•(M₇, M₈) = k[-4]`, and the `2 × 2`
    `χ₃` Gram matrix on `(M₇, M₈)`.
 2. **Lemma 5.1 & Proposition 5.4 `T̃` BBW checks** (`lemma_5_1_fromGrT`, `prop_5_4_toGrT`):
    verifies `Ext^•(T̃(t), E) = Ext^•(T̃(t), F) = 0` (`0 ≤ t ≤ 10`) and `Ext^•(E, T̃) = 0`.
-3. **Proposition 5.4 `Sym³(ℚ⁶)` Euler-operator & `sl₆`-faithfulness verification**
+3. **Proposition 5.4 exponent check for the Euler operator**
    (`prop_5_4_euler_sl6_check`): verifies directly on the 56 monomials of degree 3 in 6 variables
    that the Euler operator `∑_{i=1}^6 x_i ∂_{x_i}` acts as `3 · id ≠ 0` and the `sl₆` root
    operator `x_1 ∂_{x_2}` acts nontrivially.

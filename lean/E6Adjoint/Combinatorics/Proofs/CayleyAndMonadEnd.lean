@@ -1,4 +1,10 @@
-import E6Adjoint.Combinatorics.Proofs.RuleChecks
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Revised for version 2. Earlier material retains its original terms.
+module
+
+public import E6Adjoint.Combinatorics.Proofs.RuleChecks
+
+@[expose] public section
 
 /-!
 # Complete 352 / 352 Verification of Appendix A (All 44 Cayley-Plane Rows + 3 MonadEnd Rows)

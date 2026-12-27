@@ -1,18 +1,28 @@
-import E6Adjoint.Geometry.E6AdjointPinning
-import E6Adjoint.Combinatorics.Proofs.Section3Helpers
-import E6Adjoint.Combinatorics.Proofs.Section3Extra
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Revised for version 2. Earlier material retains its original terms.
+module
+
+public import E6Adjoint.Geometry.E6AdjointPinning
+public import E6Adjoint.Foundations.TrivialLine
+public import E6Adjoint.Foundations.BundleExtension
+public import E6Adjoint.Derived.ContactTriangles
+public import E6Adjoint.Derived.ContactRigidity
+public import E6Adjoint.Combinatorics.Proofs.Section3Helpers
+public import E6Adjoint.Combinatorics.Proofs.Section3Extra
+
+@[expose] public section
 
 /-!
-# Section 3 of the paper: Exceptionality, `Aut(X)`-Invariance, and Prefix-Truncated Lefschetz Structure
+# Section 3 of the paper: Exceptionality, Diagram Invariance, and Prefix-Truncated Lefschetz Structure
 
-Proves on real geometric objects in `BoundedCoherentDerived D.X.X` (complete proofs using only Lean's standard kernel foundations):
+Conditional deductions in `BoundedCoherentDerived D.X.X` from the stated geometric and categorical inputs.
 - **Lemma 3.1** (`lemma_3_1_vanish`): all irreducible-to-irreducible `Ext^•` vanishings.
 - **Lemma 3.2** (`lemma_3_2_Ttilde_O`, `lemma_3_2_O_Ttilde`, `lemma_3_2_Ttilde_Ttilde`,
   `lemma_3_2_Ttilde_exceptional`): self-exceptionality and twists of `T̃_X` via contact filtration,
   non-split connecting iso, Serre duality, and the `M₂` monad (`extIsoShiftOfDistTriangleMidZero`).
 - **Lemma 3.3** (`lemma_3_3_Ttilde_S1`, `lemma_3_3_Ttilde_S6`, `lemma_3_3_S1_Ttilde`,
-  `lemma_3_3_S6_Ttilde`): root-vector vanishing against `T̃_X` including all three critical twists
-  `t = 1 - k` (`k = 1, 2, 3`) via `extVanish_right_of_connecting_bijective`, plus the `Lmin`
+  `lemma_3_3_S6_Ttilde`): vanishing against `T̃_X` including all three critical twists
+  `t = 1 - k` (`k = 1, 2, 3`) via the two triangles of the M₂ monad, plus the `Lmin`
   boundary twists `d ∈ {11, 12}` via `bbw_fromGrT_S1_extra`.
 - **Proposition 3.4 & Theorem 1.1(1)**:
   - `theorem_1_1_part1` (`σ^*`-invariance of `ℬ₀` & `𝒩`, rectangular Lefschetz, `66`-object exceptionality),
@@ -50,13 +60,13 @@ variable [T.inverse.Additive] [T.inverse.CommShift ℤ] [T.inverse.IsTriangulate
 variable [sigmaStar.functor.Additive] [sigmaStar.functor.CommShift ℤ] [sigmaStar.functor.IsTriangulated]
 variable [sigmaStar.inverse.Additive] [sigmaStar.inverse.CommShift ℤ] [sigmaStar.inverse.IsTriangulated]
 
-private abbrev dom0 (t : ℤ) : IsLP2Dominant (Combinatorics.mk 0 t 0 0 0 0) :=
+abbrev dom0 (t : ℤ) : IsLP2Dominant (Combinatorics.mk 0 t 0 0 0 0) :=
   isLP2Dominant_mk 0 t 0 0 0 0 (by omega) (by omega) (by omega) (by omega) (by omega)
 
-private abbrev domW4 (t : ℤ) : IsLP2Dominant (Combinatorics.mk 0 t 0 1 0 0) :=
+abbrev domW4 (t : ℤ) : IsLP2Dominant (Combinatorics.mk 0 t 0 1 0 0) :=
   isLP2Dominant_mk 0 t 0 1 0 0 (by omega) (by omega) (by omega) (by omega) (by omega)
 
-private abbrev domS16 (t : ℤ) : IsLP2Dominant (Combinatorics.mk 1 t 0 0 0 1) :=
+abbrev domS16 (t : ℤ) : IsLP2Dominant (Combinatorics.mk 1 t 0 0 0 1) :=
   isLP2Dominant_mk 1 t 0 0 0 1 (by omega) (by omega) (by omega) (by omega) (by omega)
 
 /-- Resolve the `HasZeroMorphisms` diamond between `Preadditive` and `FullSubcategory`. -/
@@ -170,6 +180,18 @@ def namedObj_twist_iso (P : PrintedInputsThm11 D hCore T sigmaStar) (kind : Kind
       namedObj D hCore P.cohAll T (kind, s + t) := by
   cases kind <;> exact twistByInt_add_iso D T s t _
 
+/-- The trivial representation gives the structure sheaf by gluing.
+This also fixes the degree-zero derived object. -/
+theorem structure_sheaf_zero_weight (P : PrintedInputsThm11 D hCore T sigmaStar) :
+    Nonempty (pureCohObj (structureSheaf D.X.X) hCore.cohO ≅
+      irredObj D P.cohAll (Combinatorics.mk 0 0 0 0 0 0) (dom0 0)) := by
+  let := schemeHasDerivedCategory D.X.X
+  have e : D.S_bundle (Combinatorics.mk 0 0 0 0 0 0) (dom0 0) ≅ structureSheaf D.X.X :=
+    homogeneousVectorBundleIsoStructureSheaf D.X
+      (D.irredP2Rep (Combinatorics.mk 0 0 0 0 0 0) (dom0 0)) P.zero_weight_trivial
+  exact ⟨(isBoundedCoherent D.X.X).ι.preimageIso
+    ((DerivedCategory.singleFunctor D.X.X.Modules 0).mapIso e.symm)⟩
+
 lemma namedObj_iso_irredObj (P : PrintedInputsThm11 D hCore T sigmaStar)
     (hGeom : IsGeometricTwistAndSigma D T sigmaStar)
     (X_obj : Obj) (w : Wt) (hw : objWt X_obj = some w) (hDom : IsLP2Dominant w) :
@@ -180,7 +202,7 @@ lemma namedObj_iso_irredObj (P : PrintedInputsThm11 D hCore T sigmaStar)
   | O =>
     simp only [objWt, Option.some.injEq] at hw
     subst hw
-    rcases P.O_iso_S0 with ⟨e0⟩
+    rcases structure_sheaf_zero_weight D hCore T sigmaStar P with ⟨e0⟩
     rcases hGeom.1 (Combinatorics.mk 0 0 0 0 0 0) (dom0 0) t (P.cohAll _ _) (P.cohAll _ _) with ⟨et⟩
     have htwist : ∀ (s : ℤ) {A B : BoundedCoherentDerived D.X.X}, (A ≅ B) →
         (twistByInt D T s A ≅ twistByInt D T s B) := by
@@ -220,14 +242,180 @@ lemma namedObj_iso_irredObj (P : PrintedInputsThm11 D hCore T sigmaStar)
 
 /-! ### 2. Contact 3-Step Filtration of `T̃_X(t)` & Lemma 3.1 -/
 
-theorem contact_filtration_Ttilde (P : PrintedInputsThm11 D hCore T sigmaStar) (t : ℤ) :
+/-- Extend a short exact sequence on X in the bounded coherent category,
+using the actual two maps of sheaves. Full faithfulness of the derived
+single functor detects splitting. -/
+theorem coherent_extension (P : PrintedInputsThm11 D hCore T sigmaStar)
+    {ns : Prop} {A B Z : D.X.X.Modules} (hA : IsCoherent A) (hB : IsCoherent B)
+    (hZ : IsCoherent Z) (i : A ⟶ B) (p : B ⟶ Z)
+    (hz : i ≫ p = 0) (hs : (ShortComplex.mk i p hz).ShortExact)
+    (hn : ns → ¬ ∃ s, s ≫ p = 𝟙 Z) :
+    Contact.Extension ns (pureCohObj A hA) (pureCohObj B hB) (pureCohObj Z hZ) := by
+  let := schemeHasDerivedCategory D.X.X
+  obtain ⟨ha, hc, ht⟩ := P.exact_inclusion
+  exact Contact.Extension.lift (isBoundedCoherent D.X.X).ι
+    (Contact.Extension.of_shortExact hs hn)
+
+private theorem twist_extension {ns : Prop} {A B Z : BoundedCoherentDerived D.X.X}
+    (h : Contact.Extension ns A B Z) (t : ℤ) :
+    Contact.Extension ns (twistByInt D T t A) (twistByInt D T t B) (twistByInt D T t Z) := by
+  by_cases ht : 0 ≤ t
+  · simpa only [twistByInt, ht, ↓reduceIte] using h.iterate T.functor t.toNat
+  · simpa only [twistByInt, ht, ↓reduceIte] using h.iterate T.inverse (-t).toNat
+
+/-- The two contact triangles of §2.1 at any integral twist. -/
+theorem contact_triangles (P : PrintedInputsThm11 D hCore T sigmaStar)
+    (hGeom : IsGeometricTwistAndSigma D T sigmaStar) (t : ℤ) :
+    ∃ (TX_t : BoundedCoherentDerived D.X.X)
+      (triExt triTan : Triangle (BoundedCoherentDerived D.X.X)),
+      triExt ∈ distTriang _ ∧
+      triExt.obj₁ = namedObj D hCore P.cohAll T (.O, t) ∧
+      triExt.obj₂ = namedObj D hCore P.cohAll T (.T, t) ∧
+      triExt.obj₃ = TX_t ∧
+      triTan ∈ distTriang _ ∧
+      triTan.obj₁ = irredObj D P.cohAll (Combinatorics.mk 0 (t - 1) 0 1 0 0) (domW4 (t - 1)) ∧
+      triTan.obj₂ = TX_t ∧
+      triTan.obj₃ = namedObj D hCore P.cohAll T (.O, t + 1) ∧
+      triExt.mor₃ ≠ 0 := by
+  obtain ⟨hTX, i, p, hz, hs⟩ := P.contact_sequence
+  obtain ⟨ι, π, hz', hs', hn⟩ := hCore.contactExt
+  have hE := coherent_extension D hCore T sigmaStar P (ns := True) hCore.cohO
+    hCore.cohTtilde hTX ι π hz' hs' (fun _ => hn)
+  have hF := coherent_extension D hCore T sigmaStar P (ns := False)
+    (P.cohAll _ (domW4 (-1))) hTX (P.cohAll _ (dom0 1)) i p hz hs False.elim
+  obtain ⟨f, g, δ, h1, hδ⟩ := twist_extension D T hE t
+  obtain ⟨e4⟩ := hGeom.1 _ (domW4 (-1)) t (P.cohAll _ _) (P.cohAll _ _)
+  have e4' : twistByInt D T t (irredObj D P.cohAll (Combinatorics.mk 0 (-1) 0 1 0 0) (domW4 (-1))) ≅
+      irredObj D P.cohAll (Combinatorics.mk 0 (t - 1) 0 1 0 0) (domW4 (t - 1)) := by
+    have eq4 : Combinatorics.mk 0 (-1) 0 1 0 0 + t • fundWeight 1 =
+        Combinatorics.mk 0 (t - 1) 0 1 0 0 := by
+      funext j; fin_cases j <;> simp [Combinatorics.mk, fundWeight, Pi.single_apply] <;> ring
+    refine e4 ≪≫ eqToIso (pureCohObj_eq_of_eq ?_ _ _)
+    unfold E6AdjointObjects.S_bundleTwist
+    congr 1
+  obtain ⟨e1⟩ := namedObj_iso_irredObj D hCore T sigmaStar P hGeom (.O, 1)
+    (Combinatorics.mk 0 1 0 0 0 0) rfl (dom0 1)
+  have et : twistByInt D T t (irredObj D P.cohAll (Combinatorics.mk 0 1 0 0 0 0) (dom0 1)) ≅
+      namedObj D hCore P.cohAll T (.O, t + 1) := by
+    have lift : twistByInt D T t (irredObj D P.cohAll (Combinatorics.mk 0 1 0 0 0 0) (dom0 1)) ≅
+        twistByInt D T t (namedObj D hCore P.cohAll T (.O, 1)) := by
+      by_cases ht : 0 ≤ t
+      · simpa only [twistByInt, ht, ↓reduceIte] using iterMapIso T.functor t.toNat e1.symm
+      · simpa only [twistByInt, ht, ↓reduceIte] using iterMapIso T.inverse (-t).toNat e1.symm
+    exact lift ≪≫ namedObj_twist_iso D hCore T sigmaStar P .O t 1
+  obtain ⟨i', p', d', h2, _⟩ := (twist_extension D T hF t).transport e4' (Iso.refl _) et
+  refine ⟨_, Triangle.mk f g δ, Triangle.mk i' p' d', h1, rfl, rfl, rfl, h2, rfl, rfl, rfl, ?_⟩
+  exact fun he => hδ trivial (he.trans (zero_eq_zero_hom D))
+
+/-- The two contact sequences have successive ranks 20, 1 and 1.
+The degree-zero claim and the rank follow together by extension closure
+in the ambient derived category. -/
+theorem contact_purity (P : PrintedInputsThm11 D hCore T sigmaStar)
+    (hGeom : IsGeometricTwistAndSigma D T sigmaStar) (t : ℤ) :
+    letI := schemeHasDerivedCategory D.X.X
+    IsPureVectorBundleOfRank D.X.X (namedObj D hCore P.cohAll T (.T, t)).obj 22 := by
+  let := schemeHasDerivedCategory D.X.X
+  obtain ⟨ha, hc, ht⟩ := P.exact_inclusion
+  obtain ⟨TX, e, d, he, he1, he2, he3, hd, hd1, hd2, hd3, _⟩ :=
+    contact_triangles D hCore T sigmaStar P hGeom t
+  have hLine (r : ℤ) :
+      IsPureVectorBundleOfRank D.X.X (namedObj D hCore P.cohAll T (.O, r)).obj 1 := by
+    obtain ⟨l⟩ := namedObj_iso_irredObj D hCore T sigmaStar P hGeom (.O, r) _ rfl (dom0 r)
+    have h := isPureVectorBundle_and_rank_of_iso_pureCohObj l (D.S_bundle_locallyFree _ _)
+    have hr : lp2Rank (Combinatorics.mk 0 r 0 0 0 0) = 1 := by
+      change a5WeylDim 0 0 0 0 0 = 1; decide
+    exact ⟨h.1.1, by rw [← hr]; exact h.2⟩
+  have hPiece : IsPureVectorBundleOfRank D.X.X d.obj₁.obj 20 := by
+    rw [hd1]
+    have h := isPureVectorBundle_pureCohObj_of_locallyFree _
+      (P.cohAll _ (domW4 (t - 1))) (D.S_bundle_locallyFree _ _)
+    have hr : lp2Rank (Combinatorics.mk 0 (t - 1) 0 1 0 0) = 20 := by
+      change a5WeylDim 0 0 1 0 0 = 20; decide
+    exact ⟨h.1.1, by rw [← hr]; exact h.2⟩
+  let F := (isBoundedCoherent D.X.X).ι
+  have hrTX : IsPureVectorBundleOfRank D.X.X d.obj₂.obj 21 :=
+    isPureVectorBundleOfRank_of_distTriang _ (F.map_distinguished _ hd) hPiece
+      (show IsPureVectorBundleOfRank D.X.X d.obj₃.obj 1 by rw [hd3]; exact hLine _)
+  have hrE : IsPureVectorBundleOfRank D.X.X e.obj₂.obj 22 :=
+    isPureVectorBundleOfRank_of_distTriang _ (F.map_distinguished _ he)
+      (show IsPureVectorBundleOfRank D.X.X e.obj₁.obj 1 by rw [he1]; exact hLine _)
+      (show IsPureVectorBundleOfRank D.X.X e.obj₃.obj 21 by rw [he3, ← hd2]; exact hrTX)
+  rwa [he2] at hrE
+
+/-- Twists preserve a filtration with constant graded object, with the same multiplicity. -/
+private theorem twist_replicate {X L : BoundedCoherentDerived D.X.X} {n : ℕ}
+    (h : HasFiniteFiltration X (List.replicate n L)) (t : ℤ) :
+    HasFiniteFiltration (twistByInt D T t X) (List.replicate n (twistByInt D T t L)) := by
+  have hIter (F : BoundedCoherentDerived D.X.X ⥤ BoundedCoherentDerived D.X.X)
+      [F.Additive] [F.CommShift ℤ] [F.IsTriangulated] (m : ℕ) :
+      HasFiniteFiltration (F.obj^[m] X) (List.replicate n (F.obj^[m] L)) := by
+    induction m with
+    | zero => exact h
+    | succ m ih =>
+      rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+      simpa only [List.map_replicate] using ih.mapExact F
+  by_cases ht : 0 ≤ t
+  · simpa only [twistByInt, ht, ↓reduceIte] using hIter T.functor t.toNat
+  · simpa only [twistByInt, ht, ↓reduceIte] using hIter T.inverse (-t).toNat
+
+set_option maxHeartbeats 650000 in
+/-- Proposition 2.1. Balance the dual map in the equivariant line, split the
+monad into short exact sequences, and pass to both triangles at twist t. -/
+theorem monad_M2_triangles (P : PrintedInputsThm11 D hCore T sigmaStar)
+    (hGeom : IsGeometricTwistAndSigma D T sigmaStar) (t : ℤ) :
+    ∃ (Z2_t Mid_t : BoundedCoherentDerived D.X.X)
+      (tri1 tri2 : Triangle (BoundedCoherentDerived D.X.X)),
+      tri1 ∈ distTriang _ ∧
+      tri1.obj₁ = Z2_t ∧ tri1.obj₂ = Mid_t ∧ tri1.obj₃ = namedObj D hCore P.cohAll T (.T, t) ∧
+      HasFiniteFiltration Mid_t (List.replicate 79 (namedObj D hCore P.cohAll T (.O, t))) ∧
+      tri2 ∈ distTriang _ ∧
+      tri2.obj₁ = namedObj D hCore P.cohAll T (.T, t - 1) ∧
+      tri2.obj₂ = Z2_t ∧
+      tri2.obj₃ = irredObj D P.cohAll (Combinatorics.mk 1 (t - 1) 0 0 0 1) (domS16 (t - 1)) := by
+  let := schemeHasDerivedCategory D.X.X
+  obtain ⟨lin, A, U, hA, hW, ⟨eA⟩, ⟨eW⟩, hEval⟩ := P.adjoint_evaluation
+  obtain ⟨Z, m, p, i, q, hz1, hz2, hs1, hs2⟩ := AdjointMonad.two_sequences hEval
+  have hAZ : IsLocallyFreeOfRank A 22 := by
+    let H := DerivedCategory.homologyFunctor D.X.X.Modules 0
+    have e := H.mapIso ((isBoundedCoherent D.X.X).ι.mapIso eA.symm)
+    exact isLocallyFreeOfRank_of_iso
+      (e ≪≫ (DerivedCategory.singleFunctorCompHomologyFunctorIso D.X.X.Modules 0).app A)
+      (contact_purity D hCore T sigmaStar P hGeom (-1)).2
+  have hZ : IsCoherent Z :=
+    isCoherent_of_isLocallyFreeOfRank hCore.cohO
+      (isLocallyFreeOfRank_of_shortExact _ hs2 hAZ (D.S_bundle_locallyFree _ (domS16 (-1))))
+  have h₁ := coherent_extension D hCore T sigmaStar P (ns := False)
+    hZ hW hCore.cohTtilde m p hz1 hs1 False.elim
+  have h₂ := coherent_extension D hCore T sigmaStar P (ns := False)
+    hA hZ (P.cohAll _ (domS16 (-1))) i q hz2 hs2 False.elim
+  have hFil := (E6Adjoint.KoszulTransfer.directSum_filtration
+    (List.replicate 79 (pureCohObj (structureSheaf D.X.X) hCore.cohO))).ofIso eW.symm
+  obtain ⟨m', p', d₁, ht₁, _⟩ := twist_extension D T h₁ t
+  have eL := namedObj_twist_iso D hCore T sigmaStar P .T t (-1)
+  rw [show t + (-1) = t - 1 by omega] at eL
+  obtain ⟨eH⟩ := hGeom.1 _ (domS16 (-1)) t (P.cohAll _ _) (P.cohAll _ _)
+  have eR : twistByInt D T t (irredObj D P.cohAll (Combinatorics.mk 1 (-1) 0 0 0 1) (domS16 (-1))) ≅
+      irredObj D P.cohAll (Combinatorics.mk 1 (t-1) 0 0 0 1) (domS16 (t-1)) := by
+    have eq : Combinatorics.mk 1 (-1) 0 0 0 1 + t • fundWeight 1 =
+        Combinatorics.mk 1 (t - 1) 0 0 0 1 := by
+      funext j; fin_cases j <;> simp [Combinatorics.mk, fundWeight, Pi.single_apply] <;> ring
+    refine eH ≪≫ eqToIso (pureCohObj_eq_of_eq ?_ _ _)
+    unfold E6AdjointObjects.S_bundleTwist
+    congr 1
+  obtain ⟨i', q', d₂, ht₂, _⟩ :=
+    (twist_extension D T (h₂.transport eA (Iso.refl _) (Iso.refl _)) t).transport eL (Iso.refl _) eR
+  exact ⟨_, _, Triangle.mk m' p' d₁, Triangle.mk i' q' d₂, ht₁, rfl, rfl, rfl,
+    twist_replicate D T hFil t, ht₂, rfl, rfl, rfl⟩
+
+theorem contact_filtration_Ttilde (P : PrintedInputsThm11 D hCore T sigmaStar)
+    (hGeom : IsGeometricTwistAndSigma D T sigmaStar) (t : ℤ) :
     ∃ (TX_t : BoundedCoherentDerived D.X.X),
       HasFiniteFiltration (namedObj D hCore P.cohAll T (.T, t))
         [TX_t, namedObj D hCore P.cohAll T (.O, t)] ∧
       HasFiniteFiltration TX_t
         [namedObj D hCore P.cohAll T (.O, t + 1), irredObj D P.cohAll (Combinatorics.mk 0 (t - 1) 0 1 0 0) (domW4 (t - 1))] := by
   obtain ⟨TX_t, triExt, triTan, hExt, hE1, hE2, hE3, hTan, hT1, hT2, hT3, _⟩ :=
-    P.contact_triangles t
+    contact_triangles D hCore T sigmaStar P hGeom t
   refine ⟨TX_t, ?_, ?_⟩
   · exact HasFiniteFiltration.cons triExt hExt hE1 hE2 hE3 (HasFiniteFiltration.singleton _)
   · exact HasFiniteFiltration.cons triTan hTan hT1 hT2 hT3 (HasFiniteFiltration.singleton _)
@@ -250,8 +438,9 @@ lemma extVanish_Ttilde_irred_of_fromGrT (P : PrintedInputsThm11 D hCore T sigmaS
     have hsub : extProfile (tensorMinuscule (twist (-d) v) (dualL g)) = some [] :=
       extProfile_fromGrT_mem hGr hg
     exact P.bbw_pair_vanish (twist d g) v hgD hv
-      (tensorMinuscule (twist (-d) v) (dualL g)) (Or.inr (tensorMinuscule_twist_comm v g d).symm) hsub
-  obtain ⟨TX_d, hF1, hF2⟩ := contact_filtration_Ttilde D hCore T sigmaStar P d
+      (tensorMinuscule (twist (-d) v) (dualL g))
+      (Or.inl (Or.inr ⟨(grT_minuscule hg).2 d, (tensorMinuscule_twist_comm v g d).symm⟩)) hsub
+  obtain ⟨TX_d, hF1, hF2⟩ := contact_filtration_Ttilde D hCore T sigmaStar P hGeom d
   have hO0 : ExtVanish (namedObj D hCore P.cohAll T (.O, d)) (irredObj D P.cohAll v hv) := by
     rcases namedObj_iso_irredObj D hCore T sigmaStar P hGeom (.O, d) (Combinatorics.mk 0 d 0 0 0 0) rfl (dom0 d) with ⟨e⟩
     have hEqW : twist d (Combinatorics.mk 0 0 0 0 0 0) = Combinatorics.mk 0 d 0 0 0 0 := by
@@ -296,8 +485,9 @@ lemma extVanish_irred_Ttilde_of_toGrT (P : PrintedInputsThm11 D hCore T sigmaSta
     have hsub : extProfile (tensorMinuscule (twist (-d) (dualL v)) g) = some [] :=
       extProfile_sublist_nil (fun w hw => List.mem_flatMap.mpr ⟨g, hg, hw⟩) hGr
     exact P.bbw_pair_vanish (twist d v) g hvd hgD
-      (tensorMinuscule (twist (-d) (dualL v)) g) (Or.inl (by rw [dualL_twist])) hsub
-  obtain ⟨TX_0, hF1, hF2⟩ := contact_filtration_Ttilde D hCore T sigmaStar P 0
+      (tensorMinuscule (twist (-d) (dualL v)) g)
+      (Or.inl (Or.inl ⟨(grT_minuscule hg).1, by rw [dualL_twist]⟩)) hsub
+  obtain ⟨TX_0, hF1, hF2⟩ := contact_filtration_Ttilde D hCore T sigmaStar P hGeom 0
   have hO0 : ExtVanish (irredObj D P.cohAll (twist d v) hvd) (namedObj D hCore P.cohAll T (.O, 0)) := by
     rcases namedObj_iso_irredObj D hCore T sigmaStar P hGeom (.O, 0) (Combinatorics.mk 0 0 0 0 0 0) rfl (dom0 0) with ⟨e⟩
     exact extVanish_of_iso_right e.symm (hPiece (Combinatorics.mk 0 0 0 0 0 0) (by simp [grT]) (dom0 0))
@@ -311,15 +501,14 @@ lemma extVanish_irred_Ttilde_of_toGrT (P : PrintedInputsThm11 D hCore T sigmaSta
     extVanish_right_of_hasFiniteFiltration hF2 (by intro g hg; simp only [List.mem_cons, List.not_mem_nil, or_false] at hg; rcases hg with rfl | rfl <;> assumption)
   exact extVanish_right_of_hasFiniteFiltration hF1 (by intro g hg; simp only [List.mem_cons, List.not_mem_nil, or_false] at hg; rcases hg with rfl | rfl <;> assumption)
 
+set_option maxHeartbeats 450000 in
 private theorem lemma_3_2_Ttilde_O_zero (P : PrintedInputsThm11 D hCore T sigmaStar)
     (hGeom : IsGeometricTwistAndSigma D T sigmaStar) :
     ExtVanish (namedObj D hCore P.cohAll T (.T, 0)) (namedObj D hCore P.cohAll T (.O, 0)) := by
   obtain ⟨TX_0, triExt, triTan, hExt, hE1, hE2, hE3, hTan, hT1, hT2, hT3, hConn⟩ :=
-    P.contact_triangles 0
+    contact_triangles D hCore T sigmaStar P hGeom 0
   have hO_exc : IsExceptional k (namedObj D hCore P.cohAll T (.O, 0)) :=
     P.bbw_irr_exceptional (.O, 0) (Or.inl rfl)
-  have hA : ∀ p : ℤ, p ≠ 0 → Subsingleton (triExt.obj₁ ⟶ (namedObj D hCore P.cohAll T (.O, 0))⟦p⟧) := by
-    rw [hE1]; exact hO_exc.2
   have hC : ∀ p : ℤ, p ≠ 1 → Subsingleton (triExt.obj₃ ⟶ (namedObj D hCore P.cohAll T (.O, 0))⟦p⟧) := by
     rw [hE3]
     intro p hp
@@ -332,7 +521,7 @@ private theorem lemma_3_2_Ttilde_O_zero (P : PrintedInputsThm11 D hCore T sigmaS
       rcases namedObj_iso_irredObj D hCore T sigmaStar P hGeom (.O, 0) (Combinatorics.mk 0 0 0 0 0 0) rfl (dom0 0) with ⟨eO⟩
       have hSub := (P.bbw_single_trivial_ext (Combinatorics.mk 0 (0 - 1) 0 1 0 0) (Combinatorics.mk 0 0 0 0 0 0)
         (domW4 (0 - 1)) (dom0 0) (tensorMinuscule (dualL (Combinatorics.mk 0 (0 - 1) 0 1 0 0)) (Combinatorics.mk 0 0 0 0 0 0))
-        1 (Or.inl rfl) bbw_Sw4_O0).2 q hq
+        1 (Or.inl ⟨by unfold LeviMinuscule; decide, rfl⟩) bbw_Sw4_O0).2 q hq
       refine subsingleton_of_forall_eq 0 fun f => ?_
       have h0 : f ≫ (shiftFunctor _ q).map eO.hom = 0 := @Subsingleton.elim _ hSub _ 0
       exact (cancel_mono ((shiftFunctor _ q).map eO.hom)).mp (by simpa using h0)
@@ -347,8 +536,29 @@ private theorem lemma_3_2_Ttilde_O_zero (P : PrintedInputsThm11 D hCore T sigmaS
     rw [hg0, comp_zero] at hg
     have h1 := congrArg (eqToHom hT2.symm ≫ ·) hg
     simpa [Category.assoc] using h1
-  have hV := extVanish_left_of_connecting_bijective hExt hA hC (hConn rfl)
-  rwa [hE2] at hV
+  have hDim : Nonempty ((triExt.obj₃ ⟶ triExt.obj₁⟦(1 : ℤ)⟧) ≃ₗ[k] k) := by
+    rw [hE1, hE3, ← hT2]
+    have hO1 : ExtVanish triTan.obj₃ (namedObj D hCore P.cohAll T (.O, 0)) := by
+      rw [hT3]
+      exact P.bbw_irr_ext_vanish (.O, 1) (.O, 0) bbw_O1_O0
+    have he : Nonempty ((triTan.obj₁ ⟶ (namedObj D hCore P.cohAll T (.O, 0))⟦(1 : ℤ)⟧) ≃ₗ[k] k) := by
+      rw [hT1]
+      obtain ⟨eO⟩ := namedObj_iso_irredObj D hCore T sigmaStar P hGeom (.O, 0)
+        (Combinatorics.mk 0 0 0 0 0 0) rfl (dom0 0)
+      obtain ⟨e⟩ := (P.bbw_single_trivial_ext _ _ (domW4 (0 - 1)) (dom0 0)
+        (tensorMinuscule (dualL (Combinatorics.mk 0 (0 - 1) 0 1 0 0)) (Combinatorics.mk 0 0 0 0 0 0))
+        1 (Or.inl ⟨by unfold LeviMinuscule; decide, rfl⟩) bbw_Sw4_O0).1
+      exact ⟨(CategoryTheory.Linear.homCongr k (Iso.refl _) ((shiftFunctor _ (1 : ℤ)).mapIso eO)).trans e⟩
+    obtain ⟨e⟩ := he
+    exact ⟨(extIsoLeft_of_third_zero k hTan hO1 1).trans e⟩
+  have hEnd : IsExceptional k triExt.obj₁ := by rwa [hE1]
+  obtain ⟨e⟩ := hEnd.1
+  obtain ⟨d⟩ := hDim
+  have hBij := Contact.boundary_bijective e d triExt.mor₃
+    (fun he => hConn (he.trans (zero_eq_zero_hom D)))
+  have hV := extVanish_left_of_connecting_bijective (W := triExt.obj₁) hExt
+    hEnd.2 (by rw [hE1]; exact hC) hBij
+  rwa [hE1, hE2] at hV
 
 /-- **Derived from `[Har77, III.7]` / `[BK89]` Serre duality (`𝕊_X^{-1} = T^{11}[-21]`):**
 `ExtVanish B A → ExtVanish (T^{11} A) B`! -/
@@ -381,6 +591,79 @@ lemma extVanish_serre_X (P : PrintedInputsThm11 D hCore T sigmaStar)
     (h2.trans ((Functor.map_zero (shiftFunctor (BoundedCoherentDerived D.X.X) (-21 : ℤ)) _ _).symm.trans
       (by congr 1; exact zero_eq_zero_hom D)))
 
+/-- In the M₂ monad, orthogonality to the middle term, the left endpoint,
+and the middle cohomology implies orthogonality to the right endpoint.
+For a critical source the left endpoint reduces to the next (regular) twist. -/
+private theorem critical_via_M2 (P : PrintedInputsThm11 D hCore T sigmaStar)
+    (hGeom : IsGeometricTwistAndSigma D T sigmaStar)
+    (b : Kind) (t : ℤ) (lam : Wt) (hDom : IsLP2Dominant lam)
+    (hwt : objWt (b, t) = some lam)
+    (hO : extIrr (b, t) (.O, 0) = some [])
+    (hEnd : extProfile (tensorList (dualL lam) adjFactors) = some [])
+    (hNext : ExtVanish (namedObj D hCore P.cohAll T (b, t + 1))
+      (namedObj D hCore P.cohAll T (.T, 0))) :
+    ExtVanish (namedObj D hCore P.cohAll T (b, t)) (namedObj D hCore P.cohAll T (.T, 0)) := by
+  let W := namedObj D hCore P.cohAll T (b, t)
+  obtain ⟨Z, Mid, tri₁, tri₂, h₁, h11, h12, h13, hFilt, h₂, h21, h22, h23⟩ :=
+    monad_M2_triangles D hCore T sigmaStar P hGeom 0
+  have hMid : ExtVanish W Mid := by
+    apply extVanish_right_of_hasFiniteFiltration hFilt
+    intro g hg
+    rw [(List.mem_replicate.mp hg).2]
+    exact P.bbw_irr_ext_vanish _ _ hO
+  have hLeft : ExtVanish W (namedObj D hCore P.cohAll T (.T, -1)) := by
+    have hShift := extVanish_twistByInt D T (-1) hNext
+    have e := namedObj_twist_iso D hCore T sigmaStar P b (-1) (t + 1)
+    rw [show (-1 : ℤ) + (t + 1) = t by omega] at e
+    exact extVanish_of_iso_right (namedObj_twist_iso D hCore T sigmaStar P .T (-1) 0)
+      (extVanish_of_iso_left e hShift)
+  have hAdj : ExtVanish W
+      (irredObj D P.cohAll (Combinatorics.mk 1 (-1) 0 0 0 1) (domS16 (-1))) := by
+    obtain ⟨e⟩ := namedObj_iso_irredObj D hCore T sigmaStar P hGeom (b, t) lam hwt hDom
+    exact extVanish_of_iso_left e.symm
+      (P.bbw_pair_vanish lam _ hDom (domS16 (-1)) _ (adjCover (dualL lam)) hEnd)
+  have hZ : ExtVanish W Z := by
+    rw [← h22]
+    exact extVanish_right_of_distTriangle h₂ (by rwa [h21]) (by rwa [h23])
+  rw [← h13]
+  exact extVanish_third_right_of_distTriangle h₁ (by rwa [h11]) (by rwa [h12])
+
+/-- For t ≥ 2 apply Serre duality to the already acyclic reverse pairing
+at twist 11 − t. The remaining case t = 1 reduces to t = 2 by M₂. -/
+private theorem line_to_extension_regular (P : PrintedInputsThm11 D hCore T sigmaStar)
+    (hGeom : IsGeometricTwistAndSigma D T sigmaStar)
+    (t : ℤ) (ht2 : 2 ≤ t) (ht10 : t ≤ 10) :
+    ExtVanish (namedObj D hCore P.cohAll T (.O, t)) (namedObj D hCore P.cohAll T (.T, 0)) := by
+  obtain ⟨e⟩ := namedObj_iso_irredObj D hCore T sigmaStar P hGeom (.O, 0) _ rfl (dom0 0)
+  have hGr : extProfile (fromGrT (Combinatorics.mk 0 0 0 0 0 0) (11 - t)) = some [] := by
+    have hv := lemma_3_2_graded_proof.1 ⟨(10 - t).toNat, by omega⟩
+    rwa [show ((10 - t).toNat : ℤ) + 1 = 11 - t by omega] at hv
+  have hRev := extVanish_of_iso_right e.symm
+    (extVanish_Ttilde_irred_of_fromGrT D hCore T sigmaStar P hGeom _ (dom0 0) (11 - t) hGr)
+  have hF := extVanish_serre_X D hCore T sigmaStar P hRev
+  have eF : Nat.iterate T.functor.obj 11 (namedObj D hCore P.cohAll T (.O, 0)) ≅
+      namedObj D hCore P.cohAll T (.O, 11) := by
+    have e11 := namedObj_twist_iso D hCore T sigmaStar P .O ((11 : ℕ) : ℤ) 0
+    rw [twistByInt_ofNat, show ((11 : ℕ) : ℤ) + 0 = 11 by omega] at e11
+    exact e11
+  have hShift := extVanish_twistByInt D T (t - 11) (extVanish_of_iso_left eF hF)
+  have eL := namedObj_twist_iso D hCore T sigmaStar P .O (t-11) 11
+  have eR := namedObj_twist_iso D hCore T sigmaStar P .T (t-11) (11-t)
+  rw [show t - 11 + 11 = t by omega] at eL
+  rw [show t - 11 + (11-t) = 0 by omega] at eR
+  exact extVanish_of_iso_right eR (extVanish_of_iso_left eL hShift)
+
+theorem lemma_3_2_O_Ttilde (P : PrintedInputsThm11 D hCore T sigmaStar)
+    (hGeom : IsGeometricTwistAndSigma D T sigmaStar)
+    (t : ℤ) (ht1 : 1 ≤ t) (ht10 : t ≤ 10) :
+    ExtVanish (namedObj D hCore P.cohAll T (.O, t)) (namedObj D hCore P.cohAll T (.T, 0)) := by
+  by_cases h : t = 1
+  · subst t
+    exact critical_via_M2 D hCore T sigmaStar P hGeom .O 1 _ (dom0 1) rfl
+      bbw_O1_O0 (by decide +kernel)
+      (line_to_extension_regular D hCore T sigmaStar P hGeom 2 le_rfl (by decide))
+  exact line_to_extension_regular D hCore T sigmaStar P hGeom t (by omega) ht10
+
 theorem lemma_3_2_Ttilde_O (P : PrintedInputsThm11 D hCore T sigmaStar)
     (hGeom : IsGeometricTwistAndSigma D T sigmaStar)
     (t : ℤ) (ht0 : 0 ≤ t) (ht10 : t ≤ 10) :
@@ -389,11 +672,11 @@ theorem lemma_3_2_Ttilde_O (P : PrintedInputsThm11 D hCore T sigmaStar)
   · subst h0; exact lemma_3_2_Ttilde_O_zero D hCore T sigmaStar P hGeom
   · by_cases h10 : t = 10
     · subst h10
-      -- Proved directly from Serre duality `𝕊_X^{-1} = T^{11}[-21]` + `T̃^∨(1) ≅ T̃`!
-      have h00 := lemma_3_2_Ttilde_O_zero D hCore T sigmaStar P hGeom
       have hO_Tm1 : ExtVanish (namedObj D hCore P.cohAll T (.O, 0)) (namedObj D hCore P.cohAll T (.T, -1)) := by
-        have h := (P.Ttilde_selfDual_ext.1 0 0).mp h00
-        simpa using h
+        have h := lemma_3_2_O_Ttilde D hCore T sigmaStar P hGeom 1 le_rfl (by decide)
+        have hShift := extVanish_twistByInt D T (-1) h
+        exact extVanish_of_iso_right (namedObj_twist_iso D hCore T sigmaStar P .T (-1) 0)
+          (extVanish_of_iso_left (namedObj_twist_iso D hCore T sigmaStar P .O (-1) 1) hShift)
       have hSerre := extVanish_serre_X D hCore T sigmaStar P hO_Tm1
       have e10 : Nat.iterate T.functor.obj 11 (namedObj D hCore P.cohAll T (.T, -1)) ≅
           namedObj D hCore P.cohAll T (.T, 10) := by
@@ -411,26 +694,6 @@ theorem lemma_3_2_Ttilde_O (P : PrintedInputsThm11 D hCore T sigmaStar)
       exact extVanish_of_iso_right eO.symm
         (extVanish_Ttilde_irred_of_fromGrT D hCore T sigmaStar P hGeom (Combinatorics.mk 0 0 0 0 0 0) (dom0 0) t hGr)
 
-theorem lemma_3_2_O_Ttilde (P : PrintedInputsThm11 D hCore T sigmaStar)
-    (hGeom : IsGeometricTwistAndSigma D T sigmaStar)
-    (t : ℤ) (ht1 : 1 ≤ t) (ht10 : t ≤ 10) :
-    ExtVanish (namedObj D hCore P.cohAll T (.O, t)) (namedObj D hCore P.cohAll T (.T, 0)) := by
-  -- Proved directly from `T̃^∨(1) ≅ T̃` (`Ext^•(𝒪(t), T̃(0)) ≃ Ext^•(𝒪(0), T̃(-t)) ≃ Ext^•(T̃(t-1), 𝒪(0))`)!
-  have h1 := lemma_3_2_Ttilde_O D hCore T sigmaStar P hGeom (t - 1) (by omega) (by omega)
-  have h2 := (P.Ttilde_selfDual_ext.1 (t - 1) 0).mp h1
-  have h3 : ExtVanish (namedObj D hCore P.cohAll T (.O, 0)) (namedObj D hCore P.cohAll T (.T, -t)) := by
-    have heq : -1 - (t - 1) = -t := by omega
-    simpa [heq] using h2
-  have htw := extVanish_twistByInt D T t h3
-  have eO : twistByInt D T t (namedObj D hCore P.cohAll T (.O, 0)) ≅
-      namedObj D hCore P.cohAll T (.O, t) := by
-    simpa using namedObj_twist_iso D hCore T sigmaStar P .O t 0
-  have eT : twistByInt D T t (namedObj D hCore P.cohAll T (.T, -t)) ≅
-      namedObj D hCore P.cohAll T (.T, 0) := by
-    have heq : t + -t = 0 := by omega
-    simpa [heq] using namedObj_twist_iso D hCore T sigmaStar P .T t (-t)
-  exact extVanish_of_iso_right eT (extVanish_of_iso_left eO htw)
-
 lemma lemma_3_2_Ttilde_Ttilde_mid (P : PrintedInputsThm11 D hCore T sigmaStar)
     (hGeom : IsGeometricTwistAndSigma D T sigmaStar)
     (t : ℤ) (ht2 : 2 ≤ t) (ht9 : t ≤ 9) :
@@ -439,7 +702,7 @@ lemma lemma_3_2_Ttilde_Ttilde_mid (P : PrintedInputsThm11 D hCore T sigmaStar)
   have h3 := bbw_fromGrT_mid ⟨(t - 2).toNat, hidx⟩
   have heq : ((t - 2).toNat : ℤ) + 2 = t := by omega
   rw [heq] at h3
-  obtain ⟨TX_0, hF1, hF2⟩ := contact_filtration_Ttilde D hCore T sigmaStar P 0
+  obtain ⟨TX_0, hF1, hF2⟩ := contact_filtration_Ttilde D hCore T sigmaStar P hGeom 0
   have hO0 : ExtVanish (namedObj D hCore P.cohAll T (.T, t)) (namedObj D hCore P.cohAll T (.O, 0)) :=
     lemma_3_2_Ttilde_O D hCore T sigmaStar P hGeom t (by omega) (by omega)
   have hO1 : ExtVanish (namedObj D hCore P.cohAll T (.T, t)) (namedObj D hCore P.cohAll T (.O, 1)) := by
@@ -457,7 +720,7 @@ private theorem lemma_3_2_Ttilde_Ttilde_one (P : PrintedInputsThm11 D hCore T si
     (hGeom : IsGeometricTwistAndSigma D T sigmaStar) :
     ExtVanish (namedObj D hCore P.cohAll T (.T, 1)) (namedObj D hCore P.cohAll T (.T, 0)) := by
   obtain ⟨Z2, Mid, tri1, tri2, hT1, h11, h12, h13, hMid, hT2, h21, h22, h23⟩ :=
-    P.monad_M2_triangles 0
+    monad_M2_triangles D hCore T sigmaStar P hGeom 0
   have hMid0 : ExtVanish (namedObj D hCore P.cohAll T (.T, 1)) Mid :=
     extVanish_right_of_hasFiniteFiltration hMid fun g hg => by
       rw [List.mem_replicate] at hg; rw [hg.2]
@@ -533,7 +796,7 @@ theorem lemma_3_2_Ttilde_exceptional (P : PrintedInputsThm11 D hCore T sigmaStar
     (hGeom : IsGeometricTwistAndSigma D T sigmaStar) :
     IsExceptional k (namedObj D hCore P.cohAll T (.T, 0)) := by
   obtain ⟨Z2, Mid, tri1, tri2, hT1, h11, h12, h13, hMid, hT2, h21, h22, h23⟩ :=
-    P.monad_M2_triangles 0
+    monad_M2_triangles D hCore T sigmaStar P hGeom 0
   set W := namedObj D hCore P.cohAll T (.T, 0)
   have hMid0 : ExtVanish W Mid :=
     extVanish_right_of_hasFiniteFiltration hMid fun g hg => by
@@ -579,16 +842,16 @@ theorem lemma_3_2_Ttilde_exceptional (P : PrintedInputsThm11 D hCore T sigmaStar
   have hO0_S16 : ExtVanish (namedObj D hCore P.cohAll T (.O, 0)) S16 := by
     rcases namedObj_iso_irredObj D hCore T sigmaStar P hGeom (.O, 0) (Combinatorics.mk 0 0 0 0 0 0) rfl (dom0 0) with ⟨e⟩
     exact extVanish_of_iso_left e.symm (P.bbw_pair_vanish (Combinatorics.mk 0 0 0 0 0 0) (Combinatorics.mk 1 (-1) 0 0 0 1)
-      (dom0 0) (domS16 (-1)) (tensorMinuscule (Combinatorics.mk 1 (-1) 0 0 0 1) (dualL (Combinatorics.mk 0 0 0 0 0 0))) (Or.inr rfl) bbw_O0_S16)
+      (dom0 0) (domS16 (-1)) (tensorMinuscule (Combinatorics.mk 1 (-1) 0 0 0 1) (dualL (Combinatorics.mk 0 0 0 0 0 0))) (Or.inl (Or.inr ⟨by unfold LeviMinuscule; decide, rfl⟩)) bbw_O0_S16)
   have hO1_S16 : ExtVanish (namedObj D hCore P.cohAll T (.O, 1)) S16 := by
     rcases namedObj_iso_irredObj D hCore T sigmaStar P hGeom (.O, 1) (Combinatorics.mk 0 1 0 0 0 0) rfl (dom0 1) with ⟨e⟩
     exact extVanish_of_iso_left e.symm (P.bbw_pair_vanish (Combinatorics.mk 0 1 0 0 0 0) (Combinatorics.mk 1 (-1) 0 0 0 1)
-      (dom0 1) (domS16 (-1)) (tensorMinuscule (Combinatorics.mk 1 (-1) 0 0 0 1) (dualL (Combinatorics.mk 0 1 0 0 0 0))) (Or.inr rfl) bbw_O1_S16)
+      (dom0 1) (domS16 (-1)) (tensorMinuscule (Combinatorics.mk 1 (-1) 0 0 0 1) (dualL (Combinatorics.mk 0 1 0 0 0 0))) (Or.inl (Or.inr ⟨by unfold LeviMinuscule; decide, rfl⟩)) bbw_O1_S16)
   have hSw4_S16 := P.bbw_single_trivial_ext (Combinatorics.mk 0 (-1) 0 1 0 0) (Combinatorics.mk 1 (-1) 0 0 0 1)
     (domW4 (-1)) (domS16 (-1)) (tensorMinuscule (Combinatorics.mk 1 (-1) 0 0 0 1) (dualL (Combinatorics.mk 0 (-1) 0 1 0 0)))
-    1 (Or.inr rfl) bbw_Sw4_S16
+    1 (Or.inr ⟨by unfold LeviMinuscule; decide, rfl⟩) bbw_Sw4_S16
   obtain ⟨TX_0, triExt, triTan, hExt, hE1, hE2, hE3, hTan, hTan1, hT2, hT3, _⟩ :=
-    P.contact_triangles 0
+    contact_triangles D hCore T sigmaStar P hGeom 0
   have hW_S16 : ∀ q : ℤ, Nonempty ((W ⟶ S16⟦q⟧) ≃ₗ[k]
       (irredObj D P.cohAll (Combinatorics.mk 0 (-1) 0 1 0 0) (domW4 (-1)) ⟶ S16⟦q⟧)) := by
     intro q
@@ -708,7 +971,7 @@ theorem lemma_3_2_Ttilde_exceptional (P : PrintedInputsThm11 D hCore T sigmaStar
     have hSub := hSw4_S16.2 (p + 1) (by omega)
     exact subsingleton_of_forall_eq 0 fun f => ep.injective (@Subsingleton.elim _ hSub _ _)
 
-/-! ### 4. Lemma 3.3: Root-Vector Vanishing Against `T̃_X` -/
+/-! ### 4. Lemma 3.3: Critical and Regular Vanishing Against `T̃_X` -/
 
 theorem lemma_3_3_Ttilde_S1 (P : PrintedInputsThm11 D hCore T sigmaStar)
     (hGeom : IsGeometricTwistAndSigma D T sigmaStar)
@@ -745,126 +1008,147 @@ theorem lemma_3_3_Ttilde_S6 (P : PrintedInputsThm11 D hCore T sigmaStar)
   exact extVanish_of_iso_right e.symm
     (extVanish_Ttilde_irred_of_fromGrT D hCore T sigmaStar P hGeom _ hDom t hGr)
 
+private theorem lemma_3_3_S1_Ttilde_regular (P : PrintedInputsThm11 D hCore T sigmaStar)
+    (hGeom : IsGeometricTwistAndSigma D T sigmaStar)
+    (a : ℕ) (ha1 : 1 ≤ a) (ha3 : a ≤ 3) (t : ℤ) (ht2 : 2 - (a : ℤ) ≤ t) (ht10 : t ≤ 10) :
+    ExtVanish (namedObj D hCore P.cohAll T (.S1 a, t)) (namedObj D hCore P.cohAll T (.T, 0)) := by
+  have hGr : extProfile (toGrT (Combinatorics.mk (a : ℤ) 0 0 0 0 0) t) = some [] := by
+    have he_lt : (t + 2).toNat < 13 := by omega
+    have hcond : 1 - ((a - 1 : ℕ) : ℤ) ≤ ((t + 2).toNat : ℤ) - 2 := by omega
+    have h1 := ((lemma_3_3_graded_proof ⟨a - 1, by omega⟩).2.1 ⟨(t + 2).toNat, he_lt⟩ hcond).1
+    have hEqA : ((a - 1 : ℕ) : ℤ) + 1 = (a : ℤ) := by omega
+    have hEqT : ((t + 2).toNat : ℤ) - 2 = t := by omega
+    rwa [hEqA, hEqT] at h1
+  have hDom : IsLP2Dominant (Combinatorics.mk (a : ℤ) t 0 0 0 0) :=
+    isLP2Dominant_mk (a : ℤ) t 0 0 0 0 (by omega) (by omega) (by omega) (by omega) (by omega)
+  have hDom0 : IsLP2Dominant (Combinatorics.mk (a : ℤ) 0 0 0 0 0) :=
+    isLP2Dominant_mk (a : ℤ) 0 0 0 0 0 (by omega) (by omega) (by omega) (by omega) (by omega)
+  have htw : twist t (Combinatorics.mk (a : ℤ) 0 0 0 0 0) = Combinatorics.mk (a : ℤ) t 0 0 0 0 := by
+    funext j; fin_cases j <;> simp [twist, Combinatorics.mk]
+  rcases namedObj_iso_irredObj D hCore T sigmaStar P hGeom (.S1 a, t) (Combinatorics.mk (a : ℤ) t 0 0 0 0) rfl hDom with ⟨e⟩
+  have hV := extVanish_irred_Ttilde_of_toGrT D hCore T sigmaStar P hGeom
+    (Combinatorics.mk (a : ℤ) 0 0 0 0 0) hDom0 t (by rw [htw]; exact hDom) hGr
+  exact extVanish_of_iso_left (eqToIso (pureCohObj_eq_of_eq (by
+    show D.S_bundle (twist t (Combinatorics.mk (a : ℤ) 0 0 0 0 0)) _ =
+      D.S_bundle (Combinatorics.mk (a : ℤ) t 0 0 0 0) _
+    congr 1) _ _) ≪≫ e.symm) hV
+
+private theorem lemma_3_3_S6_Ttilde_regular (P : PrintedInputsThm11 D hCore T sigmaStar)
+    (hGeom : IsGeometricTwistAndSigma D T sigmaStar)
+    (a : ℕ) (ha1 : 1 ≤ a) (ha3 : a ≤ 3) (t : ℤ) (ht2 : 2 - (a : ℤ) ≤ t) (ht10 : t ≤ 10) :
+    ExtVanish (namedObj D hCore P.cohAll T (.S6 a, t)) (namedObj D hCore P.cohAll T (.T, 0)) := by
+  have hGr : extProfile (toGrT (Combinatorics.mk 0 0 0 0 0 (a : ℤ)) t) = some [] := by
+    have hidx : (t - (2 - (a : ℤ))).toNat < (a - 1) + 10 := by omega
+    have h1 := bbw_toGrT_S6 ⟨a - 1, by omega⟩ ⟨(t - (2 - (a : ℤ))).toNat, hidx⟩
+    have hEqA : ((a - 1 : ℕ) : ℤ) + 1 = (a : ℤ) := by omega
+    have hEqT : ((t - (2 - (a : ℤ))).toNat : ℤ) - ((a - 1 : ℕ) : ℤ) + 1 = t := by omega
+    rwa [hEqA, hEqT] at h1
+  have hDom : IsLP2Dominant (Combinatorics.mk 0 t 0 0 0 (a : ℤ)) :=
+    isLP2Dominant_mk 0 t 0 0 0 (a : ℤ) (by omega) (by omega) (by omega) (by omega) (by omega)
+  have hDom0 : IsLP2Dominant (Combinatorics.mk 0 0 0 0 0 (a : ℤ)) :=
+    isLP2Dominant_mk 0 0 0 0 0 (a : ℤ) (by omega) (by omega) (by omega) (by omega) (by omega)
+  have htw : twist t (Combinatorics.mk 0 0 0 0 0 (a : ℤ)) = Combinatorics.mk 0 t 0 0 0 (a : ℤ) := by
+    funext j; fin_cases j <;> simp [twist, Combinatorics.mk]
+  rcases namedObj_iso_irredObj D hCore T sigmaStar P hGeom (.S6 a, t) (Combinatorics.mk 0 t 0 0 0 (a : ℤ)) rfl hDom with ⟨e⟩
+  have hV := extVanish_irred_Ttilde_of_toGrT D hCore T sigmaStar P hGeom
+    (Combinatorics.mk 0 0 0 0 0 (a : ℤ)) hDom0 t (by rw [htw]; exact hDom) hGr
+  exact extVanish_of_iso_left (eqToIso (pureCohObj_eq_of_eq (by
+    show D.S_bundle (twist t (Combinatorics.mk 0 0 0 0 0 (a : ℤ))) _ =
+      D.S_bundle (Combinatorics.mk 0 t 0 0 0 (a : ℤ)) _
+    congr 1) _ _) ≪≫ e.symm) hV
+
 theorem lemma_3_3_S1_Ttilde (P : PrintedInputsThm11 D hCore T sigmaStar)
     (hGeom : IsGeometricTwistAndSigma D T sigmaStar)
     (a : ℕ) (ha1 : 1 ≤ a) (ha3 : a ≤ 3) (t : ℤ) (ht0 : 1 - (a : ℤ) ≤ t) (ht10 : t ≤ 10) :
     ExtVanish (namedObj D hCore P.cohAll T (.S1 a, t)) (namedObj D hCore P.cohAll T (.T, 0)) := by
   by_cases hcrit : t = 1 - (a : ℤ)
-  · subst hcrit
-    obtain ⟨TX_0, triExt, triTan, hExt, hE1, hE2, hE3, hTan, hT1, hT2, hT3, _⟩ :=
-      P.contact_triangles 0
-    have hConnS := P.schur_root_nonlifting lemma_3_3_root_witness triTan hTan hT1 hT3 a ha1 ha3
-    have haeq : a - 1 + 1 = a := by omega
-    have hW_O : ExtVanish (namedObj D hCore P.cohAll T (.S1 a, 1 - (a : ℤ)))
-        (namedObj D hCore P.cohAll T (.O, 0)) := by
-      have h1 := bbw_crit_S1_O ⟨a - 1, by omega⟩
-      rw [haeq] at h1
-      exact P.bbw_irr_ext_vanish _ _ h1
-    have hA : ∀ p : ℤ, p ≠ 1 → Subsingleton
-        (namedObj D hCore P.cohAll T (.S1 a, 1 - (a : ℤ)) ⟶ triTan.obj₁⟦p⟧) := by
-      rw [hT1]
-      have h1 := bbw_crit_S1_Sw4 ⟨a - 1, by omega⟩
-      rw [haeq] at h1
-      exact P.bbw_single_deg_ext (.S1 a, 1 - (a : ℤ)) (Combinatorics.mk 0 (0 - 1) 0 1 0 0) (domW4 (0 - 1))
-        1 (Combinatorics.mk 0 0 0 0 0 (a : ℤ)) (by simpa [objWt] using h1)
-    have hC : ∀ p : ℤ, p ≠ 0 → Subsingleton
-        (namedObj D hCore P.cohAll T (.S1 a, 1 - (a : ℤ)) ⟶ triTan.obj₃⟦p⟧) := by
-      rw [hT3]
-      rcases namedObj_iso_irredObj D hCore T sigmaStar P hGeom (.O, 1) (Combinatorics.mk 0 1 0 0 0 0) rfl (dom0 1) with ⟨eO1⟩
-      have h1 := bbw_crit_S1_O1 ⟨a - 1, by omega⟩
-      rw [haeq] at h1
-      have hSub := P.bbw_single_deg_ext (.S1 a, 1 - (a : ℤ)) (Combinatorics.mk 0 1 0 0 0 0) (dom0 1)
-        0 (Combinatorics.mk 0 0 0 0 0 (a : ℤ)) (by simpa [objWt] using h1)
-      intro p hp
-      refine subsingleton_of_forall_eq 0 fun f => ?_
-      have h0 : f ≫ (shiftFunctor _ p).map eO1.hom = 0 := @Subsingleton.elim _ (hSub p hp) _ 0
-      exact (cancel_mono ((shiftFunctor _ p).map eO1.hom)).mp (by simpa using h0)
-    have hTX : ExtVanish (namedObj D hCore P.cohAll T (.S1 a, 1 - (a : ℤ))) TX_0 := by
-      have hV := extVanish_right_of_connecting_bijective hTan hA hC hConnS.1
-      rwa [hT2] at hV
-    have hTtilde := extVanish_right_of_distTriangle hExt (by rwa [hE1]) (by rwa [hE3])
-    rwa [hE2] at hTtilde
-  · have ht2 : 2 - (a : ℤ) ≤ t := by omega
-    have hGr : extProfile (toGrT (Combinatorics.mk (a : ℤ) 0 0 0 0 0) t) = some [] := by
-      have he_lt : (t + 2).toNat < 13 := by omega
-      have hcond : 1 - ((a - 1 : ℕ) : ℤ) ≤ ((t + 2).toNat : ℤ) - 2 := by omega
-      have h1 := ((lemma_3_3_graded_proof ⟨a - 1, by omega⟩).2.1 ⟨(t + 2).toNat, he_lt⟩ hcond).1
-      have hEqA : ((a - 1 : ℕ) : ℤ) + 1 = (a : ℤ) := by omega
-      have hEqT : ((t + 2).toNat : ℤ) - 2 = t := by omega
-      rwa [hEqA, hEqT] at h1
-    have hDom : IsLP2Dominant (Combinatorics.mk (a : ℤ) t 0 0 0 0) :=
-      isLP2Dominant_mk (a : ℤ) t 0 0 0 0 (by omega) (by omega) (by omega) (by omega) (by omega)
-    have hDom0 : IsLP2Dominant (Combinatorics.mk (a : ℤ) 0 0 0 0 0) :=
-      isLP2Dominant_mk (a : ℤ) 0 0 0 0 0 (by omega) (by omega) (by omega) (by omega) (by omega)
-    have htw : twist t (Combinatorics.mk (a : ℤ) 0 0 0 0 0) = Combinatorics.mk (a : ℤ) t 0 0 0 0 := by
-      funext j; fin_cases j <;> simp [twist, Combinatorics.mk]
-    rcases namedObj_iso_irredObj D hCore T sigmaStar P hGeom (.S1 a, t) (Combinatorics.mk (a : ℤ) t 0 0 0 0) rfl hDom with ⟨e⟩
-    have hV := extVanish_irred_Ttilde_of_toGrT D hCore T sigmaStar P hGeom
-      (Combinatorics.mk (a : ℤ) 0 0 0 0 0) hDom0 t (by rw [htw]; exact hDom) hGr
-    exact extVanish_of_iso_left (eqToIso (pureCohObj_eq_of_eq (by
-      show D.S_bundle (twist t (Combinatorics.mk (a : ℤ) 0 0 0 0 0)) _ =
-        D.S_bundle (Combinatorics.mk (a : ℤ) t 0 0 0 0) _
-      congr 1) _ _) ≪≫ e.symm) hV
+  · subst t
+    have ha : a - 1 + 1 = a := by omega
+    have haZ : ((a - 1 : ℕ) : ℤ) + 1 = (a : ℤ) := by omega
+    refine critical_via_M2 D hCore T sigmaStar P hGeom (.S1 a) _
+      (Combinatorics.mk (a : ℤ) (1 - (a : ℤ)) 0 0 0 0)
+      (isLP2Dominant_mk _ _ _ _ _ _ (by omega) (by omega) (by omega) (by omega) (by omega)) rfl ?_ ?_ ?_
+    · have h := bbw_crit_S1_O ⟨a - 1, by omega⟩
+      rwa [ha] at h
+    · have h := (critical_tensor_acyclic ⟨a - 1, by omega⟩).1
+      rwa [haZ] at h
+    · exact lemma_3_3_S1_Ttilde_regular D hCore T sigmaStar P hGeom a ha1 ha3 _ (by omega) (by omega)
+  · exact lemma_3_3_S1_Ttilde_regular D hCore T sigmaStar P hGeom a ha1 ha3 _ (by omega) ht10
 
 theorem lemma_3_3_S6_Ttilde (P : PrintedInputsThm11 D hCore T sigmaStar)
     (hGeom : IsGeometricTwistAndSigma D T sigmaStar)
     (a : ℕ) (ha1 : 1 ≤ a) (ha3 : a ≤ 3) (t : ℤ) (ht0 : 1 - (a : ℤ) ≤ t) (ht10 : t ≤ 10) :
     ExtVanish (namedObj D hCore P.cohAll T (.S6 a, t)) (namedObj D hCore P.cohAll T (.T, 0)) := by
   by_cases hcrit : t = 1 - (a : ℤ)
-  · subst hcrit
-    obtain ⟨TX_0, triExt, triTan, hExt, hE1, hE2, hE3, hTan, hT1, hT2, hT3, _⟩ :=
-      P.contact_triangles 0
-    have hConnS := P.schur_root_nonlifting lemma_3_3_root_witness triTan hTan hT1 hT3 a ha1 ha3
-    have haeq : a - 1 + 1 = a := by omega
-    have hW_O : ExtVanish (namedObj D hCore P.cohAll T (.S6 a, 1 - (a : ℤ)))
-        (namedObj D hCore P.cohAll T (.O, 0)) := by
-      have h1 := bbw_crit_S6_O ⟨a - 1, by omega⟩
-      rw [haeq] at h1
-      exact P.bbw_irr_ext_vanish _ _ h1
-    have hA : ∀ p : ℤ, p ≠ 1 → Subsingleton
-        (namedObj D hCore P.cohAll T (.S6 a, 1 - (a : ℤ)) ⟶ triTan.obj₁⟦p⟧) := by
-      rw [hT1]
-      have h1 := bbw_crit_S6_Sw4 ⟨a - 1, by omega⟩
-      rw [haeq] at h1
-      exact P.bbw_single_deg_ext (.S6 a, 1 - (a : ℤ)) (Combinatorics.mk 0 (0 - 1) 0 1 0 0) (domW4 (0 - 1))
-        1 (Combinatorics.mk (a : ℤ) 0 0 0 0 0) (by simpa [objWt] using h1)
-    have hC : ∀ p : ℤ, p ≠ 0 → Subsingleton
-        (namedObj D hCore P.cohAll T (.S6 a, 1 - (a : ℤ)) ⟶ triTan.obj₃⟦p⟧) := by
-      rw [hT3]
-      rcases namedObj_iso_irredObj D hCore T sigmaStar P hGeom (.O, 1) (Combinatorics.mk 0 1 0 0 0 0) rfl (dom0 1) with ⟨eO1⟩
-      have h1 := bbw_crit_S6_O1 ⟨a - 1, by omega⟩
-      rw [haeq] at h1
-      have hSub := P.bbw_single_deg_ext (.S6 a, 1 - (a : ℤ)) (Combinatorics.mk 0 1 0 0 0 0) (dom0 1)
-        0 (Combinatorics.mk (a : ℤ) 0 0 0 0 0) (by simpa [objWt] using h1)
-      intro p hp
-      refine subsingleton_of_forall_eq 0 fun f => ?_
-      have h0 : f ≫ (shiftFunctor _ p).map eO1.hom = 0 := @Subsingleton.elim _ (hSub p hp) _ 0
-      exact (cancel_mono ((shiftFunctor _ p).map eO1.hom)).mp (by simpa using h0)
-    have hTX : ExtVanish (namedObj D hCore P.cohAll T (.S6 a, 1 - (a : ℤ))) TX_0 := by
-      have hV := extVanish_right_of_connecting_bijective hTan hA hC hConnS.2
-      rwa [hT2] at hV
-    have hTtilde := extVanish_right_of_distTriangle hExt (by rwa [hE1]) (by rwa [hE3])
-    rwa [hE2] at hTtilde
-  · have ht2 : 2 - (a : ℤ) ≤ t := by omega
-    have hGr : extProfile (toGrT (Combinatorics.mk 0 0 0 0 0 (a : ℤ)) t) = some [] := by
-      have hidx : (t - (2 - (a : ℤ))).toNat < (a - 1) + 10 := by omega
-      have h1 := bbw_toGrT_S6 ⟨a - 1, by omega⟩ ⟨(t - (2 - (a : ℤ))).toNat, hidx⟩
-      have hEqA : ((a - 1 : ℕ) : ℤ) + 1 = (a : ℤ) := by omega
-      have hEqT : ((t - (2 - (a : ℤ))).toNat : ℤ) - ((a - 1 : ℕ) : ℤ) + 1 = t := by omega
-      rwa [hEqA, hEqT] at h1
-    have hDom : IsLP2Dominant (Combinatorics.mk 0 t 0 0 0 (a : ℤ)) :=
-      isLP2Dominant_mk 0 t 0 0 0 (a : ℤ) (by omega) (by omega) (by omega) (by omega) (by omega)
-    have hDom0 : IsLP2Dominant (Combinatorics.mk 0 0 0 0 0 (a : ℤ)) :=
-      isLP2Dominant_mk 0 0 0 0 0 (a : ℤ) (by omega) (by omega) (by omega) (by omega) (by omega)
-    have htw : twist t (Combinatorics.mk 0 0 0 0 0 (a : ℤ)) = Combinatorics.mk 0 t 0 0 0 (a : ℤ) := by
-      funext j; fin_cases j <;> simp [twist, Combinatorics.mk]
-    rcases namedObj_iso_irredObj D hCore T sigmaStar P hGeom (.S6 a, t) (Combinatorics.mk 0 t 0 0 0 (a : ℤ)) rfl hDom with ⟨e⟩
-    have hV := extVanish_irred_Ttilde_of_toGrT D hCore T sigmaStar P hGeom
-      (Combinatorics.mk 0 0 0 0 0 (a : ℤ)) hDom0 t (by rw [htw]; exact hDom) hGr
-    exact extVanish_of_iso_left (eqToIso (pureCohObj_eq_of_eq (by
-      show D.S_bundle (twist t (Combinatorics.mk 0 0 0 0 0 (a : ℤ))) _ =
-        D.S_bundle (Combinatorics.mk 0 t 0 0 0 (a : ℤ)) _
-      congr 1) _ _) ≪≫ e.symm) hV
+  · subst t
+    have ha : a - 1 + 1 = a := by omega
+    have haZ : ((a - 1 : ℕ) : ℤ) + 1 = (a : ℤ) := by omega
+    refine critical_via_M2 D hCore T sigmaStar P hGeom (.S6 a) _
+      (Combinatorics.mk 0 (1 - (a : ℤ)) 0 0 0 (a : ℤ))
+      (isLP2Dominant_mk _ _ _ _ _ _ (by omega) (by omega) (by omega) (by omega) (by omega)) rfl ?_ ?_ ?_
+    · have h := bbw_crit_S6_O ⟨a - 1, by omega⟩
+      rwa [ha] at h
+    · have h := (critical_tensor_acyclic ⟨a - 1, by omega⟩).2
+      rwa [haZ] at h
+    · exact lemma_3_3_S6_Ttilde_regular D hCore T sigmaStar P hGeom a ha1 ha3 _ (by omega) (by omega)
+  · exact lemma_3_3_S6_Ttilde_regular D hCore T sigmaStar P hGeom a ha1 ha3 _ (by omega) ht10
+
+/-- The actual connecting map is bijective when the middle term is orthogonal.
+We record the map itself, without identifying a degree-zero shift with the identity. -/
+theorem connecting_bijective_of_middle_orthogonal
+    {C : Type*} [Category C] [HasZeroObject C] [HasShift C ℤ] [Preadditive C]
+    [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
+    {W : C} {tri : Triangle C} (h : tri ∈ distTriang C)
+    (hMid : ExtVanish W tri.obj₂) :
+    Function.Bijective (fun f : W ⟶ tri.obj₃ => f ≫ tri.mor₃) := by
+  constructor
+  · intro f g heq
+    have hz : (f - g) ≫ tri.mor₃ = 0 := by
+      rw [Preadditive.sub_comp]
+      exact sub_eq_zero.mpr heq
+    obtain ⟨u, hu⟩ := Triangle.coyoneda_exact₃ tri h (f - g) hz
+    have hu0 : u ≫ (shiftFunctorZero C ℤ).inv.app tri.obj₂ = 0 :=
+      extVanish_iff_forall_eq_zero.mp hMid 0 _
+    have hu' : u = 0 := (cancel_mono ((shiftFunctorZero C ℤ).inv.app tri.obj₂)).mp
+      (by simpa using hu0)
+    apply sub_eq_zero.mp
+    rw [hu, hu', zero_comp]
+  · intro y
+    obtain ⟨f, hf⟩ := Triangle.coyoneda_exact₁ tri h y
+      (extVanish_iff_forall_eq_zero.mp hMid 1 _)
+    exact ⟨f, hf.symm⟩
+
+/-- Lemma 3.3, in the form of the two connecting maps in the proof.
+Both triangles must describe the same tangent object, with the specified
+extension by the structure sheaf. Their existence is supplied by
+`contact_triangles 0`. The two end objects of the contact triangle alone
+would not determine its boundary map. -/
+theorem lemma_3_3_nonlifting (P : PrintedInputsThm11 D hCore T sigmaStar)
+    (hGeom : IsGeometricTwistAndSigma D T sigmaStar)
+    {triExt triTan : Triangle (BoundedCoherentDerived D.X.X)}
+    (hExt : triExt ∈ distTriang _) (hTan : triTan ∈ distTriang _)
+    (hO : triExt.obj₁ = namedObj D hCore P.cohAll T (.O, 0))
+    (hT : triExt.obj₂ = namedObj D hCore P.cohAll T (.T, 0))
+    (hTX : triExt.obj₃ = triTan.obj₂)
+    (a : ℕ) (ha1 : 1 ≤ a) (ha3 : a ≤ 3) :
+    Function.Bijective (fun f : namedObj D hCore P.cohAll T (.S1 a, 1 - (a : ℤ)) ⟶ triTan.obj₃ =>
+      f ≫ triTan.mor₃) ∧
+    Function.Bijective (fun f : namedObj D hCore P.cohAll T (.S6 a, 1 - (a : ℤ)) ⟶ triTan.obj₃ =>
+      f ≫ triTan.mor₃) := by
+  have step (b : Kind) (h : extIrr (b, 1 - (a : ℤ)) (.O, 0) = some [])
+      (hV : ExtVanish (namedObj D hCore P.cohAll T (b, 1 - (a : ℤ)))
+        (namedObj D hCore P.cohAll T (.T, 0))) :
+      Function.Bijective (fun f : namedObj D hCore P.cohAll T (b, 1 - (a : ℤ)) ⟶ triTan.obj₃ =>
+        f ≫ triTan.mor₃) := by
+    apply connecting_bijective_of_middle_orthogonal hTan
+    rw [← hTX]
+    exact extVanish_third_right_of_distTriangle hExt
+      (by rw [hO]; exact P.bbw_irr_ext_vanish _ _ h) (by rwa [hT])
+  have ha : a - 1 + 1 = a := by omega
+  exact ⟨step (.S1 a) (by simpa only [ha] using bbw_crit_S1_O ⟨a-1, by omega⟩)
+      (lemma_3_3_S1_Ttilde D hCore T sigmaStar P hGeom a ha1 ha3 _ le_rfl (by omega)),
+    step (.S6 a) (by simpa only [ha] using bbw_crit_S6_O ⟨a-1, by omega⟩)
+      (lemma_3_3_S6_Ttilde D hCore T sigmaStar P hGeom a ha1 ha3 _ le_rfl (by omega))⟩
 
 /-! ### 5. Unified Pairwise Vanishing & Fast Indexing Lemmas -/
 
@@ -1068,6 +1352,50 @@ lemma Bprime0_tw_iso_namedObj (P : PrintedInputsThm11 D hCore T sigmaStar) (t : 
 
 /-! ### 6. Theorem 1.1(1), Exceptionality & Purity of `C1`, and Prefix-Truncated `A_mut` -/
 
+/-- Fixed weights give fixed objects by the pullback identification. -/
+private theorem sigma_fixed_irred (P : PrintedInputsThm11 D hCore T sigmaStar)
+    (hGeom : IsGeometricTwistAndSigma D T sigmaStar) (w : Wt) (hw : IsLP2Dominant w)
+    (hs : sigmaWeight w = w) :
+    Nonempty (sigmaStar.functor.obj (irredObj D P.cohAll w hw) ≅ irredObj D P.cohAll w hw) := by
+  obtain ⟨e⟩ := hGeom.2.2.2 w hw (P.cohAll _ _) (P.cohAll _ _)
+  exact ⟨e ≪≫ eqToIso (pureCohObj_eq_of_eq (by
+    show D.S_bundle (sigmaWeight w) _ = D.S_bundle w _
+    congr 1) _ _)⟩
+
+private theorem sigma_fixed_line (P : PrintedInputsThm11 D hCore T sigmaStar)
+    (hGeom : IsGeometricTwistAndSigma D T sigmaStar) (t : ℤ) :
+    let L := namedObj D hCore P.cohAll T (.O, t)
+    Nonempty (sigmaStar.functor.obj L ≅ L) := by
+  obtain ⟨e⟩ := namedObj_iso_irredObj D hCore T sigmaStar P hGeom (.O, t) _ rfl (dom0 t)
+  obtain ⟨es⟩ := sigma_fixed_irred D hCore T sigmaStar P hGeom _ (dom0 t) (by
+    rw [← sigma_eq_sigmaWeight]; funext i; fin_cases i <;> rfl)
+  exact ⟨sigmaStar.functor.mapIso e ≪≫ es ≪≫ e.symm⟩
+
+set_option maxHeartbeats 450000 in
+/-- The contact triangles are rigid by the vanishings of Lemma 3.2.
+This proves invariance of the extension without assuming its uniqueness. -/
+theorem sigma_fixed_extension (P : PrintedInputsThm11 D hCore T sigmaStar)
+    (hGeom : IsGeometricTwistAndSigma D T sigmaStar) :
+    Nonempty (sigmaStar.functor.obj (pureCohObj D.tildeTangent hCore.cohTtilde) ≅
+      pureCohObj D.tildeTangent hCore.cohTtilde) := by
+  obtain ⟨TX, e, t, he, he1, he2, he3, ht, ht1, ht2, ht3, _⟩ :=
+    contact_triangles D hCore T sigmaStar P hGeom 0
+  have h1 : ExtVanish e.obj₂ e.obj₁ := by
+    rw [he2, he1]
+    exact lemma_3_2_Ttilde_O D hCore T sigmaStar P hGeom 0 le_rfl (by decide)
+  have h2 : ExtVanish t.obj₃ t.obj₂ := by
+    rw [ht3, ht2, ← he3]
+    apply extVanish_third_right_of_distTriangle he
+    · rw [he1]; exact P.bbw_irr_ext_vanish (.O, 1) (.O, 0) bbw_O1_O0
+    · rw [he2]; exact lemma_3_2_O_Ttilde D hCore T sigmaStar P hGeom 1 le_rfl (by decide)
+  have hFix := contactRigidity sigmaStar he ht (he3.trans ht2.symm)
+    (by rw [he1]; exact sigma_fixed_line D hCore T sigmaStar P hGeom 0)
+    (by rw [ht1]; exact sigma_fixed_irred D hCore T sigmaStar P hGeom _ (domW4 (0 - 1)) (by
+      rw [← sigma_eq_sigmaWeight]; decide))
+    (by rw [ht3]; exact sigma_fixed_line D hCore T sigmaStar P hGeom 1) h1 h2
+  rw [he2] at hFix
+  simpa only [namedObj, twistByInt_zero] using hFix
+
 theorem theorem_1_1_part1 (P : PrintedInputsThm11 D hCore T sigmaStar)
     (hGeom : IsGeometricTwistAndSigma D T sigmaStar)
     [T.functor.Linear k] [T.inverse.Linear k] :
@@ -1086,13 +1414,17 @@ theorem theorem_1_1_part1 (P : PrintedInputsThm11 D hCore T sigmaStar)
     IsExceptionalCollection k (fun idx : Fin 66 =>
       Nat.iterate T.functor.obj (idx.1 / 6) (B0_arr ⟨idx.1 % 6, Nat.mod_lt _ (by omega)⟩)) := by
   intro O_obj Ttilde_obj Sw1_obj Sw6_obj S2w1_obj S2w6_obj B0_arr B0Span N
-  have hB0_fwd : ∀ i : Fin 6, B0Span (sigmaStar.functor.obj (B0_arr i)) := by
+  -- Prove the action and its inverse on the six generators. No assumption
+  -- about the inverse on arbitrary objects of the derived category is needed.
+  let perm : Fin 6 → Fin 6 := ![0, 1, 3, 2, 5, 4]
+  have hPerm : ∀ i : Fin 6, perm (perm i) = i := by decide
+  have hSigmaPerm : ∀ i : Fin 6, Nonempty (sigmaStar.functor.obj (B0_arr i) ≅ B0_arr (perm i)) := by
     intro i
     fin_cases i
-    · rcases P.sigma_O_iso with ⟨e⟩
-      exact B0Span.prop_of_iso e.symm (le_triangulatedSpan _ _ ⟨0, rfl⟩)
-    · rcases P.sigma_Ttilde_iso with ⟨e⟩
-      exact B0Span.prop_of_iso e.symm (le_triangulatedSpan _ _ ⟨1, rfl⟩)
+    · have hO := sigma_fixed_line D hCore T sigmaStar P hGeom 0
+      simp only [namedObj, twistByInt_zero] at hO
+      exact hO
+    · exact sigma_fixed_extension D hCore T sigmaStar P hGeom
     · have heq : sigmaWeight (1 • fundWeight 0) = 1 • fundWeight 5 := by
         rw [← sigma_eq_sigmaWeight]; funext j; fin_cases j <;> simp [sigma, fundWeight, Pi.single_apply]
       rcases hGeom.2.2.2 (1 • fundWeight 0) (isLP2Dominant_nsmul_omega1 1) hCore.cohSw1
@@ -1103,7 +1435,7 @@ theorem theorem_1_1_part1 (P : PrintedInputsThm11 D hCore T sigmaStar)
         eqToIso (pureCohObj_eq_of_eq (by
           show D.S_bundle (sigmaWeight (1 • fundWeight 0)) _ = D.S_bundle (1 • fundWeight 5) _
           congr 1) _ _)
-      exact B0Span.prop_of_iso (e ≪≫ eEq).symm (le_triangulatedSpan _ _ ⟨3, rfl⟩)
+      exact ⟨e ≪≫ eEq⟩
     · have heq : sigmaWeight (1 • fundWeight 5) = 1 • fundWeight 0 := by
         rw [← sigma_eq_sigmaWeight]; funext j; fin_cases j <;> simp [sigma, fundWeight, Pi.single_apply]
       rcases hGeom.2.2.2 (1 • fundWeight 5) (isLP2Dominant_nsmul_omega6 1) hCore.cohSw6
@@ -1114,7 +1446,7 @@ theorem theorem_1_1_part1 (P : PrintedInputsThm11 D hCore T sigmaStar)
         eqToIso (pureCohObj_eq_of_eq (by
           show D.S_bundle (sigmaWeight (1 • fundWeight 5)) _ = D.S_bundle (1 • fundWeight 0) _
           congr 1) _ _)
-      exact B0Span.prop_of_iso (e ≪≫ eEq).symm (le_triangulatedSpan _ _ ⟨2, rfl⟩)
+      exact ⟨e ≪≫ eEq⟩
     · have heq : sigmaWeight (2 • fundWeight 0) = 2 • fundWeight 5 := by
         rw [← sigma_eq_sigmaWeight]; funext j; fin_cases j <;> simp [sigma, fundWeight, Pi.single_apply]
       rcases hGeom.2.2.2 (2 • fundWeight 0) (isLP2Dominant_nsmul_omega1 2) hCore.cohS2w1
@@ -1125,7 +1457,7 @@ theorem theorem_1_1_part1 (P : PrintedInputsThm11 D hCore T sigmaStar)
         eqToIso (pureCohObj_eq_of_eq (by
           show D.S_bundle (sigmaWeight (2 • fundWeight 0)) _ = D.S_bundle (2 • fundWeight 5) _
           congr 1) _ _)
-      exact B0Span.prop_of_iso (e ≪≫ eEq).symm (le_triangulatedSpan _ _ ⟨5, rfl⟩)
+      exact ⟨e ≪≫ eEq⟩
     · have heq : sigmaWeight (2 • fundWeight 5) = 2 • fundWeight 0 := by
         rw [← sigma_eq_sigmaWeight]; funext j; fin_cases j <;> simp [sigma, fundWeight, Pi.single_apply]
       rcases hGeom.2.2.2 (2 • fundWeight 5) (isLP2Dominant_nsmul_omega6 2) hCore.cohS2w6
@@ -1136,14 +1468,21 @@ theorem theorem_1_1_part1 (P : PrintedInputsThm11 D hCore T sigmaStar)
         eqToIso (pureCohObj_eq_of_eq (by
           show D.S_bundle (sigmaWeight (2 • fundWeight 5)) _ = D.S_bundle (2 • fundWeight 0) _
           congr 1) _ _)
-      exact B0Span.prop_of_iso (e ≪≫ eEq).symm (le_triangulatedSpan _ _ ⟨4, rfl⟩)
+      exact ⟨e ≪≫ eEq⟩
+  have hB0_fwd (i : Fin 6) : B0Span (sigmaStar.functor.obj (B0_arr i)) := by
+    obtain ⟨e⟩ := hSigmaPerm i
+    exact B0Span.prop_of_iso e.symm (le_triangulatedSpan _ _ ⟨perm i, rfl⟩)
+  have hPre (i : Fin 6) : Nonempty (sigmaStar.functor.obj (B0_arr (perm i)) ≅ B0_arr i) := by
+    have h := hSigmaPerm (perm i)
+    rwa [hPerm i] at h
   have hB0_inv : IsAutoEquivInvariant sigmaStar B0Span :=
     isAutoEquivInvariant_triangulatedSpan sigmaStar _
       (fun _ ⟨i, hY⟩ => hY ▸ hB0_fwd i)
       (fun _ ⟨i, hY⟩ => by
         rw [hY]
-        rcases P.sigma_inv_iso (B0_arr i) with ⟨e⟩
-        exact B0Span.prop_of_iso e.symm (hB0_fwd i))
+        obtain ⟨e⟩ := hPre i
+        exact B0Span.prop_of_iso (sigmaStar.unitIso.app _ ≪≫ sigmaStar.inverse.mapIso e)
+          (le_triangulatedSpan _ _ ⟨perm i, rfl⟩))
   have hSigmaIter : ∀ (n : ℕ) (X : BoundedCoherentDerived D.X.X),
       Nonempty (sigmaStar.functor.obj (Nat.iterate T.functor.obj n X) ≅
         Nat.iterate T.functor.obj n (sigmaStar.functor.obj X)) := by
@@ -1174,9 +1513,11 @@ theorem theorem_1_1_part1 (P : PrintedInputsThm11 D hCore T sigmaStar)
       rcases hSigmaIter t.1 (B0_arr i) with ⟨e1⟩
       exact N.prop_of_iso e1.symm (hLiftN t _ (hB0_fwd i))
     · rintro _ ⟨t, i, rfl⟩
-      rcases P.sigma_inv_iso (Nat.iterate T.functor.obj t.1 (B0_arr i)) with ⟨eInv⟩
-      rcases hSigmaIter t.1 (B0_arr i) with ⟨e1⟩
-      exact N.prop_of_iso (eInv ≪≫ e1).symm (hLiftN t _ (hB0_fwd i))
+      obtain ⟨e⟩ := hPre i
+      obtain ⟨e1⟩ := hSigmaIter t.1 (B0_arr (perm i))
+      have e2 := e1 ≪≫ iterMapIso T.functor t.1 e
+      exact N.prop_of_iso (sigmaStar.unitIso.app _ ≪≫ sigmaStar.inverse.mapIso e2)
+        (le_triangulatedSpan _ _ ⟨t, perm i, rfl⟩)
   have hN66_exc : IsExceptionalCollection k (fun idx : Fin 66 =>
       Nat.iterate T.functor.obj (idx.1 / 6) (B0_arr ⟨idx.1 % 6, Nat.mod_lt _ (by omega)⟩)) := by
     have hVal : ∀ i : Fin 66,
@@ -1270,9 +1611,8 @@ theorem C1_exceptional_and_pure (P : PrintedInputsThm11 D hCore T sigmaStar)
     rw [hEntry] at hV
     cases ek with
     | T =>
-      obtain ⟨M, hM, hLF, ⟨e⟩⟩ := P.Ttilde_twist_pure et
-      have hP := isPureVectorBundle_and_rank_of_iso_pureCohObj e hLF
-      exact ⟨hP.1, 22, by omega, hP.2⟩
+      have hP := contact_purity D hCore T sigmaStar P hGeom et
+      exact ⟨⟨hP.1, 22, hP.2⟩, 22, by omega, hP.2⟩
     | O =>
       rcases namedObj_iso_irredObj D hCore T sigmaStar P hGeom (.O, et) (Combinatorics.mk 0 et 0 0 0 0)
         rfl (dom0 et) with ⟨e⟩

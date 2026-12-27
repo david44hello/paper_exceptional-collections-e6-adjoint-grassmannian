@@ -1,9 +1,14 @@
--- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
-import E6Adjoint.Combinatorics.Defs.BBW
-import Mathlib.Algebra.Group.Commute.Basic
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Group
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Revised for version 2. Earlier material retains its original terms.
+module
+
+public import E6Adjoint.Combinatorics.Defs.BBW
+public import Mathlib.Algebra.Group.Commute.Basic
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Group
+
+@[expose] public section
 
 /-!
 # Duality, the Gram form and the functor relations

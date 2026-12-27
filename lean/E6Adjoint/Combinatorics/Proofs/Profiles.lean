@@ -1,8 +1,13 @@
--- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
-import E6Adjoint.Combinatorics.Defs.Collection
-import E6Adjoint.Combinatorics.Defs.Tables
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.Ring
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Revised for version 2. Earlier material retains its original terms.
+module
+
+public import E6Adjoint.Combinatorics.Defs.Collection
+public import E6Adjoint.Combinatorics.Defs.Tables
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 /-!
 # The critical twists, the Gram matrix and the residual profiles

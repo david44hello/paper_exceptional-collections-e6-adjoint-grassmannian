@@ -1,6 +1,21 @@
-import E6Adjoint.Foundations.TriangulatedCalculus
-import E6Adjoint.MainStatements
-import E6Adjoint.Combinatorics.GeometryBridge
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Revised for version 2. Earlier material retains its original terms.
+module
+
+public import E6Adjoint.Foundations.TriangulatedCalculus
+public import E6Adjoint.Derived.CayleyTransfer
+public import E6Adjoint.Derived.AdjointMonad
+public import E6Adjoint.Derived.ExteriorComplex
+public import E6Adjoint.Derived.GradedLayers
+public import E6Adjoint.Derived.KoszulTransfer
+public import E6Adjoint.Derived.SliceResolution
+public import E6Adjoint.Geometry.ConnectedSlice
+public import E6Adjoint.MainStatements
+public import E6Adjoint.Foundations.CoherentFree
+public import E6Adjoint.Combinatorics.GeometryBridge
+public import E6Adjoint.Combinatorics.Proofs.CriticalTwists
+
+@[expose] public section
 
 /-!
 # Geometric Pinning of `E6AdjointObjects` & Printed External-Theorem Interfaces (explicit typed hypotheses)
@@ -22,20 +37,16 @@ Contains transparent `Prop`-only hypotheses factored into:
   - `[Har77, III.7]` / `[BK89]`: Serre duality `𝕊_X^{-1} = T^{11}[-21]` on smooth projective `X = E₆/P₂`.
   - `[BKS21]` Belmans–Kuznetsov–Smirnov (2023), Thm 3.1 (p. 19) & App. A.1 (p. 32): full 27-object
     Lefschetz collection on `E₆/P₁` and Cartan cubic `F₄`-orbit.
-  - `[Smi26]` M. N. Smirnov, arXiv:2107.07814v4, Thm 1.1 (p. 2), Lem 3.2(4), Lem 4.8 & Prop 4.11:
-    self-duality `T̃_X^∨(1) ≅ T̃_X`, full 24-object collection on `F₄/P₁`, and skyscraper spanning.
+  - `[Smi26]` M. N. Smirnov, arXiv:2107.07814v4, Thm 1.1 (p. 2), Lem 4.8 & Prop 4.11:
+    full 24-object collection on `F₄/P₁`, and skyscraper spanning.
   - `[Bon89]` A. I. Bondal (1989) & `[BK89]` Bondal–Kapranov (1989): admissibility of finite
-    exceptional collections and full-SOD components, cyclic Serre rotation, codim-1 complement.
+    exceptional collections and full-SOD components. Section 4 proves the rotation and
+    codimension-one transfer using admissibility of exceptional collections and Serre duality.
   - `[Gab72]` P. Gabriel (1972): generic indecomposable classification for any `D^b(A₂)` pair `(A, B)`.
-- **Explicit geometric/representation-theoretic `P₂`-bundle bridges** (disclosed transparently):
-  `contact_triangles` + `schur_root_nonlifting` (wired to `lemma_3_3_root_witness`),
-  `monad_M2_triangles`, `monad_Mn_filt` / `monad_L2_filt` / `monad_end_filt` (with exact binomial
-  multiplicities `C(27, k - p - r)` verified to satisfy `K₀` rank conservation `= 0`),
-  `f4_slice_koszul_data` (Koszul filtrations + restriction triangle for `Y_s = Z(s) ≅ F₄/P₁`), and
-  `cayley_bks21_fm` (Fourier–Mukai transfer from `D^b(E₆/P_p)`).
-  Every main proof step (Lemmas 3.1–3.3, Prop 3.4 minimality & rigidity, Prop 4.1(3) Koszul/Smirnov
-  spanning, Prop 4.2(1) Cayley transfer, Theorem 4.3 352-node DAG induction, and Theorem 1.1(1)–(3))
-  is proved in Lean from these interfaces.
+- The paper-specific assumptions describe the contact sequence, adjoint
+  evaluation maps, graded representations, exterior complexes, orbit
+  embeddings, restrictions and individual tensor and pullback identifications.
+  These are input data. See `WHAT_TO_READ.md` for the deductions and limits.
 -/
 
 noncomputable section
@@ -295,23 +306,70 @@ def GabrielA2Property (k : Type u) [Field k] (𝒞 : Type*) [Category 𝒞]
       (∀ Z : 𝒞, triangulatedSpan (fun Y => Y = A ∨ Y = B) Z → IsExceptional k Z →
         ∃ n : ℤ, Nonempty (Z ≅ A⟦n⟧) ∨ Nonempty (Z ≅ B⟦n⟧) ∨ Nonempty (Z ≅ tri.obj₃⟦n⟧))
 
+/-- Coherence of the structure sheaf and the local bases suffice. -/
+theorem bundleCoherence (hCore : CoreBundleCoherence D)
+    (lam : E6Weight) (hlam : IsLP2Dominant lam) : IsCoherent (D.S_bundle lam hlam) :=
+  isCoherent_of_isLocallyFreeOfRank hCore.cohO (D.S_bundle_locallyFree lam hlam)
+
+/-- A complex of sheaves for an exterior power with its unshifted term
+labels and degree-zero cohomology labels. Only dominant labels are used. -/
+def ExteriorPresentation (hCore : CoreBundleCoherence D) (n : ℕ) (terms coh : List Wt) : Prop :=
+  letI := schemeHasDerivedCategory D.X.X
+  ∃ S : Wt → BoundedCoherentDerived D.X.X,
+    (∀ w (hw : IsLP2Dominant w), S w = irredObj D (bundleCoherence D hCore) w hw) ∧
+    (∀ w ∈ terms ++ coh, IsLP2Dominant w) ∧
+    ExteriorComplex.Model (isBoundedCoherent D.X.X).ι S n terms coh
+
+/-- A point in the open Cartan cubic complement. -/
+def RegularSection (k : Type u) [Field k] := {s : Fin 27 → k // cartanCubicEval s ≠ 0}
+
+theorem regularSection_nonempty : Nonempty (RegularSection k) :=
+  ⟨⟨s0Vec k, by rw [cartanCubic_s0Vec]; exact one_ne_zero⟩⟩
+
+/-- The sheaf dual to the bundle of sections used to cut out a slice. -/
+abbrev SliceDual := D.S_bundle (mk 0 (-1) 0 0 0 1)
+  (isLP2Dominant_mk 0 (-1) 0 0 0 1 (by omega) (by omega) (by omega) (by omega) (by omega))
+
+/-- Geometric input for the slice. The orbit is assumed open and closed.
+Its surjectivity is a consequence of the Koszul calculation. -/
+structure SliceGeometry (hCore : CoreBundleCoherence D)
+    (cosec : SliceDual D ⟶ structureSheaf D.X.X) (Z : BoundedCoherentDerived D.X.X) where
+  Y : Scheme.{u}
+  inclusion : Y ⟶ D.X.X
+  zero_locus : IsZeroLocusOfCosection inclusion cosec
+  orbit : D.f4Adj.X ⟶ Y
+  occupied : Nonempty D.f4Adj.X
+  orbit_open : IsOpenImmersion orbit
+  orbit_closed : IsClosed (Set.range orbit)
+  push_coherent : IsCoherent ((Scheme.Modules.pushforward inclusion).obj (structureSheaf Y))
+  push_unit : Nonempty (pureCohObj ((Scheme.Modules.pushforward inclusion).obj (structureSheaf Y))
+    push_coherent ≅ Z)
+  base : Algebra k Γ(Y, ⊤)
+  sections :
+    letI := base
+    Nonempty (Γ(Y, ⊤) ≃ₗ[k] (pureCohObj (structureSheaf D.X.X) hCore.cohO ⟶
+      pureCohObj ((Scheme.Modules.pushforward inclusion).obj (structureSheaf Y)) push_coherent))
+
+/-- A Koszul complex with the seven prescribed exterior terms. -/
+def SliceComplex (Λ : Fin 7 → BoundedCoherentDerived D.X.X)
+    (Z : BoundedCoherentDerived D.X.X) : Prop :=
+  letI := schemeHasDerivedCategory D.X.X
+  SliceResolution.Resolved (isBoundedCoherent D.X.X).ι Λ Z
+
 /-! ### 3. Geometric Pinning and External-Theorem Interfaces -/
 
 /-- **Theorem 1.1 External Printed Theorems and Geometric-Pinning Interface (`PrintedInputsThm11`)**
 for Theorem 1.1 of the paper.
 - **Cited external printed theorems:** `[Bot57, Thm IV' p. 228]`, `[Wey03, Cor 4.1.9 p. 115, §5.1]`,
   `[Har77, III.7]`, `[BK89]`, `[Bon89]`, `[Gab72]`, `[BKS21, Thm 3.1 & App A.1]`, `[Smi26, Thm 1.1, Lem 3.2(4), Lem 4.8, Prop 4.11]`.
-- **Transparent geometric-pinning bridges** (combinatorial/numerical witnesses kernel-verified in Lean,
-  geometric sheaf/Postnikov realization on `X = E₆/P₂` packaged as explicit fields):
-  `§2.1` bundle/contact pinning (`cohAll`, `O_iso_S0`, `Ttilde_twist_pure`, `sigma_*`, `contact_triangles`),
-  `§2.2` Prop 2.1–2.2 monad/exterior-power filtrations (`monad_M2_triangles`, `filt_Vn`, `monad_Mn_filt`,
-  `monad_L2_filt`, `monad_end_filt`, with exact alternating `K₀` rank conservation verified in `monad_alt_rank_conservation`),
-  Lemma 3.3 critical-twist Schur non-lifting bridge (`schur_root_nonlifting`, wired to `lemma_3_3_root_witness`),
-  Prop 4.1(2) restriction triangle + `F₄/P₁` Koszul filtrations (inside `f4_smirnov_koszul_data`),
-  and Prop 4.2 relative-BBW Fourier–Mukai filtrations (inside `cayley_bks21_fm`).
-- All remaining Section 3–4 deductions of the paper — Lemmas 3.1–3.3, Proposition 3.4 minimality & block
-  rigidity, Proposition 4.1(1)&(3), Proposition 4.2(1), Theorem 4.3 352-node DAG induction, and
-  Theorem 1.1(1)–(3) — are proved in `Section3_Exceptionality.lean` and `Section4_Fullness.lean`. -/
+- **Geometric hypotheses.** The contact sequence and the weight-zero action are
+  specified on sheaves and representations. `adjoint_evaluation`, `filt_Vn`,
+  `monad_L2_complex` and `monad_end_complex` concern the monads and their
+  individual terms. The two transfer inputs specify the objects, exact functors,
+  geometric identifications, resolutions and external generation results.
+- The conditional proofs, including the critical twists of Lemma 3.3 and
+  the 352-row induction, are in Sections 3 and 4.
+  No simultaneous geometric realization of all these fields is asserted. -/
 structure PrintedInputsThm11
     [PreservesFiniteLimits (Scheme.Modules.pullback D.sigmaIso.hom)]
     (hCore : CoreBundleCoherence D)
@@ -321,65 +379,27 @@ structure PrintedInputsThm11
     [sigmaStar.functor.Additive] [sigmaStar.functor.CommShift ℤ] [sigmaStar.functor.IsTriangulated]
     [sigmaStar.inverse.Additive] [sigmaStar.inverse.CommShift ℤ] [sigmaStar.inverse.IsTriangulated] :
     Prop where
-  /-- Every finite-rank homogeneous bundle `D.S_bundle lam hlam` on Noetherian smooth projective
-  `X = E₆/P₂` is coherent (Stacks Tag 01XZ). -/
-  cohAll : ∀ (lam : E6Weight) (hlam : IsLP2Dominant lam), IsCoherent (D.S_bundle lam hlam)
-  /-- Geometric pinning: `D.S_bundle 0 ≅ 𝒪_X` (`irredP2Rep 0` is the trivial 1-dim rep). -/
-  O_iso_S0 : Nonempty (pureCohObj (structureSheaf D.X.X) hCore.cohO ≅
-    irredObj D cohAll (mk 0 0 0 0 0 0) (isLP2Dominant_mk 0 0 0 0 0 0 (by omega) (by omega) (by omega) (by omega) (by omega)))
-  /-- Geometric pinning: `D.tildeTangent` is locally free of rank `22` (`0 → 𝒪_X → T̃_X → 𝒯_X → 0`)
-  and its twists `T̃_X(t)` remain pure locally free bundles of rank `22`. -/
-  Ttilde_twist_pure : ∀ t : ℤ,
-    ∃ (M : D.X.X.Modules) (hM : IsCoherent M), IsLocallyFreeOfRank M 22 ∧
-      Nonempty (twistByInt D T t (pureCohObj D.tildeTangent hCore.cohTtilde) ≅ pureCohObj M hM)
-  /-- Geometric pinning: `σ^*` fixes `𝒪_X` and `T̃_X` (uniqueness of non-split `E₆`-equivariant
-  extension `Ext¹(𝒯_X, 𝒪_X) ≅ k`) and commutes with the hyperplane twist `T = - ⊗ 𝒪_X(1)`. -/
-  sigma_O_iso : Nonempty (sigmaStar.functor.obj (pureCohObj (structureSheaf D.X.X) hCore.cohO) ≅
-    pureCohObj (structureSheaf D.X.X) hCore.cohO)
-  sigma_Ttilde_iso : Nonempty (sigmaStar.functor.obj (pureCohObj D.tildeTangent hCore.cohTtilde) ≅
-    pureCohObj D.tildeTangent hCore.cohTtilde)
+  /-- Pin the weight-zero representation before passing to the associated bundle. -/
+  zero_weight_trivial : (D.irredP2Rep (mk 0 0 0 0 0 0)
+    (isLP2Dominant_mk 0 0 0 0 0 0 (by omega) (by omega) (by omega) (by omega) (by omega))).mat = 1
+  /-- Compatibility of the diagram involution with the hyperplane twist. -/
   sigma_comm_T : ∀ X : BoundedCoherentDerived D.X.X,
     Nonempty (sigmaStar.functor.obj (T.functor.obj X) ≅ T.functor.obj (sigmaStar.functor.obj X))
-  sigma_inv_iso : ∀ X : BoundedCoherentDerived D.X.X,
-    Nonempty (sigmaStar.inverse.obj X ≅ sigmaStar.functor.obj X)
-  /-- Contact triangles on `X = E₆/P₂` (§2.1):
-  `0 → 𝒪_X(t) → T̃_X(t) → 𝒯_X(t) → 0` and `0 → 𝒮^{ω₄}(t-1) → 𝒯_X(t) → 𝒪_X(t+1) → 0`,
-  with non-split connecting map `Hom(𝒪, 𝒪) ≃ Ext¹(𝒯_X, 𝒪)` at `t = 0`. -/
-  contact_triangles : ∀ t : ℤ,
-    ∃ (TX_t : BoundedCoherentDerived D.X.X)
-      (triExt triTan : Triangle (BoundedCoherentDerived D.X.X)),
-      triExt ∈ distTriang (BoundedCoherentDerived D.X.X) ∧
-      triExt.obj₁ = namedObj D hCore cohAll T (.O, t) ∧
-      triExt.obj₂ = namedObj D hCore cohAll T (.T, t) ∧
-      triExt.obj₃ = TX_t ∧
-      triTan ∈ distTriang (BoundedCoherentDerived D.X.X) ∧
-      triTan.obj₁ = irredObj D cohAll (mk 0 (t - 1) 0 1 0 0) (isLP2Dominant_mk 0 (t - 1) 0 1 0 0 (by omega) (by omega) (by omega) (by omega) (by omega)) ∧
-      triTan.obj₂ = TX_t ∧
-      triTan.obj₃ = namedObj D hCore cohAll T (.O, t + 1) ∧
-      (t = 0 → Function.Bijective (fun g : triExt.obj₁ ⟶ namedObj D hCore cohAll T (.O, 0) =>
-        triExt.mor₃ ≫ g⟦(1 : ℤ)⟧'))
-  /-- **Transparent `P₂`-module / Schur's lemma non-lifting bridge for Lemma 3.3 (wired directly
-  to the kernel-verified `lemma_3_3_root_witness`):**
-  given `⟨kω₆, α₂^∨⟩ = 0`, `⟨θ, α₂^∨⟩ = 1`, and `θ - α₂ ∈ Φ⁺` (`lemma_3_3_root_witness`),
-  for any `a ∈ {1, 2, 3}`, Schur's lemma on irreducible `V(aω₆)` forces the contact connecting map
-  `Hom(𝒮^{aω₁}(1-a), 𝒪(1)) → Ext¹(𝒮^{aω₁}(1-a), 𝒮^{ω₄}(-1))` (and `ω₆` mirror) to be bijective
-  on the contact triangle `triTan` at `t = 0`. -/
-  schur_root_nonlifting :
-    (let θ_coords : Wt := ![1, 2, 2, 3, 2, 1]
-     let α2_coords : Wt := ![0, 1, 0, 0, 0, 0]
-     let diff_coords : Wt := θ_coords - α2_coords
-     θ_coords ∈ posRoots ∧ α2_coords ∈ posRoots ∧ diff_coords ∈ posRoots ∧
-     diff_coords 1 = 1 ∧ ofRootCoords θ_coords = omega 1 ∧
-     Combinatorics.pair (omega 1) α2_coords = 1 ∧ ∀ k : ℤ, Combinatorics.pair (k • omega 5) α2_coords = 0) →
-    ∀ (triTan : Triangle (BoundedCoherentDerived D.X.X)),
-      triTan ∈ distTriang (BoundedCoherentDerived D.X.X) →
-      triTan.obj₁ = irredObj D cohAll (mk 0 (0 - 1) 0 1 0 0) (isLP2Dominant_mk 0 (0 - 1) 0 1 0 0 (by omega) (by omega) (by omega) (by omega) (by omega)) →
-      triTan.obj₃ = namedObj D hCore cohAll T (.O, 0 + 1) →
-      ∀ a : ℕ, 1 ≤ a → a ≤ 3 →
-        Function.Bijective (fun f : namedObj D hCore cohAll T (.S1 a, 1 - (a : ℤ)) ⟶ triTan.obj₃ =>
-          f ≫ triTan.mor₃) ∧
-        Function.Bijective (fun f : namedObj D hCore cohAll T (.S6 a, 1 - (a : ℤ)) ⟶ triTan.obj₃ =>
-          f ≫ triTan.mor₃)
+  /-- The ambient category has the induced triangulated structure. -/
+  exact_inclusion :
+    letI := schemeHasDerivedCategory D.X.X
+    let F := (isBoundedCoherent D.X.X).ι
+    ∃ (_ : F.Additive) (_ : F.CommShift ℤ), F.IsTriangulated
+  /-- The contact sequence at twist zero, on sheaves. The other short
+  exact sequence is already in `CoreBundleCoherence.contactExt`. -/
+  contact_sequence :
+    IsCoherent D.tangentBundle ∧
+    ∃ (i : D.S_bundle (mk 0 (-1) 0 1 0 0)
+        (isLP2Dominant_mk 0 (-1) 0 1 0 0 (by omega) (by omega) (by omega) (by omega) (by omega)) ⟶
+        D.tangentBundle)
+      (p : D.tangentBundle ⟶ D.S_bundle (mk 0 1 0 0 0 0)
+        (isLP2Dominant_mk 0 1 0 0 0 0 (by omega) (by omega) (by omega) (by omega) (by omega)))
+      (hz : i ≫ p = 0), (ShortComplex.mk i p hz).ShortExact
   /-- **`[Har77, III.7]` / `[BK89]` Serre duality on smooth projective `X = E₆/P₂`
   (`dim X = 21`, `ω_X ≅ 𝒪_X(-11)`, so `𝕊_X^{-1} = T^{11}[-21]`):**
   for all `A, B ∈ D^b(X)`, a `k`-linear duality `(T^{11} A[-21] ⟶ B) ≃ₗ[k] (B ⟶ A)*` natural in `B`. -/
@@ -389,142 +409,82 @@ structure PrintedInputsThm11
       ∀ {A B B' : BoundedCoherentDerived D.X.X} (v : B ⟶ B')
         (f : Nat.iterate T.functor.obj 11 A⟦(-21 : ℤ)⟧ ⟶ B) (g : B' ⟶ A),
         e A B' (f ≫ v) g = e A B f (v ≫ g)
-  /-- **Self-duality `T̃_X^∨(1) ≅ T̃_X` (`(T̃(t))^∨ ≅ T̃(-1 - t)`) and `𝒪_X^∨ ≅ 𝒪_X` (`[Smi26, Lem 3.2(4)]`):**
-  contravariant vector-bundle dual `(-)^∨` exchanges `Ext^•(E, F) ≃ Ext^•(F^∨, E^∨)` on `𝒪_X` and `T̃_X`. -/
-  Ttilde_selfDual_ext :
-    (∀ t s : ℤ,
-      ExtVanish (namedObj D hCore cohAll T (.T, t)) (namedObj D hCore cohAll T (.O, s)) ↔
-      ExtVanish (namedObj D hCore cohAll T (.O, -s)) (namedObj D hCore cohAll T (.T, -1 - t))) ∧
-    (∀ t s : ℤ,
-      ExtVanish (namedObj D hCore cohAll T (.T, t)) (namedObj D hCore cohAll T (.T, s)) ↔
-      ExtVanish (namedObj D hCore cohAll T (.T, -1 - s)) (namedObj D hCore cohAll T (.T, -1 - t)))
   /-- **`[Bot57, Thm IV' p. 228]` / `[Wey03, Cor 4.1.9 p. 115]` Absolute Borel–Bott–Weil &
   Levi `A₅` (`GL₆`) tensor-product decomposition on `X = E₆/P₂`:** -/
   bbw_irr_ext_vanish : ∀ X_obj Y_obj : Obj,
     extIrr X_obj Y_obj = some [] →
-    ExtVanish (namedObj D hCore cohAll T X_obj) (namedObj D hCore cohAll T Y_obj)
+    ExtVanish (namedObj D hCore (bundleCoherence D hCore) T X_obj) (namedObj D hCore (bundleCoherence D hCore) T Y_obj)
   bbw_irr_single_trivial_ext : ∀ (X_obj Y_obj : Obj) (d : ℕ),
     extIrr X_obj Y_obj = some [(d, mk 0 0 0 0 0 0)] →
-    Nonempty ((namedObj D hCore cohAll T X_obj ⟶ (namedObj D hCore cohAll T Y_obj)⟦(d : ℤ)⟧) ≃ₗ[k] k) ∧
-    ∀ p : ℤ, p ≠ (d : ℤ) → Subsingleton (namedObj D hCore cohAll T X_obj ⟶ (namedObj D hCore cohAll T Y_obj)⟦p⟧)
+    Nonempty ((namedObj D hCore (bundleCoherence D hCore) T X_obj ⟶ (namedObj D hCore (bundleCoherence D hCore) T Y_obj)⟦(d : ℤ)⟧) ≃ₗ[k] k) ∧
+    ∀ p : ℤ, p ≠ (d : ℤ) → Subsingleton (namedObj D hCore (bundleCoherence D hCore) T X_obj ⟶ (namedObj D hCore (bundleCoherence D hCore) T Y_obj)⟦p⟧)
+  /-- Absolute BBW with the minuscule tensor rule. If the complete product
+  is acyclic, each of its direct summands is acyclic as well. -/
   bbw_pair_vanish : ∀ (lam mu : E6Weight) (hlam : IsLP2Dominant lam) (hmu : IsLP2Dominant mu)
     (summands : List Wt),
-    (summands = tensorMinuscule (dualL lam) mu ∨ summands = tensorMinuscule mu (dualL lam)) →
+    TensorCover (dualL lam) mu summands →
     extProfile summands = some [] →
-    ExtVanish (irredObj D cohAll lam hlam) (irredObj D cohAll mu hmu)
-  bbw_irr_exceptional : ∀ (X_obj : Obj),
-    (X_obj.1 = .O ∨ (∃ a, 1 ≤ a ∧ a ≤ 3 ∧ (X_obj.1 = .S1 a ∨ X_obj.1 = .S6 a))) →
-    IsExceptional k (namedObj D hCore cohAll T X_obj)
+    ExtVanish (irredObj D (bundleCoherence D hCore) lam hlam) (irredObj D (bundleCoherence D hCore) mu hmu)
   bbw_single_trivial_ext : ∀ (lam mu : E6Weight) (hlam : IsLP2Dominant lam) (hmu : IsLP2Dominant mu)
     (summands : List Wt) (d : ℕ),
-    (summands = tensorMinuscule (dualL lam) mu ∨ summands = tensorMinuscule mu (dualL lam)) →
+    SingleTensor (dualL lam) mu summands →
     extProfile summands = some [(d, mk 0 0 0 0 0 0)] →
-    Nonempty ((irredObj D cohAll lam hlam ⟶ (irredObj D cohAll mu hmu)⟦(d : ℤ)⟧) ≃ₗ[k] k) ∧
-    ∀ p : ℤ, p ≠ (d : ℤ) → Subsingleton (irredObj D cohAll lam hlam ⟶ (irredObj D cohAll mu hmu)⟦p⟧)
-  bbw_single_deg_ext : ∀ (X_obj : Obj) (mu : E6Weight) (hmu : IsLP2Dominant mu)
-    (d : ℕ) (w : Wt),
-    (match objWt X_obj with
-     | some v => extProfile (tensorMinuscule (dualL v) mu) = some [(d, w)]
-     | none => False) →
-    ∀ p : ℤ, p ≠ (d : ℤ) →
-      Subsingleton (namedObj D hCore cohAll T X_obj ⟶ (irredObj D cohAll mu hmu)⟦p⟧)
-  /-- **Monad `M₂(t)` exact sequences (from the `E₆` contact grading of `V(ω₂) ⊕ k`, Prop 2.1):**
-  `0 → 𝒵₂(t) → (V(ω₂) ⊕ k) ⊗ 𝒪_X(t) → T̃_X(t) → 0` and
-  `0 → T̃_X(t-1) → 𝒵₂(t) → 𝒮^{ω₁+ω₆}(t-1) → 0`. -/
-  monad_M2_triangles : ∀ t : ℤ,
-    ∃ (Z2_t Mid_t : BoundedCoherentDerived D.X.X)
-      (tri1 tri2 : Triangle (BoundedCoherentDerived D.X.X)),
-      tri1 ∈ distTriang (BoundedCoherentDerived D.X.X) ∧
-      tri1.obj₁ = Z2_t ∧ tri1.obj₂ = Mid_t ∧ tri1.obj₃ = namedObj D hCore cohAll T (.T, t) ∧
-      HasFiniteFiltration Mid_t (List.replicate 79 (namedObj D hCore cohAll T (.O, t))) ∧
-      tri2 ∈ distTriang (BoundedCoherentDerived D.X.X) ∧
-      tri2.obj₁ = namedObj D hCore cohAll T (.T, t - 1) ∧
-      tri2.obj₂ = Z2_t ∧
-      tri2.obj₃ = irredObj D cohAll (mk 1 (t - 1) 0 0 0 1) (isLP2Dominant_mk 1 (t - 1) 0 0 0 1 (by omega) (by omega) (by omega) (by omega) (by omega))
-  /-- **`V(ω_n)` (`n ∈ {1, 2, 6}`) `ω₂`-graded filtrations (`[Wey03]`):** -/
+    Nonempty ((irredObj D (bundleCoherence D hCore) lam hlam ⟶ (irredObj D (bundleCoherence D hCore) mu hmu)⟦(d : ℤ)⟧) ≃ₗ[k] k) ∧
+    ∀ p : ℤ, p ≠ (d : ℤ) → Subsingleton (irredObj D (bundleCoherence D hCore) lam hlam ⟶ (irredObj D (bundleCoherence D hCore) mu hmu)⟦p⟧)
+  /-- Evaluation and dual evaluation on the two summands of the adjoint
+  representation plus the trivial line. The input specifies the two nonzero
+  composites in a common one-dimensional subspace and the Levi identification of middle
+  cohomology. The scalar, monad, exact sequences and twists are derived. -/
+  adjoint_evaluation :
+    let O := structureSheaf D.X.X
+    let H := D.S_bundle (mk 1 (-1) 0 0 0 1)
+      (isLP2Dominant_mk 1 (-1) 0 0 0 1 (by omega) (by omega) (by omega) (by omega) (by omega))
+    ∃ (_ : Linear k D.X.X.Modules) (A U : D.X.X.Modules)
+      (hA : IsCoherent A) (hW : IsCoherent (U ⊞ O)),
+      Nonempty (pureCohObj A hA ≅ namedObj D hCore (bundleCoherence D hCore) T (.T, -1)) ∧
+      Nonempty (pureCohObj (U ⊞ O) hW ≅
+        E6Adjoint.KoszulTransfer.directSum (List.replicate 79 (pureCohObj O hCore.cohO))) ∧
+      AdjointMonad.Evaluation k A U O D.tildeTangent H
+  /-- The graded pieces of the three representations. Within a layer the
+  Levi summands split. The actual order of the layers is kept in the filtration,
+  independently of the enumeration used for the weight checks. For the adjoint
+  we only need the list of individual constituents, in some filtration order.
+  The middle-layer argument for M₁ and M₆ is a consequence of this same input. -/
   filt_Vn : ∀ (n : ℕ) (μ : E6Weight) (hμ : IsLP2Dominant μ),
     (n = 1 ∨ n = 6 ∨ n = 2) →
-    let pieces : List Wt :=
-      if n = 1 ∨ n = 6 then (grV n).flatMap fun g => tensorMinuscule μ g
-      else grV2Pieces μ
-    ∃ (Vμ : BoundedCoherentDerived D.X.X)
-      (hDom : ∀ w ∈ pieces, IsLP2Dominant w),
-      HasFiniteFiltration Vμ (List.replicate (if n = 2 then 78 else 27) (irredObj D cohAll μ hμ)) ∧
-      HasFiniteFiltration Vμ (pieces.attach.map fun ⟨w, hw⟩ => irredObj D cohAll w (hDom w hw))
-  /-- **Monads `M₁, M₆` and Koszul exterior powers `𝒦^{(k)}(M_n)` (`[Wey03, §5.1]`, Prop 2.1–2.2)
-  with EXACT exterior-power binomial multiplicities `Nat.choose 27 (k - p - r)`**
-  (alternating `K₀` rank conservation `= 0` kernel-verified in `monad_alt_rank_conservation`):
-  1. `M_n ⊗ 𝒮^μ`: `27` copies of `𝒮^μ` minus `𝒮^{ω_n}(-1) ⊗ 𝒮^μ` and `𝒮^{ω_n} ⊗ 𝒮^μ` (`27 - 6 - 6 = 15`).
-  2. `𝒦^{(2)}(M_n) ⊗ 𝒮^μ`: `lam2M1TermsWithMult` (`351 - 27·12 + 78 = 105`).
-  3. `𝒦^{(k)}(M_n)(t)` (`k ∈ {3, 4}`): `monadEndPiecesWithMult k n t` (`∑ (-1)^{p+r} C(27, k-p-r) rk - rk(Λ^k 15) = 0`). -/
-  monad_Mn_filt : ∀ (n : ℕ) (μ : E6Weight) (hμ : IsLP2Dominant μ),
-    (n = 1 ∨ n = 6) →
-    let sub := if n = 1 then mk 1 (-1) 0 0 0 0 else mk 0 (-1) 0 0 0 1
-    let quot := if n = 1 then mk 1 0 0 0 0 0 else mk 0 0 0 0 0 1
-    let coh := if n = 1 then mk 0 (-1) 0 0 1 0 else mk 0 (-1) 1 0 0 0
-    let terms := List.replicate 27 μ ++ tensorMinuscule μ sub ++ tensorMinuscule μ quot
-    let cohSummands := tensorMinuscule μ coh
-    ∃ (H_obj : BoundedCoherentDerived D.X.X)
-      (hTerms : ∀ w ∈ terms, IsLP2Dominant w)
-      (hCoh : ∀ w ∈ cohSummands, IsLP2Dominant w)
-      (shifts : List ℤ),
-      shifts.length = terms.length ∧
-      HasFiniteFiltration H_obj
-        ((terms.attach.zip shifts).map fun ⟨⟨w, hw⟩, s⟩ => (irredObj D cohAll w (hTerms w hw))⟦s⟧) ∧
-      ∀ (w : Wt) (hw : w ∈ cohSummands),
-        ∃ (s : irredObj D cohAll w (hCoh w hw) ⟶ H_obj)
-          (r : H_obj ⟶ irredObj D cohAll w (hCoh w hw)), s ≫ r = 𝟙 _
-  monad_L2_filt : ∀ (n : ℕ) (μ : E6Weight) (hμ : IsLP2Dominant μ),
+    let layers := if n = 1 ∨ n = 6 then (grV n).map (tensorMinuscule μ)
+      else (grV2Pieces μ).map (fun w => [w])
+    ∃ (Vμ : BoundedCoherentDerived D.X.X) (S : Wt → BoundedCoherentDerived D.X.X),
+      (∀ w (hw : IsLP2Dominant w), S w = irredObj D (bundleCoherence D hCore) w hw) ∧
+      (∀ w ∈ layers.flatten, IsLP2Dominant w) ∧
+      HasFiniteFiltration Vμ (List.replicate (if n = 2 then 78 else 27) (irredObj D (bundleCoherence D hCore) μ hμ)) ∧
+      HasGradedLayers S Vμ layers
+  /-- Exterior square of M₁ or M₆ with coefficients. The input specifies
+  the sheaf complex, the multiset of summands in its terms and its derived
+  value. Its Postnikov tower and all retractions are proved. -/
+  monad_L2_complex : ∀ (n : ℕ) (μ : E6Weight), IsLP2Dominant μ →
     (n = 1 ∨ n = 6) →
     let terms := if n = 1 then lam2M1TermsWithMult μ else (lam2M1TermsWithMult (sigma μ)).map sigma
-    let cohSummands := if n = 1 then lam2M1Coh μ else (lam2M1Coh (sigma μ)).map sigma
-    ∃ (H_obj : BoundedCoherentDerived D.X.X)
-      (hTerms : ∀ w ∈ terms, IsLP2Dominant w)
-      (hCoh : ∀ w ∈ cohSummands, IsLP2Dominant w)
-      (shifts : List ℤ),
-      shifts.length = terms.length ∧
-      HasFiniteFiltration H_obj
-        ((terms.attach.zip shifts).map fun ⟨⟨w, hw⟩, s⟩ => (irredObj D cohAll w (hTerms w hw))⟦s⟧) ∧
-      ∀ (w : Wt) (hw : w ∈ cohSummands),
-        ∃ (s : irredObj D cohAll w (hCoh w hw) ⟶ H_obj)
-          (r : H_obj ⟶ irredObj D cohAll w (hCoh w hw)), s ≫ r = 𝟙 _
-  monad_end_filt : ∀ (k n : ℕ) (t : ℤ),
-    (k = 3 ∨ k = 4) → (n = 1 ∨ n = 6) →
-    let pieces := monadEndPiecesWithMult k n t
-    ∃ (Z : BoundedCoherentDerived D.X.X)
-      (hZ : IsZero Z)
-      (hDom : ∀ w ∈ pieces, IsLP2Dominant w)
-      (shifts : List ℤ),
-      shifts.length = pieces.length ∧
-      HasFiniteFiltration Z
-        ((pieces.attach.zip shifts).map fun ⟨⟨w, hw⟩, s⟩ => (irredObj D cohAll w (hDom w hw))⟦s⟧)
-  /-- **`[BKS21, Thm 3.1, p. 19]` on `D^b(E₆/P_p)` + `[Bot57]`/`[Wey03]` Relative BBW for
-  the exact Fourier–Mukai functor `Φ_a^{(p)} : D^b(E₆/P_p) ⥤ D^b(X)`:**
-  (Proposition 4.2(1) is PROVED from this in `Section4_Fullness.lean` by pulling back `𝒯` along `Φ`!) -/
-  cayley_bks21_fm : ∀ (p : ℕ) (a : ℤ), (p = 1 ∨ p = 6) →
-    ∃ (𝒞p : Type u) (_ : Category.{u, u} 𝒞p) (_ : HasZeroObject 𝒞p) (_ : HasShift 𝒞p ℤ)
-      (_ : Preadditive 𝒞p) (_ : ∀ n : ℤ, (shiftFunctor 𝒞p n).Additive) (_ : Pretriangulated 𝒞p)
-      (Φ : 𝒞p ⥤ BoundedCoherentDerived D.X.X) (_ : Φ.Additive) (_ : Φ.CommShift ℤ) (_ : Φ.IsTriangulated)
-      (bundle : CayleyBundle → ℤ → 𝒞p),
-      -- [BKS21, Thm 3.1] twisted by `k0 = cayleyK0 a`: the 27 bundles generate `D^b(E₆/P_p)`
-      (∀ E : 𝒞p, triangulatedSpan (fun Y =>
-        let k0 := cayleyK0 a
-        (∃ s : ℕ, s < 12 ∧ (Y = bundle .O (k0 + s) ∨ Y = bundle .W10 (k0 + s))) ∨
-        (∃ s : ℕ, s < 3 ∧ Y = bundle .U_2w6 (k0 + s))) E) ∧
-      -- [Bot57]/[Wey03] Relative BBW Postnikov filtration of `Φ(bundle b m)` on `cayleyPushforward`
-      (∀ (b : CayleyBundle) (m : ℤ),
-        let pieces := cayleyPushforward p b m a
-        ∃ (hDom : ∀ w ∈ pieces, IsLP2Dominant w) (shifts : List ℤ),
-          shifts.length = pieces.length ∧
-          HasFiniteFiltration (Φ.obj (bundle b m))
-            ((pieces.attach.zip shifts).map fun ⟨⟨w, hw⟩, s⟩ => (irredObj D cohAll w (hDom w hw))⟦s⟧))
+    let coh := if n = 1 then lam2M1Coh μ else (lam2M1Coh (sigma μ)).map sigma
+    ExteriorPresentation D hCore 2 terms coh
+  /-- The last two entries of the multiplicity table are the two
+  cohomology summands in Proposition 2.2. The preceding entries are
+  the terms of the complex, with their binomial multiplicities. -/
+  monad_end_complex : ∀ (r n : ℕ) (t : ℤ),
+    (r = 3 ∨ r = 4) → (n = 1 ∨ n = 6) →
+    ∃ terms coh : List Wt, terms ++ coh = monadEndPiecesWithMult r n t ∧
+      coh.length = 2 ∧ ExteriorPresentation D hCore r terms coh
+  /-- [BKS21, Thm 3.1] generation, the Levi filtration of the pullback on the
+  correspondence, and relative BBW [Bot57, Wey03] on each individual branch.
+  The two functors are exact. Proposition 4.2 derives the image filtration. -/
+  cayley_bks21_fm : ∀ p : ℕ, (p = 1 ∨ p = 6) →
+    E6Adjoint.CayleyTransfer.Inputs.{u} p IsLP2Dominant (irredObj D (bundleCoherence D hCore))
   /-- **`[BKS21, App A.1]` + `[Smi26, Thm 1.1, Lem 4.8 & Prop 4.11]` + Koszul resolutions on
   smooth zero loci `Y_s = Z(s) ≅ F₄/P₁`:**
   (Proposition 4.1(3) is PROVED from this in `Section4_Fullness.lean`!) -/
   f4_smirnov_koszul_data :
-    (∀ L ∈ lamDual.drop 1, bbw L = .singular) →
-    ∃ (Idx : Type u)
-      (𝒞s : Idx → Type u)
+    let Idx := RegularSection k
+    ∃ (𝒞s : Idx → Type u)
       (_ : ∀ s, Category.{u, u} (𝒞s s))
       (_ : ∀ s, HasZeroObject (𝒞s s))
       (_ : ∀ s, HasShift (𝒞s s) ℤ)
@@ -535,36 +495,34 @@ structure PrintedInputsThm11
       (_ : ∀ s, (iPush s).Additive)
       (_ : ∀ s, (iPush s).CommShift ℤ)
       (_ : ∀ s, (iPush s).IsTriangulated)
-      (OY UY TtildeY TtildeX_res : ∀ s, ℕ → 𝒞s s),
+      (OY UY TtildeY TtildeX_res : ∀ s, ℕ → 𝒞s s)
+      (dual : (Fin 27 → k) →+ (SliceDual D ⟶ structureSheaf D.X.X))
+      (slice : ∀ s : Idx, SliceGeometry D hCore (dual s.val) ((iPush s).obj (OY s 0))),
       -- [Smi26, Thm 1.1]: the 24 bundles `(𝒪_Y(t), 𝒰_Y(t), T̃_Y(t))` (`3 ≤ t ≤ 10`) generate `D^b(Y_s)`
-      (∀ s (E : 𝒞s s), triangulatedSpan (fun Z =>
+      (∀ s, IsIso (slice s).orbit → ∀ E : 𝒞s s, triangulatedSpan (fun Z =>
         ∃ t : ℕ, 3 ≤ t ∧ t ≤ 10 ∧ (Z = OY s t ∨ Z = UY s t ∨ Z = TtildeY s t)) E) ∧
-      -- [Smi26, Lem 4.8 & Prop 4.11]: covering `X` by `Y_s` forces `𝒯^⊥ = 0` once every `i_s(D^b(Y_s)) ⊆ 𝒯`
-      (∀ (𝒯 : ObjectProperty (BoundedCoherentDerived D.X.X))
-        [𝒯.IsTriangulated] [𝒯.IsClosedUnderIsomorphisms],
-        RightAdmissibleData 𝒯 →
-        (∀ s (E : 𝒞s s), 𝒯 ((iPush s).obj E)) →
-        ∀ Y : BoundedCoherentDerived D.X.X, 𝒯.rightOrthogonal Y → IsZero Y) ∧
-      -- Koszul filtrations of `i_{s*}(𝒪_Y(t))`, `i_{s*}(𝒰_Y(t))`, `i_{s*}(T̃_X|_{Y_s}(t))` + Prop 4.1(2) restriction triangle
+      -- Closed-point coverage and the skyscraper test for vanishing.
+      -- The right-orthogonal conclusion follows using Serre duality in §4.
+      (∃ (sky : {x : D.X.X // IsClosed ({x} : Set D.X.X)} → BoundedCoherentDerived D.X.X),
+        (∀ x : {x : D.X.X // IsClosed ({x} : Set D.X.X)},
+          ∃ s : Idx, x.val ∈ Set.range (slice s).inclusion) ∧
+        (∀ (x : {x : D.X.X // IsClosed ({x} : Set D.X.X)}) (s : Idx), x.val ∈ Set.range (slice s).inclusion →
+          ∃ E : 𝒞s s, Nonempty ((iPush s).obj E ≅ sky x)) ∧
+        (∀ Z : BoundedCoherentDerived D.X.X, (∀ x, ExtVanish Z (sky x)) → IsZero Z)) ∧
+      -- One resolution per slice, tensor products and projection formulas.
+      E6Adjoint.KoszulTransfer.Inputs (SliceComplex D) (irredObj D (bundleCoherence D hCore))
+        (fun r => namedObj D hCore (bundleCoherence D hCore) T (.O, r))
+        (fun r => namedObj D hCore (bundleCoherence D hCore) T (.S1 1, r))
+        (fun r => namedObj D hCore (bundleCoherence D hCore) T (.T, r))
+        (fun s t => (iPush s).obj (OY s t))
+        (fun s t => (iPush s).obj (UY s t))
+        (fun s t => (iPush s).obj (TtildeX_res s t)) ∧
       (∀ s (t : ℕ), 3 ≤ t → t ≤ 10 →
-        (∃ (ws : List Wt) (hws : ∀ w ∈ ws, w ∈ KO) (hDom : ∀ w ∈ ws, IsLP2Dominant w) (sh : List ℤ),
-          sh.length = ws.length ∧
-          HasFiniteFiltration ((iPush s).obj (OY s t))
-            ((ws.attach.zip sh).map fun ⟨⟨w, hw⟩, d⟩ => (irredObj D cohAll w (hDom w hw))⟦d⟧)) ∧
-        (∃ (ws : List Wt) (hws : ∀ w ∈ ws, w ∈ KU) (hDom : ∀ w ∈ ws, IsLP2Dominant w) (sh : List ℤ),
-          sh.length = ws.length ∧
-          HasFiniteFiltration ((iPush s).obj (UY s t))
-            ((ws.attach.zip sh).map fun ⟨⟨w, hw⟩, d⟩ => (irredObj D cohAll w (hDom w hw))⟦d⟧)) ∧
-        (∃ (ws : List Wt) (hws : ∀ w ∈ ws, w ∈ KT) (hDom : ∀ w ∈ ws, IsLP2Dominant w)
-          (sh : List ℤ) (ts : List ℕ) (hts : ∀ m ∈ ts, 3 ≤ m ∧ m ≤ 10) (shT : List ℤ),
-          sh.length = ws.length ∧ shT.length = ts.length ∧
-          HasFiniteFiltration ((iPush s).obj (TtildeX_res s t))
-            (((ws.attach.zip sh).map fun ⟨⟨w, hw⟩, d⟩ => (irredObj D cohAll w (hDom w hw))⟦d⟧) ++
-             ((ts.zip shT).map fun ⟨m, d⟩ => (namedObj D hCore cohAll T (.T, (m : ℤ)))⟦d⟧))) ∧
-        (∃ tri : Triangle (𝒞s s), tri ∈ distTriang (𝒞s s) ∧
-          tri.obj₁ = TtildeY s t ∧ tri.obj₂ = TtildeX_res s t ∧ tri.obj₃ = UY s t))
-  /-- **`[Bon89]` / `[BK89]` Admissibility of Finite Exceptional Collections & Full-SOD Components,
-  Cyclic Serre-Rotation by `𝕊_X^{-1} = T^{11}[-21]`, and Codimension-1 Complement:** -/
+        ∃ tri : Triangle (𝒞s s), tri ∈ distTriang (𝒞s s) ∧
+          tri.obj₁ = TtildeY s t ∧ tri.obj₂ = TtildeX_res s t ∧ tri.obj₃ = UY s t)
+  /-- **`[Bon89]` / `[BK89]` Admissibility of finite exceptional collections and full SOD
+  components.** Section 4 deduces rotation and the deletion argument from these inputs
+  and Serre duality. -/
   bondal_rightAdmissible_of_exceptional : ∀ {n : ℕ} (E : Fin n → BoundedCoherentDerived D.X.X),
     IsExceptionalCollection k E →
     Nonempty (RightAdmissibleData (triangulatedSpan (fun Y => ∃ i : Fin n, Y = E i)))
@@ -574,24 +532,50 @@ structure PrintedInputsThm11
     IsFullLefschetzDecomposition T D_dec →
     (∀ i : Fin m, (D_dec i).IsTriangulated ∧ (D_dec i).IsClosedUnderIsomorphisms) →
     Nonempty (RightAdmissibleData (D_dec ⟨0, hm⟩))
-  bk89_serre_prefix_rotation_full : ∀ {n : ℕ} (p : ℕ) (hp : p ≤ n)
-    (E : Fin n → BoundedCoherentDerived D.X.X),
-    IsFullExceptionalCollection k E →
-    let E_rot : Fin n → BoundedCoherentDerived D.X.X := fun i =>
-      if h : i.1 < n - p then E ⟨i.1 + p, by omega⟩
-      else (Nat.iterate T.functor.obj 11 (E ⟨i.1 - (n - p), by omega⟩))⟦(-21 : ℤ)⟧
-    ∀ X : BoundedCoherentDerived D.X.X, triangulatedSpan (fun Y => ∃ i : Fin n, Y = E_rot i) X
-  bk89_codim1_orth_generated_by_nonzero : ∀ {n : ℕ}
-    (U_gens : Fin n → BoundedCoherentDerived D.X.X)
-    (extra : BoundedCoherentDerived D.X.X),
-    let U := triangulatedSpan (fun Y => ∃ i : Fin n, Y = U_gens i)
-    (∀ X : BoundedCoherentDerived D.X.X,
-      triangulatedSpan (fun Y => U Y ∨ Y = extra) X) →
-    ∀ (R : BoundedCoherentDerived D.X.X),
-      U.rightOrthogonal R → ¬ IsZero R →
-      U.rightOrthogonal ≤ triangulatedSpan (fun Y => Y = R)
   /-- **Generic `[Gab72]` / `[Bon89]` Gabriel's Theorem for `D^b(A₂)` on `D^b(X)`:** -/
   gabriel_A2_X : GabrielA2Property k (BoundedCoherentDerived D.X.X)
+
+/-- Coherence of each homogeneous bundle is independent of the other inputs. -/
+theorem PrintedInputsThm11.cohAll {D : E6AdjointObjects k}
+    [HasZeroObject (BoundedCoherentDerived D.X.X)]
+    [HasShift (BoundedCoherentDerived D.X.X) ℤ]
+    [Preadditive (BoundedCoherentDerived D.X.X)]
+    [∀ n : ℤ, (shiftFunctor (BoundedCoherentDerived D.X.X) n).Additive]
+    [Pretriangulated (BoundedCoherentDerived D.X.X)]
+    [Linear k (BoundedCoherentDerived D.X.X)]
+    [PreservesFiniteLimits (Scheme.Modules.pullback D.sigmaIso.hom)]
+    {hCore : CoreBundleCoherence D}
+    {T sigmaStar : BoundedCoherentDerived D.X.X ≌ BoundedCoherentDerived D.X.X}
+    [T.functor.Additive] [T.functor.CommShift ℤ] [T.functor.IsTriangulated]
+    [T.inverse.Additive] [T.inverse.CommShift ℤ] [T.inverse.IsTriangulated]
+    [sigmaStar.functor.Additive] [sigmaStar.functor.CommShift ℤ] [sigmaStar.functor.IsTriangulated]
+    [sigmaStar.inverse.Additive] [sigmaStar.inverse.CommShift ℤ] [sigmaStar.inverse.IsTriangulated]
+    (_ : PrintedInputsThm11 D hCore T sigmaStar) :
+    ∀ lam hlam, IsCoherent (D.S_bundle lam hlam) :=
+  bundleCoherence D hCore
+
+/-- Exceptionality follows by evaluating the self profile. -/
+theorem PrintedInputsThm11.bbw_irr_exceptional {D : E6AdjointObjects k}
+    [HasZeroObject (BoundedCoherentDerived D.X.X)]
+    [HasShift (BoundedCoherentDerived D.X.X) ℤ]
+    [Preadditive (BoundedCoherentDerived D.X.X)]
+    [∀ n : ℤ, (shiftFunctor (BoundedCoherentDerived D.X.X) n).Additive]
+    [Pretriangulated (BoundedCoherentDerived D.X.X)]
+    [Linear k (BoundedCoherentDerived D.X.X)]
+    [PreservesFiniteLimits (Scheme.Modules.pullback D.sigmaIso.hom)]
+    {hCore : CoreBundleCoherence D}
+    {T sigmaStar : BoundedCoherentDerived D.X.X ≌ BoundedCoherentDerived D.X.X}
+    [T.functor.Additive] [T.functor.CommShift ℤ] [T.functor.IsTriangulated]
+    [T.inverse.Additive] [T.inverse.CommShift ℤ] [T.inverse.IsTriangulated]
+    [sigmaStar.functor.Additive] [sigmaStar.functor.CommShift ℤ] [sigmaStar.functor.IsTriangulated]
+    [sigmaStar.inverse.Additive] [sigmaStar.inverse.CommShift ℤ] [sigmaStar.inverse.IsTriangulated]
+    (P : PrintedInputsThm11 D hCore T sigmaStar) (X : Obj)
+    (h : X.1 = .O ∨ ∃ a, 1 ≤ a ∧ a ≤ 3 ∧ (X.1 = .S1 a ∨ X.1 = .S6 a)) :
+    IsExceptional k (namedObj D hCore P.cohAll T X) := by
+  obtain ⟨⟨e⟩, hoff⟩ := P.bbw_irr_single_trivial_ext X X 0 (self_profile X h)
+  refine ⟨⟨?_⟩, hoff⟩
+  exact (CategoryTheory.Linear.homCongr k (Iso.refl _)
+    ((shiftFunctorZero _ ℤ).app (namedObj D hCore P.cohAll T X)).symm).trans e
 
 end Setup
 

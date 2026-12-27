@@ -1,10 +1,17 @@
-import E6Adjoint.Proofs.Section5_Periodicity
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Revised for version 2. Earlier material retains its original terms.
+module
+
+public import E6Adjoint.Proofs.Section5_Periodicity
+
+@[expose] public section
 
 /-!
 # Section 5 (Part II) of the paper: Theorem 5.6 & Complete Headline Theorem 1.2(1)–(3)
 
-Proves **Theorem 5.6** and discharges **`MainStatements.Theorem_1_2_Statement`** verbatim
-(complete proofs using only Lean's standard kernel foundations):
+Proves the conditional `MainStatements.Theorem_1_2_Statement`. The tilting
+equivalence and rigidity inputs are in `PrintedInputsThm12`. The construction
+of a geometric instance of that structure remains open.
 
 1. **Serre-duality Yoneda non-degeneracy (`serre_pairing_nonzero`):** proves directly from
    `serreR.duality` + `serreR.natural_right` that BOTH length-2 Yoneda pairings
@@ -13,11 +20,11 @@ Proves **Theorem 5.6** and discharges **`MainStatements.Theorem_1_2_Statement`**
    `T_col = (T₁, …, T₆)`:** proves `T_col` is a full strong exceptional collection in `ℛ` with
    `End_ℛ(⨁ T_col) ≃ₐ[k] PathAlgebra k E6Bipartite` (via `end_biproduct_iso_pathAlgebra_E6`)
    and exact `k`-linear triangulated equivalence `ℛ ≃ DbE6 k`.
-3. **Exact functor isomorphisms on `ℛ`:** proves `Ψ = τ_ℛ ∘ 𝕊_ℛ⁻¹[-1]`, `Φ = 𝕊_ℛ⁶[-5] ∘ σ_ℛ`,
+3. **Natural isomorphisms of the given functors on `ℛ`:** proves `Ψ = τ_ℛ ∘ 𝕊_ℛ⁻¹[-1]`, `Φ = 𝕊_ℛ⁶[-5] ∘ σ_ℛ`,
    and `Ξ = σ_ℛ²` fix every tilting summand `T₁, …, T₆` up to isomorphism (`equiv_preserves_unique_cone`,
    `equiv_preserves_unique_fib`), invokes `[RZ03]`/`[Yek99]` + our proved pure-algebra theorem
-   `e6PathAlgebra_aut_inner` to conclude `Ψ ≅ 𝟭`, `Φ ≅ 𝟭`, `Ξ ≅ 𝟭`, and derives all five exact
-   functor isomorphisms:
+   `e6PathAlgebra_aut_inner` to conclude `Ψ ≅ 𝟭`, `Φ ≅ 𝟭`, `Ξ ≅ 𝟭`, and derives all five natural
+   isomorphisms:
    `τ_ℛ ≅ 𝕊_ℛ[1]`, `τ_ℛ⁶ ≅ σ_ℛ[11]`, `τ_ℛ¹² ≅ [22]`, `𝕊_ℛ⁶ ≅ σ_ℛ[5]`, `𝕊_ℛ¹² ≅ [10]`.
 4. **Headline Theorem 1.2 (`theorem_1_2`):** discharges `Theorem_1_2_Statement` verbatim!
 -/
@@ -328,7 +335,7 @@ lemma extVanish_cone_left_of_nonzero {W : 𝒞} {T : Triangle 𝒞} (hT : T ∈ 
 
 /-- Compact triangularity property sufficient for preserving unique cones/fibers:
 `F` sends every distinguished triangle `T` to a distinguished triangle `T'` whose vertices are
-isomorphic to `F.obj T.objᵢ` and whose `mor₁` matches `F.map T.mor₁` up to a nonzero scalar `c : k`
+isomorphic to the respective images of the three vertices under `F` and whose `mor₁` matches `F.map T.mor₁` up to a nonzero scalar `c : k`
 (holds for every `[F.IsTriangulated]` with `c = 1`, for every `shiftFunctor 𝒞 m` with `c = (-1)^m`,
 and is closed under functor composition `F ⋙ G`!). -/
 def PreservesDistTriangleMor1 (k : Type u) [Field k] {𝒞 : Type*} [Category 𝒞]
@@ -468,11 +475,11 @@ variable [T.functor.Linear k] [T.inverse.Linear k]
 variable [sigmaStar.functor.Additive] [sigmaStar.functor.CommShift ℤ] [sigmaStar.functor.IsTriangulated]
 variable [sigmaStar.inverse.Additive] [sigmaStar.inverse.CommShift ℤ] [sigmaStar.inverse.IsTriangulated]
 
-/-- **HEADLINE THEOREM 1.2 OF THE PAPER (PROVED COMPLETE ON REAL GEOMETRIC OBJECTS):**
+/-- **Theorem 1.2 under the hypotheses of `PrintedInputsThm12`:**
 Discharges `MainStatements.Theorem_1_2_Statement` verbatim:
 - **(1)** `E = 𝒮^{3ω₁}(-1)` and `F = 𝒮^{3ω₆}(-1)` lie directly in `ℛ = 𝒩^⊥`, are mutually
   orthogonal, and `τ_ℛ^m(E) ≅ L_𝒩(𝒮^{3ω₁}(m-1))`, `τ_ℛ^m(F) ≅ L_𝒩(𝒮^{3ω₆}(m-1))` (`0 ≤ m ≤ 11`);
-- **(2)** Exact functor isomorphisms `τ_ℛ ≅ 𝕊_ℛ[1]`, `τ_ℛ⁶ ≅ σ_ℛ[11]`, `τ_ℛ¹² ≅ [22]`,
+- **(2)** Natural isomorphisms of the given functors `τ_ℛ ≅ 𝕊_ℛ[1]`, `τ_ℛ⁶ ≅ σ_ℛ[11]`, `τ_ℛ¹² ≅ [22]`,
   `𝕊_ℛ⁶ ≅ σ_ℛ[5]`, `𝕊_ℛ¹² ≅ [10]`, and `τ_ℛ⁶(F) ≅ E[11]`, `τ_ℛ⁶(E) ≅ F[11]`;
 - **(3)** Full 6-object exceptional collection `𝒞₆`, strong bipartite tilting collection
   `T_col = (T₁, …, T₆)` with `End_ℛ(⨁ T_col) ≃ₐ[k] PathAlgebra k E6Bipartite`, and exact

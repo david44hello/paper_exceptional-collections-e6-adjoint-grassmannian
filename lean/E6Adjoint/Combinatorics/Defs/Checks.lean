@@ -1,7 +1,12 @@
--- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
-import E6Adjoint.Combinatorics.Defs.Collection
-import E6Adjoint.Combinatorics.Defs.Koszul
-import E6Adjoint.Combinatorics.Defs.Certificate
+-- Copyright (C) Dave Goel 2026--now. See LICENSE.
+-- Revised for version 2. Earlier material retains its original terms.
+module
+
+public import E6Adjoint.Combinatorics.Defs.Collection
+public import E6Adjoint.Combinatorics.Defs.Koszul
+public import E6Adjoint.Combinatorics.Defs.Certificate
+
+@[expose] public section
 
 /-!
 # Graded `Ext` computations with `T̃_X`, and the rule checks of Appendix A
@@ -14,7 +19,7 @@ import E6Adjoint.Combinatorics.Defs.Certificate
 * `grTgrT d`: the summands of `gr(T̃_X)^∨(-d) ⊗ gr(T̃_X)`, for `Ext^•(gr T̃_X(d), gr T̃_X)`.
 
 Each tensor product has a minuscule second factor and is decomposed by `tensorMinuscule`. If the
-graded `Ext` vanishes, so does the `Ext` of the filtered bundle (long exact sequences, not formalized).
+graded `Ext` vanishes, so does the `Ext` of the filtered bundle by the exact triangle arguments in `TriangulatedCalculus`.
 
 **Rule checks of Appendix A.** `earlier i` are the weights of the first `i` rows. `checkRow i r`
 checks the deduction rule of row `r` at position `i` (counted from `0`) where it can be decided with
