@@ -1,40 +1,29 @@
-# Kuznetsov and Smirnov's (2021) Conjecture Proved for the E6 Adjoint Variety
+# Kuznetsov and Smirnov's (2021) Conjecture Proven for the E6 Adjoint Variety
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v1` (December 17, 2026)
+**Version:** `v2` (2026-12-27)  
+**Permanent record:** https://mathpreprints.org/YDGGW.OQGML  
+**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25680587  
+**All versions (Zenodo):** https://doi.org/10.5281/zenodo.25328339
 
-This repository contains the frozen manuscript ([`paper/exceptional_collections_e6_adjoint_grassmannian_v1.pdf`](paper/exceptional_collections_e6_adjoint_grassmannian_v1.pdf), `v1`), public LaTeX source ([`paper/exceptional_collections_e6_adjoint_grassmannian.tex`](paper/exceptional_collections_e6_adjoint_grassmannian.tex)), and Lean 4 partial formalization companion ([`lean/`](lean/)) for *Kuznetsov and Smirnov's (2021) Conjecture Proved for the E6 Adjoint Variety*.
+## Abstract
 
-## Summary
+Let X = E_6/P_2 be the adjoint homogeneous variety of type E_6, a Fano variety of dimension 21 and index 11 whose Grothendieck group has rank 72. We construct a full exceptional collection of 72 equivariant vector bundles on X. This is the first full exceptional collection on E_6/P_2, and the first on any simply-laced exceptional adjoint variety. Sixty-six of these bundles form an Aut(X)-invariant rectangular Lefschetz collection: one block of six bundles (the structure sheaf, the rank-22 extension T̃_X of the tangent bundle by O_X, the two rank-6 bundles S^{ω_1}, S^{ω_6}, and their symmetric squares), twisted by O_X(t) for 0 ≤ t ≤ 10. The other six objects are rank-56 bundles. We then prove that the residual category R of this Lefschetz collection is equivalent to D^b(E_6), the derived category of representations of a Dynkin quiver of type E_6. Its induced polarization satisfies τ_R^6 ≅ σ^*[11], where σ is the outer involution, and its Serre functor satisfies S_R^{12} ≅ [10]. This proves Conjecture 1.8 of Kuznetsov and Smirnov for type E_6, the first open exceptional simply-laced case. Fullness is proved by covering X with zero loci of non-degenerate sections of S^{ω_1}, each isomorphic to F_4/P_1, on which Smirnov's full exceptional collection is available.
 
-For the adjoint homogeneous variety `X = E₆/P₂` of type `E₆` (a Fano variety of dimension `21`, index `11`, and Grothendieck group of rank `72`), we construct a full exceptional collection of `72` equivariant vector bundles — the first on `E₆/P₂` and the first on any simply-laced exceptional adjoint variety. Sixty-six of these bundles form an `Aut(X)`-invariant rectangular Lefschetz collection of length `66` (one six-object block twisted `11` times), and the remaining six objects are rank-`56` bundles. The residual category `R` of this Lefschetz collection is proved equivalent to `D^b(E₆)`, the derived category of representations of a Dynkin quiver of type `E₆`, with polarization `τ_R⁶ ≅ σ*[11]` and Serre functor `S_R¹² ≅ [10]`, proving Conjecture 1.8 of Kuznetsov and Smirnov for type `E₆`. Fullness is established by covering `X` with zero loci of non-degenerate sections of `S^{ω₁}` isomorphic to `F₄/P₁`.
+## Lean 4 Verification
 
-## Repository Contents
+Lean source link (when available): https://github.com/david44hello/paper_exceptional-collections-e6-adjoint-grassmannian/tree/main/lean
 
-| Path | Description |
-| --- | --- |
-| `paper/exceptional_collections_e6_adjoint_grassmannian_v1.pdf` | Frozen `v1` manuscript PDF (29 pages) |
-| `paper/exceptional_collections_e6_adjoint_grassmannian.tex` | Public LaTeX source for `v1` |
-| `lean/` | Pure-Mathlib Lean 4 (`v4.37.1`) partial formalization (`2` compared main theorems in `RegistryChallenge.lean` / `comparator.json`, `26` mapped rows in `CLAIM_MAP.tsv`, `87` audited declarations, `0` custom axioms) |
-| `SHA256SUMS` | SHA-256 checksums for the tracked repository files |
+## Contents
 
-## Lean 4 Verification Scope
+- `paper/exceptional_collections_e6_adjoint_grassmannian_v2.pdf`: the paper (v2, 28 pages).
+- `paper/exceptional_collections_e6_adjoint_grassmannian_v2.tex`: its LaTeX source.
+- `lean/`: the Lean 4 formalization.
+- `SHA256SUMS`: checksums of the files.
 
-Lean 4 source: https://github.com/david44hello/paper_exceptional-collections-e6-adjoint-grassmannian/tree/main/lean
-
-- **Scope (`partial` — `2` compared main theorems `E6Adjoint.Proofs.Section4.theorem_1_1` and `E6Adjoint.Proofs.Section5.theorem_1_2`, `26` mapped rows in `lean/CLAIM_MAP.tsv`, `87/87` audited declarations using only Lean's three standard axioms, `0` custom axioms):** This partial formalization verifies in Lean 4 (`v4.37.1`, Mathlib `v4.37.1`) the combinatorial, representation-theoretic weight, triangulated-category, 352-node Appendix A DAG, derived-mutation, and quiver-equivalence arguments for Theorems 1.1 and 1.2, checked with `lake comparator` and `nanoda 0.4.32` against `lean/RegistryChallenge.lean` and `lean/comparator.json`. All cited external theorems and six paper-specific geometric-pinning steps (Section 2.1 bundle/contact pinning, Propositions 2.1–2.2 monad and exterior-power Postnikov filtrations, Lemma 3.3 critical-twist Schur non-lifting, Proposition 4.1(1)–(2) `F₄/P₁` restriction triangle and Koszul filtrations, Proposition 4.2 relative-BBW Fourier–Mukai filtrations, and Proposition 5.4 Euler-operator surjectivity) enter as explicit typed hypothesis fields in `PrintedInputsThm11` and `PrintedInputsThm12` rather than proved from scheme-level cohomology. See [`lean/README.md`](lean/README.md), [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv), and [`lean/WHAT_TO_READ.md`](lean/WHAT_TO_READ.md) for theorem-by-theorem mappings and scope details.
-
-## How to Verify
-
-From the repository root:
-
-```bash
-(cd lean && sha256sum -c FROZEN_STATEMENTS_SHA256SUMS && bash scripts/check.sh)
-```
-
-For the sandboxed comparator check, see [`lean/README.md`](lean/README.md).
+Earlier versions remain available at their tags.
 
 ## License
 
-- Manuscript (`paper/`): Copyright (C) Dave Goel 2026–now. All rights reserved.
-- Lean 4 formalization companion and repository documentation (`lean/` and root documentation): Copyright (C) Dave Goel 2026–now. Licensed under the Apache License, Version 2.0; see [`LICENSE`](LICENSE) and [`LICENSE-APACHE`](LICENSE-APACHE).
+- The paper (`paper/`): Copyright (C) Dave Goel 2026–now. All rights reserved.
+- The Lean 4 files and the documentation of this repository: Copyright (C) Dave Goel 2026–now. Apache License, Version 2.0.
