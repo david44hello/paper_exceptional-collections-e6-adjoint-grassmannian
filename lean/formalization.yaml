@@ -3,14 +3,16 @@ project:
   name: >-
     Kuznetsov and Smirnov's (2021) Conjecture Proved for the E6 Adjoint Variety
   description: >-
-    Partial Lean 4 formalization of "Kuznetsov and Smirnov's (2021) Conjecture Proved for the E6
-    Adjoint Variety" (version 1): states and proves the combinatorial, weight-theoretic,
-    triangulated-category, 352-node Appendix A DAG, derived-mutation, and quiver-equivalence
-    arguments for Theorems 1.1 and 1.2 (RegistryChallenge.lean) using only Lean's three standard
-    axioms (propext, Classical.choice, Quot.sound) and no custom axioms, conditional on explicit
-    typed hypothesis bundles (PrintedInputsThm11 and PrintedInputsThm12) encoding cited external
-    theorems together with the paper's sheaf-level geometric steps listed in status.scope and
-    fidelity.divergences.
+    Partial Lean 4 repository (revision 4146c213) for "Kuznetsov and Smirnov's (2021) Conjecture
+    Proved for the E6 Adjoint Variety" (version 1). This revision does NOT establish Theorem 1.1
+    or Theorem 1.2 on E6/P2: independent audit confirmed that PrintedInputsThm11 and
+    PrintedInputsThm12 are unsatisfiable on D^b(E6/P2) and unconditionally inconsistent
+    (PrintedInputsThm11 -> False), rendering both compared headline declarations (theorem_1_1,
+    theorem_1_2) and 14 of 26 CLAIM_MAP.tsv rows vacuous in this revision. Twelve of 26
+    CLAIM_MAP.tsv rows do not depend on PrintedInputsThm11 or PrintedInputsThm12 and remain
+    non-vacuously proved using only Lean's three standard axioms (propext, Classical.choice,
+    Quot.sound) and no custom axioms. The paper's own mathematics (version 2) is unaffected; a
+    repaired formalization is in progress.
   authors: [Dave Goel]
   license: Apache-2.0
   responsible_maintainers: [Dave Goel]
@@ -38,36 +40,36 @@ summary:
   title: >-
     Kuznetsov and Smirnov's (2021) Conjecture Proved for the E6 Adjoint Variety
   abstract: >-
-    Partial Lean 4 formalization proving the combinatorial, Borel-Bott-Weil weight,
-    triangulated-category, 352-node Appendix A DAG, derived-mutation, endomorphism-algebra, and
-    quiver-automorphism arguments for Theorems 1.1 and 1.2 from explicit typed hypothesis structures
-    (PrintedInputsThm11, PrintedInputsThm12) that package cited external theorems together with the
-    paper's sheaf-level geometric steps (Propositions 2.1-2.2 monad/exterior-power filtrations,
-    Lemma 3.3 critical-twist Schur non-lifting, Proposition 4.1(1)-(2) F4/P1 restriction triangle
-    and Koszul filtrations, Proposition 4.2 relative-BBW Fourier-Mukai filtrations, and
-    Proposition 5.4 Euler-operator surjectivity).
+    Partial Lean 4 repository (revision 4146c213). This revision does NOT establish Theorem 1.1
+    or Theorem 1.2 on E6/P2: 14 of 26 CLAIM_MAP.tsv rows (including theorem_1_1 and theorem_1_2)
+    are vacuously proved because PrintedInputsThm11 and PrintedInputsThm12 are unsatisfiable on
+    D^b(E6/P2) and unconditionally inconsistent (PrintedInputsThm11 -> False). Twelve of 26
+    CLAIM_MAP.tsv rows (combinatorial weight/root/F4 calculations, glued homogeneous bundles,
+    monad K0 rank conservation, abstract triangulated SOD/filtration calculus, Prop 3.4 backward
+    pairs, 352-node Appendix A DAG verification, Prop 4.1 Koszul acyclicity, lemma_5_2_tauR_powers,
+    and End(bigoplus T_col) = k Q_{E6} / inner-automorphism algebra proofs) are independent of
+    PrintedInputsThm11/PrintedInputsThm12 and remain genuinely proved. The paper's own mathematics
+    is unaffected; a repaired formalization is in progress.
 status:
   completeness: partial
   scope: >-
-    Both compared headline theorems (E6Adjoint.Proofs.Section4.theorem_1_1 and
-    E6Adjoint.Proofs.Section5.theorem_1_2) and 85 supporting declarations across Sections 2-5 and
-    Appendix A are proved using only Lean's three standard axioms (propext, Classical.choice,
-    Quot.sound) and no custom axioms. Beyond cited external theorems (Borel-Bott-Weil, Serre
-    duality, Bondal-Kapranov admissibility and cyclic rotation, Belmans-Kuznetsov-Smirnov E6/P1
-    collection, Smirnov F4/P1 collection and Nakayama spanning, Verdier octahedral property,
-    Gabriel D^b(A2) classification, Bondal-Keller tilting equivalence, Rouquier-Zimmermann /
-    Yekutieli two-sided tilting bimodule rigidity), the theorems assume paper-specific sheaf-level
-    geometric steps as typed fields in PrintedInputsThm11 and PrintedInputsThm12: Section 2.1
-    bundle and contact pinning, Propositions 2.1-2.2 monad and exterior-power Postnikov
-    filtrations (alternating K0 rank conservation = 0 kernel-verified in
-    monad_alt_rank_conservation), Lemma 3.3 critical-twist connecting-map bijectivity
-    (schur_root_nonlifting, gated on lemma_3_3_root_witness), Proposition 4.1(1)-(2) F4/P1
-    zero-locus category, restriction triangle, and Koszul filtrations (f4_smirnov_koszul_data;
-    Koszul acyclicity and Proposition 4.1(3) spanning proved), Proposition 4.2 relative-BBW
-    Fourier-Mukai filtrations (cayley_bks21_fm; all 14 D5 -> L_{1,2} branchings and 44 Cayley rows
-    kernel-verified and Proposition 4.2(1) pullback proved), and Proposition 5.4 Euler-operator
-    surjectivity (bbw_euler_composition_surj; 27*27 = 650+78+1 verified in
-    prop_5_4_euler_sl6_check and rank-nullity 729-728=1 + LES proved in prop_5_4_adjacent_ext).
+    Revision 4146c213 does NOT establish either headline theorem (theorem_1_1 or theorem_1_2) on
+    E6/P2. Out of 26 CLAIM_MAP.tsv rows (all compiled with only propext, Classical.choice,
+    Quot.sound and no custom axioms), 12 rows are independent of PrintedInputsThm11/PrintedInputsThm12
+    and remain non-vacuously proved (Rows 1-7, 11-13, 20, 25), whereas 14 rows (Rows 8-10, 14-19,
+    21-24, 26, including both compared headline declarations theorem_1_1 and theorem_1_2) take
+    PrintedInputsThm11 or PrintedInputsThm12 and are vacuously proved in this revision. Four
+    verified interface-defect classes invalidate PrintedInputsThm11/PrintedInputsThm12 on
+    D^b(E6/P2): (1) schur_root_nonlifting quantifies over arbitrary distinguished triangles
+    including split triangles (mor3 = 0); (2) bbw_pair_vanish, bbw_single_trivial_ext, and
+    bbw_single_deg_ext omit Levi-minusculeness guards on tensorMinuscule, fail on D^b(E6/P2),
+    imply PrintedInputsThm11 -> False unconditionally, and contradict P12.bbw_euler_composition_surj;
+    (3) bk89_codim1_orth_generated_by_nonzero omits exceptionality/Karoubian closure; and
+    (4) filt_Vn reverses HasFiniteFiltration.cons quotient-first order. Remaining assumed
+    external-theorem and paper-specific geometric fields are listed in README.md and
+    fidelity.divergences. Preserved .lean docstrings in RegistryChallenge.lean,
+    E6AdjointPinning.lean, Section5Pinning.lean, and Section3-5 proof headers are superseded by
+    README.md.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -78,32 +80,37 @@ automation:
     tool_setup: "Written with the help of AI."
 fidelity:
   divergences: >-
-    Partial formalization: cited external theorems and six paper-specific geometric sheaf-level
-    steps are packaged as explicit typed fields of PrintedInputsThm11 and PrintedInputsThm12
-    rather than derived from scheme-level cohomology: (1) Section 2.1 bundle coherence, triviality
-    of S^0, local freeness of twists of Ttilde, sigma*-invariance, and contact triangles;
-    (2) Propositions 2.1-2.2 monad and Koszul exterior-power Postnikov filtrations (exact binomial
-    K0 rank conservation kernel-verified in monad_alt_rank_conservation); (3) Lemma 3.3
-    critical-twist connecting-map bijectivity (schur_root_nonlifting, gated on
-    lemma_3_3_root_witness); (4) Proposition 4.1(1)-(2) smooth F4/P1 zero-locus category,
-    restriction triangle, and Koszul filtrations (f4_smirnov_koszul_data; Koszul acyclicity and
-    Proposition 4.1(3) spanning proved); (5) Proposition 4.2 existentially quantified D^b(E6/P_p)
-    category, Fourier-Mukai functor, and relative-BBW Postnikov filtrations (cayley_bks21_fm);
-    (6) Proposition 5.4 single-object left mutation W -> S^{3w1} -> K1 with dim Hom = 729, 728 and
-    Euler-operator surjectivity (bbw_euler_composition_surj; 27*27 = 650+78+1 verified and
-    rank-nullity + LES proved in prop_5_4_adjacent_ext).
+    CRITICAL SCOPE DEFECT IN REVISION 4146c213: PrintedInputsThm11 and PrintedInputsThm12 are
+    unsatisfiable on D^b(E6/P2) and unconditionally inconsistent (PrintedInputsThm11 -> False) due
+    to four verified interface defects: (a) schur_root_nonlifting (E6AdjointPinning.lean:367-382)
+    quantifies over all distinguished triangles including split triangles (mor3 = 0); (b)
+    bbw_pair_vanish (410-414), bbw_single_trivial_ext (418-423), and bbw_single_deg_ext (424-430)
+    omit Levi-minusculeness guards on tensorMinuscule (failing on D^b(E6/P2), implying
+    PrintedInputsThm11 -> False at (1,0,0,0,0,1)/(0,-1,0,1,0,0), and contradicting
+    P12.bbw_euler_composition_surj at (2w1, 3w1)); (c) bk89_codim1_orth_generated_by_nonzero
+    (584-592) omits IsExceptional/Karoubian closure (counterexample R = E0' + E0'[1]); and (d)
+    filt_Vn (445-454) reverses HasFiniteFiltration.cons quotient-first order. Consequently, both
+    compared headline declarations (theorem_1_1, theorem_1_2) and 14 of 26 CLAIM_MAP.tsv rows are
+    vacuous in revision 4146c213; 12 of 26 rows do not depend on PrintedInputsThm11/PrintedInputsThm12
+    and remain genuinely proved. Independently of those defects, the repository is a partial
+    formalization packaging cited external theorems and six paper-specific sheaf-level steps as
+    typed fields rather than deriving them from scheme cohomology. The paper's own mathematics is
+    unaffected; a repaired formalization is in progress.
 review:
   status: unreviewed
   reviewers: []
-  notes: "Prepared for independent clerk and verifier review."
+  notes: >-
+    Scope-corrected documentation for revision 4146c213: 14 of 26 CLAIM_MAP.tsv rows (including
+    both compared headline declarations) are vacuous due to unsatisfiable/inconsistent
+    PrintedInputsThm11/PrintedInputsThm12; 12 of 26 rows remain genuinely proved.
 alignment:
   namespace: E6Adjoint.Proofs
   statements:
-  - source: "Theorem 1.1(1)-(3): sigma*-invariant length-66 rectangular Lefschetz collection N, fullness of the 72-object pure-bundle collection C1 of ranks <= 56 via all 352 Appendix A rows, minimal full Lefschetz decomposition L_min, M7 = S^{3w6}, and mutated prefix-truncated collection A_mut of support (8,8,8,6^8), conditional on PrintedInputsThm11."
+  - source: "Theorem 1.1(1)-(3): NOT ESTABLISHED in revision 4146c213 (vacuously proved because PrintedInputsThm11 is unsatisfiable on E6/P2 and implies False; intended target: length-66 rectangular Lefschetz collection N, fullness of C1, minimal Lefschetz L_min, mutated A_mut)."
     lean: E6Adjoint.Proofs.Section4.theorem_1_1
     module: RegistryChallenge
-    status: proved
-  - source: "Theorem 1.2(1)-(3): direct residual membership and orthogonality of E, F in R = N^perp, tau_R^m(E) and tau_R^m(F) for 0 <= m <= 11, exact functor isomorphisms tau_R = S_R[1], tau_R^6 = sigma_R[11], tau_R^12 = [22], S_R^6 = sigma_R[5], S_R^12 = [10], full 6-object collection C6, strong bipartite tilting collection T_col with End(bigoplus T_col) = k Q_{E6}, and exact equivalence R = D^b(E6), conditional on PrintedInputsThm12."
+    status: vacuous_in_4146c213
+  - source: "Theorem 1.2(1)-(3): NOT ESTABLISHED in revision 4146c213 (vacuously proved because PrintedInputsThm12 contains unsatisfiable/inconsistent PrintedInputsThm11; intended target: residual objects E, F, functor isomorphisms, C6, tilting collection T_col, R ~ D^b(E6))."
     lean: E6Adjoint.Proofs.Section5.theorem_1_2
     module: RegistryChallenge
-    status: proved
+    status: vacuous_in_4146c213
